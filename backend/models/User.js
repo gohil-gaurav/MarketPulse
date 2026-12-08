@@ -106,7 +106,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: USER_ROLES,
       default() {
-        return this.recordType === 'user' ? 'Sales Representative' : undefined;
+        return this?.recordType === 'user' ? 'Sales Representative' : undefined;
       },
     },
     phone: {
@@ -114,33 +114,33 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: 20,
       default() {
-        return this.recordType === 'user' ? '' : undefined;
+        return this?.recordType === 'user' ? '' : undefined;
       },
     },
     managerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       default() {
-        return this.recordType === 'user' ? null : undefined;
+        return this?.recordType === 'user' ? null : undefined;
       },
     },
     isActive: {
       type: Boolean,
       default() {
-        return this.recordType === 'user' ? true : undefined;
+        return this?.recordType === 'user' ? true : undefined;
       },
     },
     sessions: {
       type: [sessionSubSchema],
       select: false,
       default() {
-        return this.recordType === 'user' ? [] : undefined;
+        return this?.recordType === 'user' ? [] : undefined;
       },
     },
     lastLoginAt: {
       type: Date,
       default() {
-        return this.recordType === 'user' ? null : undefined;
+        return this?.recordType === 'user' ? null : undefined;
       },
     },
     settingsKey: {
@@ -151,7 +151,7 @@ const userSchema = new mongoose.Schema(
     systemSettings: {
       type: systemSettingsSubSchema,
       default() {
-        return this.recordType === 'system_settings'
+        return this?.recordType === 'system_settings'
           ? {
               organizationName: 'MarketPulse',
               reminderWindowHours: 24,

@@ -24,11 +24,26 @@ export async function connectDatabase({ uri, expectedDbName, serverSelectionTime
   mongoose.set('strictQuery', true);
   attachConnectionListeners();
 
-  try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS });
-  } catch (error) {
-    logger.error('Failed to connect to MongoDB Atlas', { error });
-    throw error;
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await mongoose.connect(uri, { serverSelectionTimeoutMS });
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) {
+        logger.warn('Retrying MongoDB Atlas connection after transient handshake error', {
+          attempt,
+        });
+        await mongoose.disconnect().catch(() => {});
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+    }
+  }
+  if (lastError) {
+    logger.error('Failed to connect to MongoDB Atlas', { error: lastError });
+    throw lastError;
   }
 
   const connectedDbName = mongoose.connection.name;

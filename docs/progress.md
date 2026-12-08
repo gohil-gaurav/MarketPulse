@@ -30,17 +30,18 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 01 — Project Foundation & Documentation | Completed |
 | Phase 02 — System Design & Architecture | Completed and Approved (`Phase 02-G01`) |
 | Phase 03 — UI/UX Planning | Completed and Approved (`DEC-037`, `DEC-038`; `VER-04` deferred) |
-| Phase 04 — Application Initialization | Completed and Approved (`DEC-039`; `VER-04` acknowledged open) |
+| Phase 04 — Application Initialization | Completed and Approved (`DEC-039` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; `VER-04` open) |
+| Phase 05 — Authentication and User Management | Completed and Approved (`DEC-040`, `Batch 05-A`: `MP-017`–`MP-022`; `VER-04` open) |
 | Total Mandatory Tasks | 65 |
-| Approved | 16 |
+| Approved | 22 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 49 |
-| Mandatory Task Completion | 24.62% (16/65) |
-| Next Planned Batch | Phase 05 (`Batch 05-A`) — `MP-017 + MP-018 + MP-019 + MP-020 + MP-021 + MP-022` (following Phase 03+04 Git checkpoint) |
+| Pending (Remaining Mandatory) | 43 |
+| Mandatory Task Completion | 33.85% (22/65) |
+| Next Planned Batch | Phase 06 (`Batch 06-A`: `MP-023`–`MP-026` — Company and Account Management) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -54,7 +55,7 @@ This file is the permanent development roadmap and task completion tracker for *
 | `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Open (Not Implemented / Not Tested) |
 | `SAFE-03` | Failed transaction handlers cannot overwrite activities completed by another worker. | `MP-037`, `MP-039` | Open (Not Implemented / Not Tested) |
 | `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
-| `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Open (Model guards & `USER_RECORD_FILTER` verified in `MP-014`; service-layer enforcement pending `MP-017`, `MP-020`) |
+| `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Verified & Approved (`DEC-040` — `MP-014`, `MP-017`, `MP-020`, `MP-022`; future module regression obligation retained for `MP-055`) |
 | `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Open (Not Implemented / Not Tested) |
 | `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Open (Not Implemented / Not Tested) |
 
@@ -114,12 +115,12 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-017 | Authentication Backend | Phase 05 — Authentication and User Management | Pending | MP-006, MP-008, MP-014 | Pending | `DEC-014`/`DEC-016`/`DEC-020` approved; **`SAFE-05`** (`recordType: 'user'` explicit filtering); seed CLI/env details finalized in `MP-017`; requires independent Postman API test before MP-019 | Pending | Pending |
-| MP-018 | Authorization Middleware | Phase 05 — Authentication and User Management | Pending | MP-006, MP-017 | Pending | `DEC-015`/`DEC-030` approved; `MP006-R01`–`R03` verification required | Pending | Pending |
-| MP-019 | Authentication Frontend | Phase 05 — Authentication and User Management | Pending | MP-016, MP-017 (Postman-tested) | Pending | `DEC-014`/`DEC-016` policies approved; `MP-008` API contract approved | Pending | Pending |
-| MP-020 | Admin User Management | Phase 05 — Authentication and User Management | Pending | MP-018, MP-019 | Pending | **`SAFE-05`** (`recordType: 'user'` explicit filtering); TX + `adminGuardVersion` last-Admin guard | Pending | Pending |
-| MP-021 | User Profile and Password Management | Phase 05 — Authentication and User Management | Pending | MP-018, MP-019 | Pending | None | Pending | Pending |
-| MP-022 | Authentication and RBAC Verification | Phase 05 — Authentication and User Management | Pending | MP-017, MP-018, MP-019, MP-020, MP-021 | Pending | None | Pending | Pending |
+| MP-017 | Authentication Backend | Phase 05 — Authentication and User Management | Approved | MP-006, MP-008, MP-014 | [AUDIT.md#mp-017](AUDIT.md#mp-017--authentication-backend) | `SAFE-05` explicit `recordType: 'user'` implemented & verified; Postman 20/20 & Vitest passed | Passed (Independent Review of Batch 05-A) | Approved (`DEC-040`) |
+| MP-018 | Authorization Middleware | Phase 05 — Authentication and User Management | Approved | MP-006, MP-017 | [AUDIT.md#mp-018](AUDIT.md#mp-018--authorization-middleware) | `auth.middleware`, `rbac.middleware`, `validate.middleware`, `scope.service` verified; `AUTH-01` tracked | Passed (Independent Review of Batch 05-A) | Approved (`DEC-040`) |
+| MP-019 | Authentication Frontend | Phase 05 — Authentication and User Management | Approved | MP-016, MP-017 (Postman-tested) | [AUDIT.md#mp-019](AUDIT.md#mp-019--authentication-frontend) | `frontend/` lint & Vite build passed; `VER-04` live browser click-through & `PERF-01` remain open | Passed (Independent Review of Batch 05-A) | Approved (`DEC-040`) |
+| MP-020 | Admin User Management | Phase 05 — Authentication and User Management | Approved | MP-018, MP-019 | [AUDIT.md#mp-020](AUDIT.md#mp-020--admin-user-management) | `SAFE-05`, TX + `adminGuardVersion` last-Admin guard & settings verified via API; `AUTH-01`, `AUTH-03`, `VER-04` tracked | Passed (Independent Review of Batch 05-A) | Approved (`DEC-040`) |
+| MP-021 | User Profile and Password Management | Phase 05 — Authentication and User Management | Approved | MP-018, MP-019 | [AUDIT.md#mp-021](AUDIT.md#mp-021--user-profile-and-password-management) | Profile `name`/`phone` & password-change all-session revocation verified via API; `AUTH-02`, `VER-04` tracked | Passed (Independent Review of Batch 05-A) | Approved (`DEC-040`) |
+| MP-022 | Authentication and RBAC Verification | Phase 05 — Authentication and User Management | Approved | MP-017, MP-018, MP-019, MP-020, MP-021 | [AUDIT.md#mp-022](AUDIT.md#mp-022--authentication-and-rbac-verification), [MP-022-G01](AUDIT.md#mp-022-g01--phase-05-approval-and-authorized-git-checkpoint) | `23/23` Vitest + `20/20` Postman + lint/builds passed; `AUTH-01`–`03`, `PERF-01`, `VER-04` tracked | Passed (Independent Review of Batch 05-A) | Approved (`DEC-040`) |
 
 ### Phase 06 — Company and Account Management
 

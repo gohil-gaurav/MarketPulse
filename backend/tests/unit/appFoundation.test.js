@@ -26,6 +26,7 @@ describe('MP-013 Environment & Utilities Unit Tests', () => {
       PORT: '5050',
       MONGODB_URI: 'mongodb+srv://user:pass@cluster.example.mongodb.net/marketpulse_dev?retryWrites=true',
       CORS_ORIGINS: 'http://localhost:5173, http://localhost:5174',
+      JWT_SECRET: 'test-jwt-secret-at-least-32-chars-long',
     });
 
     expect(cfg.nodeEnv).toBe('development');
@@ -40,6 +41,7 @@ describe('MP-013 Environment & Utilities Unit Tests', () => {
       validateEnv({
         NODE_ENV: 'test',
         MONGODB_TEST_URI: 'mongodb+srv://user:pass@cluster.example.mongodb.net/marketpulse_dev',
+        JWT_SECRET: 'test-jwt-secret-at-least-32-chars-long',
       }),
     ).toThrow(/marketpulse_test/);
 
@@ -48,8 +50,17 @@ describe('MP-013 Environment & Utilities Unit Tests', () => {
         NODE_ENV: 'production',
         MONGODB_URI: 'mongodb+srv://user:pass@cluster.example.mongodb.net/marketpulse_dev',
         CORS_ORIGINS: 'https://marketpulse.example.com',
+        JWT_SECRET: 'test-jwt-secret-at-least-32-chars-long',
       }),
     ).toThrow(/marketpulse_prod/);
+
+    expect(() =>
+      validateEnv({
+        NODE_ENV: 'development',
+        MONGODB_URI: 'mongodb+srv://user:pass@cluster.example.mongodb.net/marketpulse_dev',
+        JWT_SECRET: 'too-short',
+      }),
+    ).toThrow(/JWT_SECRET/);
   });
 
   it('rejects invalid CORS origins', () => {

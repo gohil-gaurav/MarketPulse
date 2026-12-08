@@ -5,6 +5,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import {
   Bell,
+  LogOut,
   Menu,
   Moon,
   PanelLeftClose,
@@ -14,8 +15,10 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { DASHBOARD_NAV_ITEMS } from '@/layouts/navigation.config';
+import { getNavItemsForRole } from '@/layouts/navigation.config';
+import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
+import { useToast } from '@/hooks/useToast';
 import { SIDEBAR_STORAGE_KEY } from '@/utils/theme';
 import { cn } from '@/utils/cn';
 
@@ -27,12 +30,24 @@ function readInitialExpanded() {
   }
 }
 
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'MP';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function DashboardLayout() {
+  const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { addToast } = useToast();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(readInitialExpanded);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const visibleNavItems = getNavItemsForRole(user?.role);
 
   useEffect(() => {
     try {
@@ -49,6 +64,18 @@ export function DashboardLayout() {
       navigate(`/companies?search=${encodeURIComponent(trimmed)}`);
     } else {
       navigate('/companies');
+    }
+  }
+
+  async function handleLogout() {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      addToast({ title: 'Signed out', description: 'Your active session has been ended.', tone: 'info' });
+      navigate('/login', { replace: true });
+    } finally {
+      setIsLoggingOut(false);
     }
   }
 
@@ -82,7 +109,7 @@ export function DashboardLayout() {
             </div>
 
             <nav aria-label="Module routes" className="flex flex-col gap-1.5">
-              {DASHBOARD_NAV_ITEMS.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink key={item.to} to={item.to} className="block">
@@ -174,7 +201,7 @@ export function DashboardLayout() {
                   </DialogPrimitive.Close>
                 </div>
                 <nav aria-label="Mobile module routes" className="flex flex-col gap-1">
-                  {DASHBOARD_NAV_ITEMS.map((item) => {
+                  {visibleNavItems.map((item) => {
                     const Icon = item.icon;
                     return (
                       <NavLink
@@ -197,9 +224,10 @@ export function DashboardLayout() {
                   })}
                 </nav>
               </div>
-              <p className="text-[11px] text-[var(--mp-text-secondary)]">
-                Phase 04 Workspace Shell · Auth pending MP-019
-              </p>
+              <div className="border-t border-[var(--mp-border)] pt-3 text-xs">
+                <p className="font-medium text-[var(--mp-text-primary)]">{user?.name}</p>
+                <p className="text-[11px] text-[var(--mp-text-secondary)]">{user?.role}</p>
+              </div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
@@ -290,50 +318,54 @@ export function DashboardLayout() {
                 </DropdownMenu.Portal>
               </DropdownMenu.Root>
 
-              {/* Profile Menu Foundation */}
+              {/* Authenticated Account Menu */}
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
                     aria-label="Account menu"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] text-[var(--mp-text-primary)] hover:bg-[var(--mp-bg-hover)]"
+                    className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] px-2.5 text-xs font-medium text-[var(--mp-text-primary)] hover:bg-[var(--mp-bg-hover)]"
                   >
-                    <User className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-[var(--mp-primary)] text-[10px] font-semibold text-[var(--mp-primary-fg)]">
+                      {getInitials(user?.name)}
+                    </span>
+                    <span className="hidden max-w-[120px] truncate sm:inline">{user?.name}</span>
                   </button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
                   <DropdownMenu.Content
                     align="end"
                     sideOffset={6}
-                    className="z-50 w-52 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] p-1.5 text-xs shadow-[var(--mp-shadow-pop)]"
+                    className="z-50 w-56 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] p-1.5 text-xs shadow-[var(--mp-shadow-pop)]"
                   >
-                    <div className="px-2 py-1.5 text-[var(--mp-text-secondary)]">
-                      Authentication pending Phase 05 (MP-019)
+                    <div className="px-2 py-1.5">
+                      <p className="truncate font-semibold text-[var(--mp-text-primary)]">
+                        {user?.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[var(--mp-text-secondary)]">
+                        {user?.email}
+                      </p>
+                      <p className="mt-1 inline-block rounded-[4px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--mp-text-secondary)]">
+                        {user?.role}
+                      </p>
                     </div>
                     <DropdownMenu.Separator className="my-1 h-px bg-[var(--mp-border)]" />
                     <DropdownMenu.Item asChild>
                       <Link
                         to="/profile"
-                        className="block rounded-[4px] px-2 py-1.5 font-medium text-[var(--mp-text-primary)] outline-none hover:bg-[var(--mp-bg-hover)]"
+                        className="flex items-center gap-2 rounded-[4px] px-2 py-1.5 font-medium text-[var(--mp-text-primary)] outline-none hover:bg-[var(--mp-bg-hover)]"
                       >
-                        Profile
+                        <User className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>My Profile</span>
                       </Link>
                     </DropdownMenu.Item>
-                    <DropdownMenu.Item asChild>
-                      <Link
-                        to="/login"
-                        className="block rounded-[4px] px-2 py-1.5 font-medium text-[var(--mp-text-primary)] outline-none hover:bg-[var(--mp-bg-hover)]"
-                      >
-                        Login Page
-                      </Link>
-                    </DropdownMenu.Item>
-                    <DropdownMenu.Item asChild>
-                      <Link
-                        to="/register"
-                        className="block rounded-[4px] px-2 py-1.5 font-medium text-[var(--mp-text-primary)] outline-none hover:bg-[var(--mp-bg-hover)]"
-                      >
-                        Register Page
-                      </Link>
+                    <DropdownMenu.Item
+                      disabled={isLoggingOut}
+                      onSelect={handleLogout}
+                      className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1.5 font-medium text-[var(--mp-danger-fg)] outline-none hover:bg-[var(--mp-bg-hover)] data-[disabled]:opacity-50"
+                    >
+                      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
                     </DropdownMenu.Item>
                   </DropdownMenu.Content>
                 </DropdownMenu.Portal>

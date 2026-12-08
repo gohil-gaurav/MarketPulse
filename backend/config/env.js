@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { z } from 'zod';
-import { EXPECTED_DB_NAMES } from './constants.js';
+import { DEFAULT_BCRYPT_SALT_ROUNDS, EXPECTED_DB_NAMES } from './constants.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -62,6 +62,16 @@ const envSchema = z
     MONGODB_URI: mongoUriSchema.optional(),
     MONGODB_TEST_URI: mongoUriSchema.optional(),
     CORS_ORIGINS: z.string().trim().optional(),
+    JWT_SECRET: z
+      .string()
+      .trim()
+      .min(32, 'JWT_SECRET must be at least 32 characters long'),
+    BCRYPT_SALT_ROUNDS: z.coerce
+      .number()
+      .int()
+      .min(10, 'BCRYPT_SALT_ROUNDS must be between 10 and 12')
+      .max(12, 'BCRYPT_SALT_ROUNDS must be between 10 and 12')
+      .default(DEFAULT_BCRYPT_SALT_ROUNDS),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'test') {
@@ -118,6 +128,8 @@ export function validateEnv(rawEnv = process.env) {
     MONGODB_URI: rawEnv.MONGODB_URI || undefined,
     MONGODB_TEST_URI: rawEnv.MONGODB_TEST_URI || undefined,
     CORS_ORIGINS: rawEnv.CORS_ORIGINS || undefined,
+    JWT_SECRET: rawEnv.JWT_SECRET || undefined,
+    BCRYPT_SALT_ROUNDS: rawEnv.BCRYPT_SALT_ROUNDS || undefined,
   });
 
   if (!parsed.success) {
@@ -140,6 +152,8 @@ export function validateEnv(rawEnv = process.env) {
     mongoTestUri: data.MONGODB_TEST_URI || null,
     expectedDbName,
     corsOrigins,
+    jwtSecret: data.JWT_SECRET,
+    bcryptSaltRounds: data.BCRYPT_SALT_ROUNDS,
   });
 }
 

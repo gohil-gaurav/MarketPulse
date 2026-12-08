@@ -45,7 +45,7 @@ export function AuthLayout() {
       </main>
 
       <footer className="py-5 text-center text-xs text-[var(--mp-text-muted-canvas)]">
-        Educational B2B ABM/GTM Workspace · Phase 04 Shell Foundation
+        Educational B2B ABM/GTM Workspace · Session JWT
       </footer>
     </div>
   );

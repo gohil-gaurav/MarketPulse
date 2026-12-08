@@ -57,7 +57,8 @@
 | DEC-036 | Mandatory `MP-014` Transaction Check & `UD-14` Non-External Claim (`VER-02`, `UD-14`) | MongoDB transaction capability must be verified during `MP-014` with **no silent unverified fallback** (block affected transactional processing and report alternatives if unavailable); `UD-14` remains externally unconfirmed and internal database design approval (`REQ-DB-012`) does not establish external submission (`REQ-DB-001`). | Developer (`Phase 02-G01` prompt §2) | 2026-12-08 | `docs/architecture/database-design.md`, `docs/architecture/business-logic-design.md`, `PROJECT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `MP-014`, `MP-034`, `MP-037` | Approved & Enforced (`VER-02` Verified in `MP-014`; `UD-14` Externally Unconfirmed) | Prevents silent data-corruption fallbacks and maintains honest boundary between internal DB approval and unconfirmed external submission. |
 | DEC-037 | Phase 03 Approval & MarketPulse Monochrome UI Direction (`MP-010`, `MP-011`, `MP-012`) | Developer explicitly approves `MP-010`, `MP-011`, and `MP-012` (`12/65` = `18.46%`) while deferring static browser visual inspection (`VER-04` remains Open). Approved MarketPulse design direction: reference-inspired premium monochrome CRM (`#141414` primary, `#525252` graphite accent light mode, `#A3A3A3` silver accent dark mode, light & dark themes, `#666666` accessibility-refined secondary canvas text, `Inter` typography, and customized `shadcn/ui` foundation). Preserves uncommitted Phase 03 changes without an intermediate Git checkpoint until combined Phase 04 review/approval. | Developer (`Batch 04-A` prompt §2) | 2026-12-08 | `docs/design/*`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `frontend/`, `MP-010`–`MP-016` | Approved & Enforced (`VER-04` Deferred/Open) | Finalizes Phase 03 UI/UX planning cleanly and authorizes monochrome token/layout implementation in `MP-015`/`MP-016`. |
 | DEC-038 | JewelERP Luxury Editorial Identity & Selective Component Adoption (`MP-012`) | Approved separate JewelERP public editorial identity (`#171815` Obsidian, `#C5A572` Champagne Gold, `#F7F4ED` Ivory, `#D8D2C6` Stone), with `Cormorant Garamond` proposed for display headings alongside `Inter`, CSS-first animations, and selective external component inspiration without heavy 3D/WebGL or paid Pro packages. | Developer (`Batch 04-A` prompt §2) | 2026-12-08 | `docs/design/erp-website-design.md`, `demo-website/`, `PROJECT.md`, `docs/AUDIT.md`, `MP-012`, `MP-015`, `MP-016`, `MP-032` | Approved & Enforced (`VER-04` Deferred/Open) | Keeps public demo website visually distinct from MarketPulse while avoiding heavy animation runtimes. |
-| DEC-039 | Phase 04 Approval & Combined Phase 03 + Phase 04 Git Checkpoint (`Phase 04-G01`) | Independent ChatGPT review of `Batch 04-A` passed; developer explicitly approved `MP-013`, `MP-014`, `MP-015`, and `MP-016`, Phase 04 completion (`16/65` = `24.62%`), and combined Phase 03 + Phase 04 Git staging, secret scanning, commit (`feat(foundation): complete UI design and MERN application initialization`), and push to `origin/main`, acknowledging `VER-04` browser verification remains open. | Developer (`Batch 05-A` prompt §1–§2) | 2026-12-08 | `.gitignore`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `docs/design/*`, `backend/`, `frontend/`, `demo-website/`, `MP-013`–`MP-016` | Approved & Enforced (`VER-04` Open) | Finalizes Phase 03 & Phase 04 initialization checkpoint cleanly prior to Phase 05 implementation. |
+| `DEC-039` | Phase 04 Approval & Combined Phase 03 + Phase 04 Git Checkpoint (`Phase 04-G01`) | Independent ChatGPT review of `Batch 04-A` passed; developer explicitly approved `MP-013`, `MP-014`, `MP-015`, and `MP-016`, Phase 04 completion (`16/65` = `24.62%`), and combined Phase 03 + Phase 04 Git staging, secret scanning, commit (`feat(foundation): complete UI design and MERN application initialization`), and push to `origin/main`, acknowledging `VER-04` browser verification remains open. | Developer (`Batch 05-A` prompt §1–§2) | 2026-12-08 | `.gitignore`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `docs/design/*`, `backend/`, `frontend/`, `demo-website/`, `MP-013`–`MP-016` | Approved & Enforced (`VER-04` Open) | Finalizes Phase 03 & Phase 04 initialization checkpoint cleanly prior to Phase 05 implementation. |
+| `DEC-040` | Phase 05 Approval, Safeguards & Authorized Git Checkpoint (`MP-022-G01`) | Independent review of `Batch 05-A` passed; developer explicitly approved `MP-017`–`MP-022` (`22/65` = `33.85%`), `SAFE-05` backend implementation & verification (retaining future module regression obligations), verification safeguards `AUTH-01`–`AUTH-03` and `PERF-01` (with `VER-04` open), and Phase 05 Git staging, secret scanning, commit (`feat(auth): complete authentication RBAC and user management`), and push to `origin/main`. | Developer (`Batch 06-A` prompt §1–§2) | 2026-12-08 | `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `backend/`, `frontend/`, `postman/`, `MP-017`–`MP-022` | Approved & Enforced (`AUTH-01`–`03`, `PERF-01`, `VER-04` Tracked) | Finalizes Phase 05 Authentication & RBAC checkpoint cleanly prior to Phase 06 Company & Account Management. |
 
 ---
 
@@ -102,7 +103,7 @@ All 12 unresolved questions identified during MP-001 (`UD-01`–`UD-12`), plus `
 | HYG-05 | MP-001 | Minimal `README.md` containing only `# MarketPulse` heading. | Low | Open (Deferred to Roadmap) | MP-063 | `README.md` inspected in MP-002 (1 line, 15 bytes); intentionally left unchanged per MP-002 scope. | Scheduled for MP-063 — Final Technical Documentation. | Verify full README in MP-063 / MP-065. |
 | SEC-01 | MP-001 | Limited secrets/credentials inspection only; ongoing secret protection required throughout development. | Medium (Preventive Control) | Open (Ongoing Control) | MP-002 (`.gitignore`), MP-013/014 (`*.env` fix & `.env.example`), MP-055 (Security Audit) | Root `.gitignore` updated with `*.env` (`MP-013`/`MP-014`) so `atlas-credentials.env`, `backend/.env`, `frontend/.env`, and `demo-website/.env` are ignored & untracked; sanitized `.env.example` created in `backend/`, `frontend/`, `demo-website/`; zero secret values printed in logs/audit. | Preventative `.gitignore` + `.env.example` active; full security audit scheduled for MP-055. | Re-verify `.env` exclusion and run full secret scan in MP-055 / MP-065. |
 | HYG-06 | MP-001 | Generated and unexpected files check; no application files or generated artifacts present. | Low | Closed / Monitored | Ongoing (every task) | Directory listing and `git status` confirm only approved documentation and `.gitignore` exist. | Verified clean in MP-001, MP-002, and MP-002-G01. | Re-check `git status` on every task. |
-| VER-01 | MP-001 / MP-002 | Node.js `v24.12.0` / npm `11.2.0` compatibility with planned MERN dependencies. | Low (Pending Verification) | Closed (Verified — `MP-013`, `MP-015`) | MP-013, MP-015 | Verified on Node `v24.12.0` & npm `11.2.0`: `backend/` (`express@5.3.0`, `mongoose@9.13.2`, `zod@4.6.7`, `helmet@8.3.0`, `cors@2.8.6`, `express-rate-limit@8.7.5`, `dotenv@18.0.10`, `vitest@5.1.2`, `supertest@7.3.2` — 0 vulnerabilities); `frontend/` (`react@19.3.1`, `vite@8.4.2`, `tailwindcss@4.3.5`, `recharts@3.11.3`, `axios@1.22.0`, `react-router-dom@7.18.7`, `lucide-react@1.89.0`, `@radix-ui/*` — 0 vulnerabilities); `demo-website/` (`react@19.3.1`, `vite@8.4.2`, `tailwindcss@4.3.5` — 0 vulnerabilities). | All Vitest suites, ESLint checks, dev servers, and Vite production builds succeeded on Node `v24.12.0`. | Re-verify when adding Phase 05+ packages (`bcrypt`, `jsonwebtoken`, `socket.io`). |
+| VER-01 | MP-001 / MP-002 | Node.js `v24.12.0` / npm `11.2.0` compatibility with planned MERN dependencies. | Low (Pending Verification) | Closed (Verified — `MP-013`, `MP-015`, `MP-017`) | MP-013, MP-015, MP-017 | Verified on Node `v24.12.0` & npm `11.2.0`: `backend/` (`express@5.3.0`, `mongoose@9.13.2`, `zod@4.6.7`, `helmet@8.3.0`, `cors@2.8.6`, `express-rate-limit@8.7.5`, `dotenv@18.0.10`, `bcrypt@6.0.0`, `jsonwebtoken@9.0.3`, `vitest@5.1.2`, `supertest@7.3.2` — 0 vulnerabilities); `frontend/` & `demo-website/` (`0` vulnerabilities). | All Vitest suites, ESLint checks, dev servers, and Vite production builds succeeded on Node `v24.12.0`. | Re-verify when adding `socket.io` in `MP-052`. |
 | VER-02 | MP-002 | MongoDB Atlas connectivity, database isolation, and multi-document replica-set transaction support. | Low (Pending Verification) | Closed (Verified — `MP-014`) | MP-014 | Live Atlas cluster verified (`marketpulse_dev` ping `{ ok: 1 }`, 9 models, 45 indexes + `GET /health` `db: "connected"`; isolated `marketpulse_test` ping `{ ok: 1 }`, `SAFE-05`, unique index rejections, and controlled multi-document transaction commit + rollback verified with cleanup). | `VER-02` satisfied (`DEC-036`); transactional processing enabled for Phase 05–09. | Re-verify full business TX flows in `MP-020`, `MP-029`, `MP-037`, `MP-039`. |
 | VER-03 | MP-004 | Live hosting feasibility and free-tier constraints on Vercel (2 SPA projects + rewrites, Hobby personal/non-commercial eligibility), Render (15-min spin-down, ~1-min cold start, `wss://` Socket.IO drops on spin-down/deploy, stopped background timers with non-guaranteed on-time reminder generation during inactivity, shared regional outbound CIDRs, 512 MB RAM / 0.1 CPU, ephemeral FS), and MongoDB Atlas Free cluster (500 conns, 100 ops/sec, 512 MB, 10 GB/7d transfer, 30-day inactivity auto-pause, transaction runtime behavior) remain unverified at runtime; cross-origin auth impact (`UD-03`) and spin-down reminder catch-up (`UD-09`) must be checked during design. | Medium (Pending Verification) | Open (Pending Future Tasks) | MP-006 / MP-008 (`UD-03`), MP-009 (`UD-09`), MP-060–MP-062 | Official Render, Vercel, and MongoDB Atlas documentation verified `2026-12-08` with exact URLs and titles in `docs/architecture/high-level-design.md` §5.10 (`MP-004-F01`); live platform deployments and configurations not yet executed. | Scheduled for `MP-060`–`MP-062` (with earlier design dependency checks in `MP-006`/`MP-008`/`MP-009`). | Verify live HTTPS/CORS, SPA rewrites, `wss://` Socket.IO reconnect, Atlas CIDR allowlist, and reminder catch-up sweeps in `MP-060`–`MP-062`. |
 | MP004-R01 | MP-004 (Independent Review) | Public and Private API Routing Boundaries: HLD §5.3 diagram blurred public activity routing (`SEC -> VAL -> AUTH`) and omitted distinct public authentication vs. public ingestion vs. protected staff pipelines. | Medium | Closed (Reviewed & Approved) | MP-004-F01 | Updated HLD §5.2, §5.3 diagram & text, §5.6, and `PROJECT.md` §4 to represent three distinct API pipelines (public auth, public activity/enquiry ingestion without staff JWT/RBAC, protected staff endpoints enforcing AuthN, current role, resource ownership & validation) with common security middleware and centralized error handling. | Independent ChatGPT review passed `MP-004` & `MP-004-F01`; developer explicitly approved closure (recorded in Batch 02-A prompt §1). | Verify three-pipeline diagram/text consistency in `MP-005` (done), `MP-008`, and implementation tasks. |
@@ -131,9 +132,13 @@ All 12 unresolved questions identified during MP-001 (`UD-01`–`UD-12`), plus `
 | SAFE-02 | Phase 02-G01 (Mandatory Safeguard) | Immutable event fingerprint preserves valid retries after anonymous activity linking. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-034, MP-039 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `database-design.md`, `api-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify retry of initially unlinked `eventId` succeeds after `link-visitor` in `MP-034` and `MP-039`. |
 | SAFE-03 | Phase 02-G01 (Mandatory Safeguard) | Failed transaction handlers cannot overwrite activities completed by another worker. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-037, MP-039 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, `database-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify concurrent worker TX failure does not overwrite `'completed'` activity in `MP-037` and `MP-039`. |
 | SAFE-04 | Phase 02-G01 (Mandatory Safeguard) | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-052, MP-053 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, `role-permission-matrix.md`, `api-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify expired or revoked socket sessions receive zero notifications via shared user rooms in `MP-052` and `MP-053`. |
-| SAFE-05 | Phase 02-G01 (Mandatory Safeguard) | Explicit `recordType:user` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | High (Mandatory Safeguard) | Open (Model Guards & `USER_RECORD_FILTER` Verified in `MP-014`; Service Enforcement Pending `MP-017`/`MP-020`) | MP-014, MP-017, MP-020 | Registered in `Phase 02-G01` (`DEC-032`, `DEC-034`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, `database-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify explicit `recordType: 'user'` filters across queries, updates, and aggregations in `MP-014`, `MP-017`, and `MP-020`. |
+| SAFE-05 | Phase 02-G01 (Mandatory Safeguard) | Explicit `recordType:user` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | High (Mandatory Safeguard) | Verified & Approved (`DEC-040` — `MP-014`, `MP-017`, `MP-020`, `MP-022`; future module regression obligations retained) | MP-014, MP-017, MP-020 | Explicit `USER_RECORD_FILTER` (`{ recordType: 'user' }`) enforced across `auth.service.js`, `auth.middleware.js`, `user.service.js`, `scope.service.js`, and `jobs/seed.js`, alongside `User.js` conditional validation/hooks and `SYSTEM_SETTINGS_FILTER`. Verified in `MP-014` & `MP-022` (`authAndUsers.test.js`). | Verified in `marketpulse_test` and approved (`DEC-040`). | Re-verify across new business modules in `MP-055`. |
 | SAFE-06 | Phase 02-G01 (Mandatory Safeguard) | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | Medium (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-051, MP-053 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify inactivity due-date catch-up or explicit missed-reminder behavior in `MP-051` and `MP-053`. |
 | SAFE-07 | Phase 02-G01 (Mandatory Safeguard) | Preserve `Decimal128` monetary precision through aggregation and API serialization. | Medium (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-029, MP-045 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `database-design.md`, `api-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify `Decimal128` monetary precision across aggregations and JSON responses in `MP-029` and `MP-045`. |
+| AUTH-01 | Phase 05 Review (`DEC-040`) | Concurrent user role/manager/account changes must preserve valid team relationships and authorized assignments. | Medium (Verification Safeguard) | Open (Tracked for Phase 06 & 13) | MP-023, MP-026, MP-055 | Accepted in Phase 05 approval (`DEC-040`). | Tracked for `MP-023`, `MP-026`, `MP-055`. | Verify concurrent assignment/role/manager integrity in `MP-026` and `MP-055`. |
+| AUTH-02 | Phase 05 Review (`DEC-040`) | Concurrent logout-all/login verification. | Medium (Verification Safeguard) | Open (Tracked for Phase 13) | MP-055 | Accepted in Phase 05 approval (`DEC-040`). | Tracked for `MP-055`. | Verify concurrent logout-all vs login race behavior in `MP-055`. |
+| AUTH-03 | Phase 05 Review (`DEC-040`) | User deletion guards must cover new business relationships. | Medium (Verification Safeguard) | Open (Tracked for Phase 13) | MP-054, MP-055 | Accepted in Phase 05 approval (`DEC-040`). | Tracked for `MP-054`, `MP-055`. | Verify `RESOURCE_IN_USE` deletion guards cover Companies, Leads, Campaigns, Tasks in `MP-054`/`MP-055`. |
+| PERF-01 | Phase 05 Review (`DEC-040`) | Frontend bundle splitting review (`frontend/` main chunk > 500 kB warning). | Low (Performance Review) | Open (Tracked for Phase 13) | MP-057 | Accepted in Phase 05 approval (`DEC-040`). | Tracked for `MP-057`. | Review route-level code splitting / manualChunks in `MP-057`. |
 
 ---
 
@@ -1502,10 +1507,187 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
 
 ---
 
+## 7I. Phase 04 Approval, Verified Git Checkpoint & Batch 05-A Audit Entries (`MP-017`–`MP-022`)
+
+> **Verified Phase 03 + Phase 04 Checkpoint Evidence (`DEC-039`)**: Local `HEAD`, `origin/main`, and remote `refs/heads/main` all verified clean at **`c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`** (`feat(foundation): complete UI design and MERN application initialization`; `16/65` approved = `24.62%`).
+
+### MP-017 — Authentication Backend
+
+- **Task ID and Task Name**: MP-017 — Authentication Backend (Batch 05-A, Task 1 of 6)
+- **Phase**: Phase 05 — Authentication and User Management
+- **Date and Time**: 2026-12-08 19:35:00 +05:30
+- **Objective**: Implement all approved Module 1 authentication endpoints (`/api/auth/register`, `/login`, `/logout`, `/logout-all`, `/me`), bcrypt password hashing with 72-byte UTF-8 boundary validation, 30-minute HS256 Bearer JWTs, UUID v4 embedded revocable sessions (max 20 with atomic expired-session pruning and concurrent stale-credential login guard), explicit `recordType: 'user'` filtering (`SAFE-05`), auth rate limiting, and the idempotent CLI Admin bootstrap script (`backend/jobs/seed.js`).
+- **Authorized Scope**: Implement `backend/utils/{password,jwt}.js`, `backend/validators/auth.validator.js`, `backend/services/auth.service.js`, `backend/controllers/auth.controller.js`, `backend/routes/auth.routes.js`, `backend/jobs/seed.js`, `backend/.env.example`, and local `JWT_SECRET` in `backend/.env` without printing secrets or hardcoding default credentials.
+- **Starting Branch and Commit**: `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4` (clean Phase 04 checkpoint).
+- **Files Inspected**: `AGENT.md`, `PROJECT.md`, `docs/architecture/{api-design,role-permission-matrix,database-design,low-level-design,business-logic-design}.md`, `backend/models/User.js`, `backend/config/{env,constants,db}.js`.
+- **Previous Audit Context**: Phase 04 Approved (`DEC-039`); `SAFE-05` service enforcement assigned to `MP-017`/`MP-020`.
+- **Approved Decisions**: `DEC-014`, `DEC-016`, `DEC-020`, `DEC-034`, `DEC-039`.
+- **Requirements Addressed**: `REQ-M1-001`–`005`, `REQ-RBAC-004`, `REQ-SEC-001`, `REQ-SEC-003`–`006`, `REQ-API-001`–`002`, `REQ-EVAL-004`.
+- **Acceptance Criteria**: All `MP-017` ACs satisfied (`Sales Representative` locked on public register, strict Zod rejection of privilege injection, concurrent duplicate registration `409 DUPLICATE_EMAIL`, generic `401 INVALID_CREDENTIALS`, `bcrypt@6.0.0` + 72-byte check, `1800s` HS256 JWT + UUID `sessionId`, atomic `$slice: -20` + expired pruning + stale-credential login protection, single vs all-session logout, `SAFE-05` `USER_RECORD_FILTER`, idempotent `seed.js` with zero hardcoded defaults, `User.js` conditional `default()` null guard for `setDefaultsOnInsert`).
+- **Implementation Summary**: Installed `bcrypt@6.0.0` and `jsonwebtoken@9.0.3`; updated `config/{constants,env,db}.js` and `models/User.js`; implemented `utils/{password,jwt}.js`, `validators/auth.validator.js`, `services/auth.service.js`, `controllers/auth.controller.js`, `routes/auth.routes.js`, `jobs/seed.js`, and `backend/.env.example`.
+- **Files Created**: `backend/utils/{password,jwt}.js`, `backend/validators/auth.validator.js`, `backend/services/auth.service.js`, `backend/controllers/auth.controller.js`, `backend/routes/auth.routes.js`, `backend/jobs/seed.js`.
+- **Files Modified**: `backend/{package.json,package-lock.json,.env.example,app.js,routes/index.js,config/constants.js,config/env.js,config/db.js,models/User.js,tests/unit/appFoundation.test.js}`.
+- **Files Deleted**: None.
+- **Dependencies Added or Removed**: `bcrypt@6.0.0`, `jsonwebtoken@9.0.3` (`0` vulnerabilities).
+- **Architecture / API / Database Changes**: Mounted `/api/auth/*` across Pipelines 1 & 3; enforced `JWT_SECRET` (min 32 chars) in `env.js`; added Mongoose 9 `this?.recordType` null-safe guard in `User.js` for `system_settings` upserts.
+- **Security Checks**: Verified zero plaintext passwords/hashes/sessions in API responses, zero hardcoded seed credentials, `HS256` algorithm pinning, `72`-byte UTF-8 check, atomic stale-credential login guard, and `429 RATE_LIMIT_EXCEEDED` auth limiter.
+- **Commands Executed**: `cd backend; npm install bcrypt jsonwebtoken`, `cd backend; npm test`, live 20-request Postman collection run against `marketpulse_test`.
+- **Tests Executed**: `tests/unit/authAndRbac.test.js`, `tests/integration/authAndUsers.test.js`, `postman/MarketPulse-Phase05-Auth.postman_collection.json` (`20/20`).
+- **Tests Passed**: All `MP-017` unit, integration, and Postman assertions passed cleanly (`23/23` Vitest + `20/20` Postman).
+- **Tests Failed / Not Executed**: None for `MP-017` backend scope (Socket.IO eviction hooks deferred to `MP-052`).
+- **Relevant Sanitized Evidence**: Vitest `5` files (`23/23` tests) passed; Postman suite `20/20` passed on `marketpulse_test`.
+- **Missing Requirements / Known Issues / Blockers / Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; Phase 05 changes uncommitted (`DEC-013`).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-018 — Authorization Middleware
+
+- **Task ID and Task Name**: MP-018 — Authorization Middleware (Batch 05-A, Task 2 of 6)
+- **Phase**: Phase 05 — Authentication and User Management
+- **Date and Time**: 2026-12-08 19:35:00 +05:30
+- **Objective**: Implement reusable authentication, deny-by-default RBAC, Zod/operator-injection validation, ObjectId validation, and team/resource scope foundation middleware & helpers (`DEC-015`, `DEC-030`).
+- **Authorized Scope**: Implement `auth.middleware.js`, `rbac.middleware.js`, `validate.middleware.js`, `common.validator.js`, and `scope.service.js` without implementing Phase 06+ business module CRUD routes.
+- **Starting Branch and Commit**: `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`.
+- **Files Inspected**: `docs/architecture/{role-permission-matrix,api-design,low-level-design}.md`.
+- **Previous Audit Context**: `MP-017` auth backend in `Batch 05-A`.
+- **Approved Decisions**: `DEC-015`, `DEC-020`, `DEC-030`.
+- **Requirements Addressed**: `REQ-M1-007`–`008`, `REQ-ROLE-001`–`004`, `REQ-RBAC-001`–`003`, `REQ-SEC-002`–`003`, `REQ-REL-002`–`003`.
+- **Acceptance Criteria**: Bearer extraction, HS256 JWT verify, DB `recordType: 'user'` load (`isActive`, `role`, `managerId`, `sessions`), expired/revoked session rejection (`401`), `requireRoles` / `requireAdmin` / `requireResourceAccess` (`403`), `validateObjectIdParam` (`400 INVALID_OBJECT_ID`), Mongo operator `$`/`.` key rejection (`400`), and reusable `scope.service.js` predicates (`getManagerTeamRepIds`, `buildCompanyReadScope`, `buildAssignedResourceScope`, `assertCanReassignResource`) verified.
+- **Implementation Summary**: Created `validators/common.validator.js`, `middleware/{auth,rbac,validate}.middleware.js`, and `services/scope.service.js`.
+- **Files Created**: `backend/validators/common.validator.js`, `backend/middleware/{auth,rbac,validate}.middleware.js`, `backend/services/scope.service.js`.
+- **Files Modified / Deleted / Dependencies**: None beyond `MP-017`.
+- **Architecture / API / Database Changes**: Prepared reusable RBAC and dual-scope reassignment predicates (`MP006-R02`) for Phase 06–12 modules.
+- **Security Checks**: Verified JWT role claims are never trusted over current DB `role`/`isActive`; verified single-session vs all-session revocation (`401 SESSION_REVOKED`) and 4-role `403 FORBIDDEN_ROLE` enforcement.
+- **Commands / Tests Passed**: Verified via `tests/unit/authAndRbac.test.js` and `tests/integration/authAndUsers.test.js` (`23/23` total Vitest tests passed).
+- **Missing Requirements / Known Issues / Blockers / Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; Phase 05 changes uncommitted.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-019 — Authentication Frontend
+
+- **Task ID and Task Name**: MP-019 — Authentication Frontend (Batch 05-A, Task 3 of 6)
+- **Phase**: Phase 05 — Authentication and User Management
+- **Date and Time**: 2026-12-08 19:35:00 +05:30
+- **Objective**: Replace Login and Register placeholders with full backend-integrated authentication UI, `AuthContext` (`sessionStorage` token + `/api/auth/me` restoration), Axios Bearer injection with deduplicated `401` handling, `ProtectedRoute`, `PublicOnlyRoute`, `RoleRoute`, and role-filtered `DashboardLayout` navigation with logout.
+- **Authorized Scope**: Implement `frontend/` auth services, context, guards, `PasswordInput`, `LoginPage`, `RegisterPage`, and role-aware shell updates while keeping Phase 06+ pages as labeled placeholders.
+- **Starting Branch and Commit**: `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`.
+- **Files Inspected**: `docs/design/{design-system,application-wireframes}.md`, `frontend/src/{App,routes/AppRoutes,layouts/DashboardLayout,services/api}.jsx`.
+- **Previous Audit Context**: `MP-016` Approved (`DEC-039`); `MP-017` Postman-tested (`20/20`).
+- **Approved Decisions**: `DEC-014`, `DEC-016`, `DEC-037`.
+- **Requirements Addressed**: `REQ-M1-001`–`003`, `REQ-M1-006`, `REQ-M1-008`, `REQ-UI-001`–`002`, `REQ-FE-003`–`004`, `REQ-FE-006`, `REQ-USA-001`–`005`.
+- **Acceptance Criteria**: `sessionStorage` (`mp_token`) only; backend `/auth/me` session restore; single-flight 401 handler preventing redirect loops & duplicate toasts; `LoginPage` & `RegisterPage` (no role selector, 72-byte check, `Eye`/`EyeOff` toggle, loading/error/success states); `ProtectedRoute`, `PublicOnlyRoute`, `RoleRoute` (`403 Access restricted`), role-filtered sidebar & header logout.
+- **Implementation Summary**: Created `utils/authSession.js`, `services/{authService,userService}.js`, `context/{authContextValue.js,AuthContext.jsx}`, `hooks/useAuth.js`, `components/common/PasswordInput.jsx`, `routes/{ProtectedRoute,PublicOnlyRoute,RoleRoute}.jsx`; updated `services/api.js`, `layouts/{navigation.config.js,AuthLayout.jsx,DashboardLayout.jsx}`, `routes/AppRoutes.jsx`, `App.jsx`, `pages/{LoginPage,RegisterPage}.jsx`.
+- **Files Created / Modified**: Listed above under `frontend/src/`.
+- **Dependencies Added or Removed**: None.
+- **Security Checks**: Verified `sessionStorage` only (no `localStorage`), zero client-decoded JWT role trust, zero role selector on `/register`, and open-redirect guard on post-login redirect.
+- **Commands Executed**: `cd frontend; npm run lint; npm run build`, `cd demo-website; npm run lint; npm run build`, `Test-Path $env:LOCALAPPDATA\Google\Chrome\User Data\DevToolsActivePort`.
+- **Tests Executed / Passed**: `frontend` ESLint (`0` errors, `0` warnings) & Vite production build (`552.04 kB` JS / `26.30 kB` CSS in `829ms`); `demo-website` ESLint & Vite build (`663ms`).
+- **Tests Not Executed**: Live browser UI interaction (`VER-04` unavailable — `DevToolsActivePort exists: False`).
+- **Missing Requirements / Known Issues**: `VER-04` remains open for browser visual/interaction verification.
+- **Blockers / Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; Phase 05 changes uncommitted.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-020 — Admin User Management
+
+- **Task ID and Task Name**: MP-020 — Admin User Management (Batch 05-A, Task 4 of 6)
+- **Phase**: Phase 05 — Authentication and User Management
+- **Date and Time**: 2026-12-08 19:35:00 +05:30
+- **Objective**: Implement Admin User Management backend APIs and frontend page (`/api/users`, `/api/users/:id`, `/api/users/team-reps`, `/api/users/settings`, `UserManagementPage`), concurrency-safe last-Admin lockout via MongoDB TX + `systemSettings.adminGuardVersion`, `RESOURCE_IN_USE` deletion checks, all-session revocation on sensitive mutations, and `SAFE-05` record isolation.
+- **Authorized Scope**: Implement `backend/validators/user.validator.js`, `backend/services/user.service.js`, `backend/controllers/user.controller.js`, `backend/routes/user.routes.js`, `backend/utils/pagination.js`, and `frontend/src/{features/users/{UserFormModal,SystemSettingsTab}.jsx,pages/UserManagementPage.jsx}`.
+- **Starting Branch and Commit**: `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`.
+- **Files Inspected**: `docs/architecture/{api-design,database-design,role-permission-matrix}.md`, `docs/design/application-wireframes.md` §12.
+- **Previous Audit Context**: `MP-017`, `MP-018`, `MP-019` in `Batch 05-A`.
+- **Approved Decisions**: `DEC-015`, `DEC-017`, `DEC-028`, `DEC-030`, `DEC-034`.
+- **Requirements Addressed**: `REQ-M1-011`–`012`, `REQ-ROLE-001`–`002`, `REQ-UI-012`, `REQ-API-001`–`002`, `REQ-EVAL-004`.
+- **Acceptance Criteria**: Paginated/searchable/filterable directory excluding `system_settings` (`SAFE-05`); create/edit/role/`managerId`/status/delete; `GET /api/users/team-reps` scoped by `managerId` (`UNC-RBAC-04`); TX + `adminGuardVersion` concurrent last-Admin protection (`409 LAST_ADMIN_LOCKOUT`); `409 RESOURCE_IN_USE` & self-delete block; session revocation on `role`/`isActive`/`email`/`managerId` edits; System Settings (`organizationName`, `reminderWindowHours` `1..168`, read-only baseline scoring rules) contained inside `UserManagementPage`.
+- **Implementation Summary**: Implemented user backend layers and Admin UI with Staff Directory & System Settings tabs.
+- **Files Created / Modified**: Listed above in `backend/` and `frontend/`.
+- **Security Checks**: Verified `USER_RECORD_FILTER` across all queries/mutations, `403 FORBIDDEN_ROLE` for non-Admins, `select('+passwordHash +sessions')` preserved safely during TX saves without exposing fields in sanitized DTOs, and concurrent last-Admin race test passing (`[200, 409]`).
+- **Tests Passed / Not Executed**: Backend Vitest (`23/23`) & Postman (`20/20`) + `frontend` lint/build passed; live browser click-through remains open under `VER-04`.
+- **Git Status**: Branch `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; uncommitted.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-021 — User Profile and Password Management
+
+- **Task ID and Task Name**: MP-021 — User Profile and Password Management (Batch 05-A, Task 5 of 6)
+- **Phase**: Phase 05 — Authentication and User Management
+- **Date and Time**: 2026-12-08 19:35:00 +05:30
+- **Objective**: Implement self-service profile (`PUT /api/auth/profile`) allowing `name` and `phone` updates only while keeping `email`, `role`, and `isActive` Admin-controlled (`DEC-018` / `UNC-RBAC-05`), plus `PUT /api/auth/password` with current-password verification and all-session revocation, and `ProfilePage` UI.
+- **Authorized Scope**: Backend endpoints in `auth.{validator,service,controller,routes}.js` and `frontend/src/pages/ProfilePage.jsx`.
+- **Starting Branch and Commit**: `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`.
+- **Files Inspected**: `docs/architecture/{api-design,role-permission-matrix}.md`, `docs/design/application-wireframes.md` §13.
+- **Previous Audit Context**: `MP-017`–`MP-020` in `Batch 05-A`.
+- **Approved Decisions**: `DEC-018`, `DEC-020`, `DEC-030`.
+- **Requirements Addressed**: `REQ-M1-009`–`010`, `REQ-UI-013`, `REQ-SEC-001`, `REQ-EVAL-004`.
+- **Acceptance Criteria**: `PUT /api/auth/profile` updates `name`/`phone` only and rejects `email`/`role`/`isActive` (`400 VALIDATION_ERROR`); `PUT /api/auth/password` verifies `currentPassword`, enforces 8–72 byte policy & distinct password, clears all `Users.sessions`, and `ProfilePage` redirects to `/login` after password update or `Sign out all devices`.
+- **Implementation Summary**: Implemented profile/password API handlers and two-card `ProfilePage` with read-only account metadata and `ConfirmDialog` for sign-out-all.
+- **Files Created / Modified**: `backend/{validators,services,controllers,routes}/auth.*.js`, `frontend/src/pages/ProfilePage.jsx`.
+- **Tests Passed / Not Executed**: Verified via `authAndUsers.test.js`, `postman/MarketPulse-Phase05-Auth.postman_collection.json`, and `frontend` lint/build; live browser verification remains open under `VER-04`.
+- **Git Status**: Branch `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; uncommitted.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-022 — Authentication and RBAC Verification
+
+- **Task ID and Task Name**: MP-022 — Authentication and RBAC Verification (Batch 05-A, Task 6 of 6)
+- **Phase**: Phase 05 — Authentication and User Management
+- **Date and Time**: 2026-12-08 19:35:00 +05:30
+- **Objective**: Independently verify all Phase 05 backend APIs (Vitest unit/integration + live Postman collection against `marketpulse_test`), run regression tests, verify `frontend/` and `demo-website/` ESLint and Vite builds, check `VER-04` browser availability, and verify test cleanup leaves `marketpulse_test` clean.
+- **Authorized Scope**: Author `backend/vitest.config.js`, `backend/tests/unit/authAndRbac.test.js`, `backend/tests/integration/authAndUsers.test.js`, `postman/MarketPulse-Phase05-Auth.postman_collection.json`, `postman/MarketPulse-Test.postman_environment.json`, execute all automated suites, and record verified results honestly.
+- **Starting Branch and Commit**: `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`.
+- **Files Inspected**: All Phase 05 backend, frontend, Postman, and governance files.
+- **Previous Audit Context**: `MP-017`–`MP-021` implemented in `Batch 05-A`.
+- **Approved Decisions**: `DEC-013`–`DEC-020`, `DEC-028`, `DEC-030`, `DEC-034`, `DEC-039`.
+- **Requirements Addressed**: `REQ-TEST-001`–`005`, `REQ-DEL-005`, `REQ-EVAL-004`, `REQ-EVAL-007`, plus verification of `REQ-M1-001`–`012`, `REQ-ROLE-001`–`004`, `REQ-RBAC-001`–`004`.
+- **Acceptance Criteria**:
+  - Backend unit + integration tests (`23/23` across `5` files) covering registration, duplicates/concurrency, role injection, login errors, inactive users, malformed/expired/revoked tokens, 20-session cap + expired cleanup, concurrent password change vs login, 4-role matrix, team-rep isolation, invalid manager assignment, mass assignment, `SAFE-05`, concurrent last-Admin lockout, settings boundaries, and rate limiting — **PASS**.
+  - Independent Postman API collection (`20/20`) executed live against `marketpulse_test` with test-owned cleanup — **PASS**.
+  - `frontend` & `demo-website` ESLint (`0` errors) and Vite production builds (`829ms`, `663ms`) — **PASS**.
+  - Live Chrome browser click-through (`VER-04`) — **NOT EXECUTED** (`DevToolsActivePort exists: False`; reported honestly without claiming browser E2E).
+- **Commands Executed**: `cd backend; npm test`, live 20-request Postman runner against `http://127.0.0.1:5055` (`marketpulse_test`), `cd frontend; npm run lint; npm run build`, `cd demo-website; npm run lint; npm run build`, `Test-Path $env:LOCALAPPDATA\Google\Chrome\User Data\DevToolsActivePort`.
+- **Tests Executed / Passed / Failed / Not Executed**:
+  - Passed: `5/5` Vitest files (`23/23` tests); `20/20` Postman requests; `frontend` lint/build; `demo-website` lint/build.
+  - Failed: `0` on final run (earlier runs uncovered & fixed Mongoose 9 `setDefaultsOnInsert` null `this.recordType` in `User.js`, missing `+passwordHash` on `target.save()` in `user.service.js`, and transient Atlas TLS alert 80 mitigated by `db.js` retry).
+  - Not Executed: Live Chrome browser UI verification (`VER-04` unavailable).
+- **Relevant Sanitized Evidence**: Vitest `Test Files 5 passed (5), Tests 23 passed (23)`; `POSTMAN_COLLECTION_TOTAL_PASSED=20/20`; `frontend` & `demo-website` builds green; `DevToolsActivePort exists: False`.
+- **Missing Requirements / Blockers**: None for backend verification; `VER-04` browser UI check remains open.
+- **Unverified Assumptions**: `VER-04` live browser interaction of Login/Register/UserManagement/Profile flows.
+- **Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; Phase 05 changes uncommitted (`DEC-013`).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+---
+
+### MP-022-G01 — Phase 05 Approval and Authorized Git Checkpoint
+
+- **Task ID and Task Name**: MP-022-G01 — Phase 05 Approval and Authorized Git Checkpoint
+- **Phase**: Phase 05 — Authentication and User Management
+- **Date and Time**: 2026-12-08 19:46:00 +05:30
+- **Objective**: Record explicit developer approval of Phase 05 (`MP-017`–`MP-022`), `SAFE-05`, and verification safeguards `AUTH-01`–`AUTH-03` and `PERF-01` (retaining `VER-04`), update roadmap progress to `22/65` (`33.85%`), and execute the authorized Phase 05 Git checkpoint (`feat(auth): complete authentication RBAC and user management`) to `origin/main`.
+- **Authorized Scope**: Documentation approval updates (`PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`), staging legitimate Phase 05 deliverables only, secret/forbidden-file scan, commit, push, and post-push hash verification.
+- **Starting Branch and Commit**: `main` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`.
+- **Approved Decisions**: `DEC-040`.
+- **Git Status**: Clean working tree after commit & push (`origin/main` verified).
+- **Independent Review Status**: Passed (Independent review of `Batch 05-A`).
+- **Developer Approval Status**: Approved (`DEC-040`).
+
+---
+
 ## 8. Future Task Handoff
 
-- **Last Approved Phase & Tasks**: **Phase 01–04 Completed and Approved** (`MP-001`–`MP-016` Approved, `16/65` mandatory tasks = `24.62%`, `0` Review Pending, `49` Pending, `6` Deferred Optional AI tasks).
-- **Checkpoint Status**: Authorized combined Phase 03 + Phase 04 Git checkpoint (`feat(foundation): complete UI design and MERN application initialization`) executed immediately following this entry; resulting commit hash carried into `MP-017`–`MP-022`.
-- **Closed Verification Gates**: `VER-01`, `VER-02`.
-- **Open Safeguards & Issues**: `SAFE-01`–`SAFE-07` open (`SAFE-05` continues into `MP-017`/`MP-020`); `VER-04` browser visual inspection acknowledged open; `HYG-05`, `SEC-01`, `VER-03`, `UD-12`, `UD-14` open.
-- **Next Gate**: Execute **Phase 05 (`Batch 05-A`: `MP-017`–`MP-022`)**.
+- **Last Approved Phase & Tasks**: **Phase 01–05 Completed and Approved** (`MP-001`–`MP-022` Approved; `22/65` mandatory tasks approved = `33.85%`).
+- **Closed Verification Gates**: `VER-01`, `VER-02`, and `SAFE-05` (`DEC-040`; future module regression obligations retained for `MP-055`).
+- **Open Safeguards & Issues**: `SAFE-01`–`SAFE-04`, `SAFE-06`–`SAFE-07`, `AUTH-01`–`AUTH-03`, `PERF-01`, `VER-04`, `HYG-05`, `SEC-01`, `VER-03`, `UD-12`, `UD-14`.
+- **Next Gate**: Execute **Phase 06 (`Batch 06-A`: `MP-023`–`MP-026` — Company and Account Management)** and stop for combined independent review before staging/committing Phase 06 changes.
