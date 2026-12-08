@@ -1,14 +1,142 @@
-import PagePlaceholder from '@/components/common/PagePlaceholder';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { Button } from '@/components/common/Button';
+import { ErrorAlert } from '@/components/common/ErrorAlert';
+import { Select } from '@/components/common/Select';
+import { DashboardCharts } from '@/features/dashboard/DashboardCharts';
+import { DashboardKpiGrid } from '@/features/dashboard/DashboardKpiGrid';
+import { useAuth } from '@/hooks/useAuth';
+import { getDashboardAnalytics } from '@/services/analyticsService';
+import { formatISTDateTime } from '@/utils/formatters';
+
+const PERIOD_OPTIONS = [
+  { value: '3', label: 'Last 3 Months' },
+  { value: '6', label: 'Last 6 Months' },
+  { value: '12', label: 'Last 12 Months' },
+];
+
+function getRoleSubtitle(role) {
+  switch (role) {
+    case 'Admin':
+      return 'Organization-wide accounts, sales pipeline, and campaign analytics.';
+    case 'Sales Manager':
+      return 'Team-scoped accounts, leads, and sales representative performance.';
+    case 'Sales Representative':
+      return 'Your assigned accounts, lead pipeline, and conversion progress.';
+    case 'Marketing Manager':
+      return 'Targeting-safe account intelligence and campaign performance.';
+    default:
+      return 'Database-driven account and pipeline intelligence.';
+  }
+}
 
 export function DashboardPage() {
+  const { user } = useAuth();
+  const [months, setMonths] = useState('6');
+  const [analytics, setAnalytics] = useState(null);
+  const [meta, setMeta] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const abortRef = useRef(null);
+
+  const loadDashboard = useCallback(async (selectedMonths) => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setLoading(true);
+    setError('');
+    try {
+      const res = await getDashboardAnalytics(
+        { months: Number(selectedMonths) },
+        { signal: controller.signal },
+      );
+      if (!controller.signal.aborted) {
+        setAnalytics(res.data);
+        setMeta(res.meta);
+      }
+    } catch (err) {
+      if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') {
+        return;
+      }
+      setError(err?.response?.data?.error?.message || 'Failed to load dashboard analytics.');
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        loadDashboard(months);
+      }
+    });
+    return () => {
+      cancelled = true;
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+    };
+  }, [months, loadDashboard]);
+
   return (
-    <PagePlaceholder
-      breadcrumb="Workspace / Overview"
-      title="Account overview"
-      description="Monitor buying signals, pipeline velocity, and campaign performance."
-      plannedPhase="Phase 11 (MP-046)"
-      routeNote="No fabricated KPIs or chart numbers are rendered in Phase 04. Live MongoDB aggregations (8 KPIs & 6 Recharts visualizations) connect in Phase 11."
-    />
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+            Workspace / Overview
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+            {getRoleSubtitle(user?.role)}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-2.5">
+          <div className="w-44">
+            <Select
+              label="Trend Period (Monthly Chart)"
+              value={months}
+              onChange={(e) => setMonths(e.target.value)}
+              options={PERIOD_OPTIONS}
+            />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => loadDashboard(months)}
+            loading={loading}
+          >
+            <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      {meta?.generatedAt ? (
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          Last updated: {formatISTDateTime(meta.generatedAt)} · Currency: {meta.currency} · Scope:{' '}
+          <span className="capitalize">{meta.scope}</span>
+        </p>
+      ) : null}
+
+      {error ? <ErrorAlert message={error} onRetry={() => loadDashboard(months)} /> : null}
+
+      <DashboardKpiGrid kpis={analytics?.kpis} loading={loading} />
+
+      <DashboardCharts
+        charts={analytics?.charts}
+        permissions={analytics?.permissions}
+        loading={loading}
+      />
+    </div>
   );
 }
 

@@ -2146,3 +2146,29 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
     - Live Phase 10 API verification (`MarketPulse-Phase10-Campaigns.postman_collection.json`, `6/6` requests) passed against local Express + `rs0`.
     - `frontend` (`eslint .` + `vite build`) passed with `0` errors.
 - **Phase 10 Checkpoint**: Authorized; Phase 10 (`MP-040`–`MP-043`) marked **Approved** (`43/65` = `66.15%`).
+
+
+---
+
+## Phase 11 Batch 11-A — MP-044, MP-045, MP-046, MP-047, MP-048 (`Approved`)
+
+- **Date and Time**: 2026-12-08 23:50:00 +05:30 (Corrective Verification & Approval: 2026-12-09 00:03:00 +05:30)
+- **Starting Commit**: `699ed436f0939962bf97e6b7886afe89cae60005` (Phase 10 Checkpoint).
+- **Individual Task Entries**:
+  - **`MP-044` — Dashboard KPI Backend (`Approved`)**:
+    - Implemented `GET /api/analytics/dashboard` (`analytics.validator.js`, `analytics.controller.js`, `analytics.routes.js`, mounted at `/api/analytics` in `routes/index.js`).
+    - Computes all 8 mandatory KPIs from live MongoDB records: `totalCompanies`, `totalContacts` (excluding archived companies), `totalLeads`, `highIntentAccounts` (`intentScore >= 70`), `activeCampaigns` (`isArchived: false, status: 'Active'`), `convertedLeads`, `conversionRate` (`convertedLeads / totalLeads * 100`, `0` on zero denominator), and `revenuePipeline` (open stages `New/Contacted/Qualified/Proposal/Negotiation` excluding `Converted`/`Lost`, `Decimal128` summation serialized via `decimal128ToFixedString` per `SAFE-07`).
+  - **`MP-045` — MongoDB Aggregation and Analytics (`Approved`)**:
+    - Implemented all 6 mandatory datasets in `analytics.service.js`: `leadsByStatus` (all 7 stages zero-filled), `companiesByIndustry` (deterministic sort), `monthlyLeadGeneration` (UTC timestamps grouped in `Asia/Kolkata` IST via `$dateToString`, zero-filled missing months, bounded 1–12 months or max 366-day custom range), `campaignPerformance` (`DEC-033` formulas, explicit `recordType: 'activity'` excluding `visitor_binding`, independent `$lookup`s avoiding join double-counting), `highIntentCompanies` (bounded top 10 `intentScore >= 70`, deterministic sort), and `salesRepPerformance` (explicit `recordType: 'user'` per `SAFE-05`, safe projection excluding `passwordHash`/`sessions`).
+  - **`MP-046` — Dashboard Frontend (`Approved`)**:
+    - Implemented `frontend/src/services/analyticsService.js`, `DashboardKpiGrid.jsx`, `DashboardCharts.jsx`, and `DashboardPage.jsx` using existing monochrome design system, `Recharts`, `AbortController` request cancellation, reporting-period selector (`3`/`6`/`12` months), manual refresh, IST `Last updated` timestamp, loading skeletons, empty states, error alerts, and authorized drill-downs to `/companies/:id` and `/campaigns/:id`.
+    - Corrective verification fixes (`DASH-01`, `DASH-04`, `DASH-05`): clarified `Trend Period (Monthly Chart)` scope label, added explicit bounded dataset subtitles (`Top 20 industries`, `Up to 10 most recent campaigns`, `Top 10 active accounts`, `Top 20 active reps`), and replaced float `Number()` conversion in `formatINR` (`frontend/src/utils/formatters.js`) with exact string-based Indian Rupee grouping preserving `Decimal128` precision.
+  - **`MP-047` — Role-Based Analytics (`Approved`)**:
+    - Enforced backend pre-aggregation scope for all 4 roles (`organization`, `team`, `assigned`, `marketing`), returning `null` for unauthorized KPIs and `[]` for unauthorized charts (never misleading `0` values), omitting `status`/`assignedTo`/PII/notes from Marketing Manager responses (`UNC-RBAC-02`), and preventing cross-team Sales Manager or Sales Rep leakage.
+  - **`MP-048` — Dashboard and Analytics Verification (`Approved`, Local `rs0`)**:
+    - Corrective fix (`TEST-01`): refactored `backend/tests/integration/atlasAndTransactions.test.js` to track and clean up only test-owned records and preserve existing `system_settings` singletons without cross-suite interference.
+    - `backend` Vitest suite: `17/17` files, `67/67` tests passed (including `analyticsValidator.test.js` `2/2` and `analytics.test.js` `2/2` covering empty DB, zero denominators, `intentScore` 69 vs 70 boundary, archived company/contact exclusion, `SAFE-07` fractional INR `1000000.01`, IST month boundary `2026-11-30T18:30:00Z -> 2026-12`, `DEC-033` campaign metrics, 4-role isolation, and malformed/unsupported query rejection).
+    - Live Phase 11 API verification (`postman/MarketPulse-Phase11-Analytics.postman_collection.json`, `7/7` scenarios executed via custom Node `fetch` runner against local Express + `rs0` `marketpulse_dev` — not Newman).
+    - `frontend` (`eslint .` + `vite build`) and `demo-website` (`eslint .` + `vite build`) passed with `0` errors.
+    - Open items preserved: `VER-04` browser visual verification, `SAFE-04`/`SAFE-06` (Phase 12), and Atlas production connectivity/TX verification (`MP-060`–`MP-062`).
+- **Git Status**: Authorized Phase 11 Checkpoint (`feat(analytics): complete role-based dashboard and business intelligence`) — 48/65 (73.85%) approved.

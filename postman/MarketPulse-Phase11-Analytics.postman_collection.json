@@ -1,0 +1,72 @@
+{
+  "info": {
+    "name": "MarketPulse — Phase 11 Dashboard & Analytics (MP-044–MP-048)",
+    "_postman_id": "a7b8c9d0-1122-3344-5566-778899aabb11",
+    "description": "Independent API verification collection for GET /api/analytics/dashboard across all 4 roles, reporting periods, and validation guards.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "repToken", "value": "" },
+    { "key": "marketingToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Unauthenticated Dashboard Request (401)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/analytics/dashboard"
+      }
+    },
+    {
+      "name": "2. Admin Organization Analytics (200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/analytics/dashboard?months=6"
+      }
+    },
+    {
+      "name": "3. Sales Manager Team Analytics (200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+        "url": "{{baseUrl}}/api/analytics/dashboard?months=6"
+      }
+    },
+    {
+      "name": "4. Sales Representative Assigned Analytics (200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{repToken}}" }],
+        "url": "{{baseUrl}}/api/analytics/dashboard?months=6"
+      }
+    },
+    {
+      "name": "5. Marketing Manager Safe Aggregates (200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{marketingToken}}" }],
+        "url": "{{baseUrl}}/api/analytics/dashboard?months=6"
+      }
+    },
+    {
+      "name": "6. Unsupported Filter Parameter (400)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/analytics/dashboard?unsupported=true"
+      }
+    },
+    {
+      "name": "7. Malformed Date Range (400)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/analytics/dashboard?startDate=2026-12-10T00:00:00.000Z&endDate=2026-12-01T00:00:00.000Z"
+      }
+    }
+  ]
+}

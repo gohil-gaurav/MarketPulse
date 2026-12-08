@@ -1,5 +1,6 @@
+import crypto from 'node:crypto';
 import mongoose from 'mongoose';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { pingDatabase, syncAllModelIndexes } from '../../config/db.js';
 import {
   Activity,
@@ -21,21 +22,44 @@ import { connectTestDatabase, disconnectTestDatabase } from '../setup.js';
 const VALID_BCRYPT = '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 
 describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transactions', () => {
+  const runPrefix = `mp014_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+  const ownedUserIds = [];
+  const ownedCompanyIds = [];
+  const ownedContactIds = [];
+  const ownedActivityIds = [];
+  const ownedLeadIds = [];
+  const ownedCampaignIds = [];
+  const ownedCampaignAccountIds = [];
+  const ownedNotificationIds = [];
+  const ownedTaskIds = [];
+  let createdSettingsByTest = false;
+
   beforeAll(async () => {
     await connectTestDatabase();
     await syncAllModelIndexes(ALL_MODELS);
   }, 30_000);
 
-  beforeEach(async () => {
-    if (mongoose.connection.name !== 'marketpulse_test') {
-      throw new Error(`Refusing cleanup outside marketpulse_test (got ${mongoose.connection.name})`);
-    }
-    await Promise.all(ALL_MODELS.map((Model) => Model.deleteMany({})));
-  });
-
   afterAll(async () => {
     if (mongoose.connection.name === 'marketpulse_test') {
-      await Promise.all(ALL_MODELS.map((Model) => Model.deleteMany({})));
+      if (ownedTaskIds.length > 0) await Task.deleteMany({ _id: { $in: ownedTaskIds } });
+      if (ownedNotificationIds.length > 0) {
+        await Notification.deleteMany({ _id: { $in: ownedNotificationIds } });
+      }
+      if (ownedCampaignAccountIds.length > 0) {
+        await CampaignAccount.deleteMany({ _id: { $in: ownedCampaignAccountIds } });
+      }
+      if (ownedCampaignIds.length > 0) await Campaign.deleteMany({ _id: { $in: ownedCampaignIds } });
+      if (ownedLeadIds.length > 0) await Lead.deleteMany({ _id: { $in: ownedLeadIds } });
+      if (ownedActivityIds.length > 0) await Activity.deleteMany({ _id: { $in: ownedActivityIds } });
+      if (ownedContactIds.length > 0) await Contact.deleteMany({ _id: { $in: ownedContactIds } });
+      if (ownedCompanyIds.length > 0) await Company.deleteMany({ _id: { $in: ownedCompanyIds } });
+      if (ownedUserIds.length > 0) {
+        await User.deleteMany({ _id: { $in: ownedUserIds }, ...USER_RECORD_FILTER });
+      }
+      if (createdSettingsByTest) {
+        await User.deleteOne(SYSTEM_SETTINGS_FILTER);
+        createdSettingsByTest = false;
+      }
     }
     await disconnectTestDatabase();
   });
@@ -58,28 +82,33 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
     const admin = await User.create({
       recordType: 'user',
       name: 'Test Admin',
-      email: 'admin@marketpulse.test',
+      email: `${runPrefix}_admin@marketpulse.test`,
       passwordHash: VALID_BCRYPT,
       role: 'Admin',
     });
+    ownedUserIds.push(admin._id);
 
-    const settings = await User.create({
-      recordType: 'system_settings',
-      settingsKey: 'global',
-      systemSettings: {
-        organizationName: 'MarketPulse Test Org',
-        reminderWindowHours: 24,
-        adminGuardVersion: 0,
-        updatedBy: admin._id,
-      },
-    });
+    let settings = await User.findOne(SYSTEM_SETTINGS_FILTER).lean();
+    if (!settings) {
+      settings = await User.create({
+        recordType: 'system_settings',
+        settingsKey: 'global',
+        systemSettings: {
+          organizationName: 'MarketPulse Test Org',
+          reminderWindowHours: 24,
+          adminGuardVersion: 0,
+          updatedBy: admin._id,
+        },
+      });
+      createdSettingsByTest = true;
+    }
 
     // Duplicate user email rejected
     await expect(
       User.create({
         recordType: 'user',
         name: 'Duplicate Admin',
-        email: 'admin@marketpulse.test',
+        email: `${runPrefix}_admin@marketpulse.test`,
         passwordHash: VALID_BCRYPT,
         role: 'Sales Representative',
       }),
@@ -98,14 +127,18 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
     ).rejects.toMatchObject({ code: 11000 });
 
     // SAFE-05 explicit filter & defense-in-depth hook exclude system_settings
-    const explicitUsers = await User.find(USER_RECORD_FILTER).lean();
+    const explicitUsers = await User.find({ _id: admin._id, ...USER_RECORD_FILTER }).lean();
     expect(explicitUsers).toHaveLength(1);
     expect(explicitUsers[0]._id.toString()).toBe(admin._id.toString());
 
-    const implicitUsers = await User.find({}).lean();
+    const implicitUsers = await User.find({ _id: { $in: [admin._id, settings._id] } }).lean();
     expect(implicitUsers).toHaveLength(1);
+    expect(implicitUsers[0]._id.toString()).toBe(admin._id.toString());
 
-    const aggUsers = await User.aggregate([{ $project: { recordType: 1 } }]);
+    const aggUsers = await User.aggregate([
+      { $match: { _id: { $in: [admin._id, settings._id] } } },
+      { $project: { recordType: 1 } },
+    ]);
     expect(aggUsers).toHaveLength(1);
     expect(aggUsers[0].recordType).toBe('user');
 
@@ -113,6 +146,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
     expect(fetchedSettings._id.toString()).toBe(settings._id.toString());
 
     // Demo company partial unique key vs multiple non-demo companies without demoPublicKey
+    const demoKey = `demo-aurum-${runPrefix.replace(/_/g, '-')}`;
     const demo1 = await Company.create({
       name: 'Demo Aurum',
       industry: 'Jewellery',
@@ -121,10 +155,10 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       annualRevenue: toDecimal128('5000000.00'),
       size: 'Large',
       isDemoCompany: true,
-      demoPublicKey: 'demo-aurum',
+      demoPublicKey: demoKey,
       createdBy: admin._id,
     });
-    await Company.create({
+    const privA = await Company.create({
       name: 'Private Jeweller A',
       industry: 'Jewellery',
       location: 'Surat',
@@ -134,7 +168,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       isDemoCompany: false,
       createdBy: admin._id,
     });
-    await Company.create({
+    const privB = await Company.create({
       name: 'Private Jeweller B',
       industry: 'Jewellery',
       location: 'Jaipur',
@@ -144,6 +178,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       isDemoCompany: false,
       createdBy: admin._id,
     });
+    ownedCompanyIds.push(demo1._id, privA._id, privB._id);
     await expect(
       Company.create({
         name: 'Demo Duplicate Key',
@@ -153,7 +188,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
         annualRevenue: toDecimal128('2000000.00'),
         size: 'Medium',
         isDemoCompany: true,
-        demoPublicKey: 'demo-aurum',
+        demoPublicKey: demoKey,
         createdBy: admin._id,
       }),
     ).rejects.toMatchObject({ code: 11000 });
@@ -168,6 +203,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       companyId: demo1._id,
       createdBy: admin._id,
     });
+    ownedContactIds.push(contact._id);
     await expect(
       Contact.create({
         firstName: 'Aarav',
@@ -181,41 +217,44 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
     ).rejects.toMatchObject({ code: 11000 });
 
     // Activity unique eventId & Lead partial unique sourceActivityId
+    const ev1 = crypto.randomUUID();
+    const vis1 = crypto.randomUUID();
     const act1 = await Activity.create({
-      eventId: '11111111-1111-4111-8111-111111111111',
+      eventId: ev1,
       companyId: demo1._id,
-      visitorId: '22222222-2222-4222-8222-222222222222',
+      visitorId: vis1,
       sessionId: 'sess_test_01',
       eventType: 'Contact Form Submission',
       visitedPage: '/contact',
       identitySource: 'demo_association_form',
       isSimulatedIdentity: true,
     });
+    ownedActivityIds.push(act1._id);
     await expect(
       Activity.create({
-        eventId: '11111111-1111-4111-8111-111111111111',
-        visitorId: '22222222-2222-4222-8222-222222222222',
+        eventId: ev1,
+        visitorId: vis1,
         sessionId: 'sess_test_01',
         eventType: 'Homepage Visit',
         visitedPage: '/',
       }),
     ).rejects.toMatchObject({ code: 11000 });
 
-    await Lead.create({
+    const l1 = await Lead.create({
       title: 'Normal Lead 1',
       companyId: demo1._id,
       contactId: contact._id,
       assignedTo: admin._id,
       createdBy: admin._id,
     });
-    await Lead.create({
+    const l2 = await Lead.create({
       title: 'Normal Lead 2',
       companyId: demo1._id,
       contactId: contact._id,
       assignedTo: admin._id,
       createdBy: admin._id,
     });
-    await Lead.create({
+    const l3 = await Lead.create({
       title: 'Enquiry Lead 1',
       companyId: demo1._id,
       contactId: contact._id,
@@ -223,6 +262,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       sourceActivityId: act1._id,
       createdBy: admin._id,
     });
+    ownedLeadIds.push(l1._id, l2._id, l3._id);
     await expect(
       Lead.create({
         title: 'Enquiry Lead Duplicate',
@@ -236,7 +276,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
 
     // Campaign & CampaignAccount unique pair
     const campaign = await Campaign.create({
-      name: 'Q4 Jewellery Drive',
+      name: `${runPrefix} Q4 Jewellery Drive`,
       description: 'Campaign targeting Indian jewellery enterprises',
       targetIndustry: 'Jewellery',
       targetLocation: 'India',
@@ -246,12 +286,14 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       endDate: new Date('2026-12-31T23:59:59Z'),
       createdBy: admin._id,
     });
-    await CampaignAccount.create({
+    ownedCampaignIds.push(campaign._id);
+    const ca = await CampaignAccount.create({
       campaignId: campaign._id,
       companyId: demo1._id,
       addedBy: admin._id,
       intentScoreAtSelection: 70,
     });
+    ownedCampaignAccountIds.push(ca._id);
     await expect(
       CampaignAccount.create({
         campaignId: campaign._id,
@@ -262,7 +304,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
     ).rejects.toMatchObject({ code: 11000 });
 
     // Notification unique dedupeKey
-    await Notification.create({
+    const notif = await Notification.create({
       recipientId: admin._id,
       type: 'HIGH_INTENT_COMPANY',
       title: 'High Intent',
@@ -271,6 +313,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       entityId: demo1._id,
       dedupeKey: `high_intent:${demo1._id}:above70:${admin._id}`,
     });
+    ownedNotificationIds.push(notif._id);
     await expect(
       Notification.create({
         recipientId: admin._id,
@@ -291,6 +334,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       dueDate: new Date('2026-12-15T10:00:00Z'),
       createdBy: admin._id,
     });
+    ownedTaskIds.push(task._id);
     expect(task.status).toBe('Pending');
   });
 
@@ -298,10 +342,11 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
     const admin = await User.create({
       recordType: 'user',
       name: 'TX Admin',
-      email: 'tx-admin@marketpulse.test',
+      email: `${runPrefix}_tx-admin@marketpulse.test`,
       passwordHash: VALID_BCRYPT,
       role: 'Admin',
     });
+    ownedUserIds.push(admin._id);
 
     const company = await Company.create({
       name: 'TX Jewellery Co',
@@ -314,17 +359,21 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
       intentLevel: 'Medium Intent',
       createdBy: admin._id,
     });
+    ownedCompanyIds.push(company._id);
 
     // 1. Controlled Multi-Document Transaction COMMIT
+    const commitEventId = crypto.randomUUID();
+    const commitVisitorId = crypto.randomUUID();
+    const rollbackEventId = crypto.randomUUID();
     const commitSession = await mongoose.startSession();
     try {
       await commitSession.withTransaction(async () => {
-        await Activity.create(
+        const [actDoc] = await Activity.create(
           [
             {
-              eventId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+              eventId: commitEventId,
               companyId: company._id,
-              visitorId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+              visitorId: commitVisitorId,
               sessionId: 'sess_tx_commit',
               eventType: 'Pricing Page Visit',
               visitedPage: '/pricing',
@@ -335,6 +384,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
           ],
           { session: commitSession },
         );
+        ownedActivityIds.push(actDoc._id);
 
         await Company.updateOne(
           { _id: company._id },
@@ -372,11 +422,12 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
 
     const committedCompany = await Company.findById(company._id).lean();
     const committedActivity = await Activity.findOne({
-      eventId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      eventId: commitEventId,
     }).lean();
     const committedNotif = await Notification.findOne({
       dedupeKey: `high_intent:${company._id}:above70:${admin._id}`,
     }).lean();
+    if (committedNotif) ownedNotificationIds.push(committedNotif._id);
 
     expect(committedCompany.intentScore).toBe(75);
     expect(committedCompany.intentLevel).toBe('High Intent');
@@ -391,9 +442,9 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
         await Activity.create(
           [
             {
-              eventId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+              eventId: rollbackEventId,
               companyId: company._id,
-              visitorId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+              visitorId: commitVisitorId,
               sessionId: 'sess_tx_rollback',
               eventType: 'Contact Form Submission',
               visitedPage: '/contact',
@@ -423,7 +474,7 @@ describe('MP-014 Live Atlas Connectivity, Indexes, Validation & VER-02 Transacti
 
     const postRollbackCompany = await Company.findById(company._id).lean();
     const abortedActivity = await Activity.findOne({
-      eventId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      eventId: rollbackEventId,
     }).lean();
 
     expect(postRollbackCompany.intentScore).toBe(75);

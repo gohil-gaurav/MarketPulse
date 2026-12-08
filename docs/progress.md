@@ -36,17 +36,18 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 07 — Contact and Lead Management | Completed and Approved (`Batch 07-A`: `MP-027`–`MP-031` @ `565f46af568728518a102d7c8eba763f425bfadf`) |
 | Phase 08 — ERP Demonstration Website and Activity Tracking | Completed and Approved (`Batch 08-A`: `MP-032`–`MP-036` + `MP-036-F01` @ `5b683770210766772b12218fc5ab8d5b112e04ae`) |
 | Phase 09 — Intent Scoring Engine | Completed and Approved (`Batch 09-A`: `MP-037`–`MP-039` + `MP-039-F02` local `rs0` verification) |
-| Phase 10 — Campaign Management | Completed and Approved (`Batch 10-A`: `MP-040`–`MP-043`, verified on local `rs0`) |
+| Phase 10 — Campaign Management | Completed and Approved (`Batch 10-A`: `MP-040`–`MP-043` @ `699ed436f0939962bf97e6b7886afe89cae60005` on local `rs0`) |
+| Phase 11 — Dashboard and Analytics | Completed and Approved (`Batch 11-A`: `MP-044`–`MP-048` on local `rs0`) |
 | Total Mandatory Tasks | 65 |
-| Approved | 43 |
+| Approved | 48 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 22 |
-| Mandatory Task Completion | 66.15% (43/65) |
-| Next Planned Batch | Phase 11 (`Batch 11-A`: `MP-044`–`MP-048`) |
+| Pending (Remaining Mandatory) | 17 |
+| Mandatory Task Completion | 73.85% (48/65) |
+| Next Planned Batch | Phase 12 (`Batch 12-A`: `MP-049`–`MP-053`) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -62,7 +63,7 @@ This file is the permanent development roadmap and task completion tracker for *
 | `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
 | `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Verified & Approved (`DEC-040` — `MP-014`, `MP-017`, `MP-020`, `MP-022`; future module regression obligation retained for `MP-055`) |
 | `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Open (Not Implemented / Not Tested) |
-| `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Implemented & Backend-Verified for Lead serialization (`MP-029`, `MP-031` `Review Pending`); `MP-045` analytics aggregation pending |
+| `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Verified & Approved (`MP-029`/`MP-031` Lead serialization & `MP-045`/`MP-048` Analytics aggregation + exact string-based `formatINR`) |
 
 ---
 
@@ -177,11 +178,11 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-044 | Dashboard KPI Backend | Phase 11 — Dashboard and Analytics | Pending | MP-009, MP-031, MP-039, MP-043 | Pending | UD-10; requires independent Postman API test before MP-046 | Pending | Pending |
-| MP-045 | Analytics Aggregation Services | Phase 11 — Dashboard and Analytics | Pending | MP-009, MP-044 | Pending | `UD-10` (`DEC-027`); **`SAFE-07`** (preserve `Decimal128` precision through aggregation and API serialization); requires independent Postman API test before MP-046 | Pending | Pending |
-| MP-046 | Dashboard Frontend | Phase 11 — Dashboard and Analytics | Pending | MP-011, MP-044 (Postman-tested), MP-045 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-047 | Role-Specific Analytics | Phase 11 — Dashboard and Analytics | Pending | MP-018, MP-045, MP-046 | Pending | `DEC-015`/`DEC-030` (`UNC-RBAC-02`) marketing analytics scope approved | Pending | Pending |
-| MP-048 | Analytics Verification | Phase 11 — Dashboard and Analytics | Pending | MP-044, MP-045, MP-046, MP-047 | Pending | None | Pending | Pending |
+| MP-044 | Dashboard KPI Backend | Phase 11 — Dashboard and Analytics | Approved | MP-009, MP-031, MP-039, MP-043 | [AUDIT.md#mp-044](AUDIT.md#phase-11-batch-11-a--mp-044-mp-045-mp-046-mp-047-mp-048-approved) | `GET /api/analytics/dashboard`, 8 mandatory KPIs, `Decimal128` open pipeline (`SAFE-07`), zero-denominator `0`, `7/7` live API checks passed | Passed | Approved |
+| MP-045 | Analytics Aggregation Services | Phase 11 — Dashboard and Analytics | Approved | MP-009, MP-044 | [AUDIT.md#mp-045](AUDIT.md#phase-11-batch-11-a--mp-044-mp-045-mp-046-mp-047-mp-048-approved) | 6 MongoDB aggregation datasets, IST calendar months, `DEC-033` campaign metrics, explicit `recordType` filters, `SAFE-07` verified | Passed | Approved |
+| MP-046 | Dashboard Frontend | Phase 11 — Dashboard and Analytics | Approved | MP-011, MP-044 (Postman-tested), MP-045 (Postman-tested) | [AUDIT.md#mp-046](AUDIT.md#phase-11-batch-11-a--mp-044-mp-045-mp-046-mp-047-mp-048-approved) | `analyticsService.js`, `DashboardKpiGrid.jsx`, `DashboardCharts.jsx`, `DashboardPage.jsx`, `DASH-01`/`04`/`05` fixes; `frontend` lint/build passed; `VER-04` open | Passed | Approved |
+| MP-047 | Role-Specific Analytics | Phase 11 — Dashboard and Analytics | Approved | MP-018, MP-045, MP-046 | [AUDIT.md#mp-047](AUDIT.md#phase-11-batch-11-a--mp-044-mp-045-mp-046-mp-047-mp-048-approved) | 4-role pre-aggregation scope, Marketing safe-aggregates (`null` for forbidden KPIs, `[]` for forbidden charts), zero cross-team leakage | Passed | Approved |
+| MP-048 | Analytics Verification | Phase 11 — Dashboard and Analytics | Approved | MP-044, MP-045, MP-046, MP-047 | [AUDIT.md#mp-048](AUDIT.md#phase-11-batch-11-a--mp-044-mp-045-mp-046-mp-047-mp-048-approved) | `17/17` Vitest (`67/67` incl. `TEST-01` scoped cleanup), `7/7` live API checks, `frontend` & `demo-website` lint/builds passed on local `rs0`; `VER-04` & Atlas check open | Passed | Approved |
 
 ### Phase 12 — Tasks and Real-Time Notifications
 
