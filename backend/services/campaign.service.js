@@ -7,11 +7,12 @@ import {
   Company,
   Contact,
   Lead,
-  Notification,
   User,
   USER_RECORD_FILTER,
 } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import { emitPersistedNotifications } from '../sockets/notification.emitter.js';
+import { persistNotificationInTx } from './notification.service.js';
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -286,37 +287,40 @@ export async function evaluateCampaignTarget({ campaignId, session = null } = {}
   if (session) recipientQuery.session(session);
   const recipients = await recipientQuery.lean();
 
+  const createdNotifications = [];
   for (const recipient of recipients) {
     const dedupeKey = `campaign_target:${campaign._id}:${recipient._id}`;
-    await Notification.updateOne(
-      { dedupeKey },
-      {
-        $setOnInsert: {
-          recipientId: recipient._id,
-          type: 'CAMPAIGN_TARGET_REACHED',
-          title: 'Campaign Target Reached',
-          message: `Campaign "${campaign.name}" reached its target of ${campaign.targetGoal} ${campaign.targetMetric === 'enquiries' ? 'enquiries' : 'converted leads'}.`,
-          entityType: 'Campaign',
-          entityId: campaign._id,
-          dedupeKey,
-          isRead: false,
-          readAt: null,
-        },
-      },
-      { upsert: true, session },
-    );
+    const { doc, created } = await persistNotificationInTx({
+      recipientId: recipient._id,
+      type: 'CAMPAIGN_TARGET_REACHED',
+      title: 'Campaign Target Reached',
+      message: `Campaign "${campaign.name}" reached its target of ${campaign.targetGoal} ${campaign.targetMetric === 'enquiries' ? 'enquiries' : 'converted leads'}.`,
+      entityType: 'Campaign',
+      entityId: campaign._id,
+      dedupeKey,
+      session,
+    });
+    if (created && doc) {
+      createdNotifications.push(doc);
+    }
   }
 
-  return { triggered: true, currentValue, targetGoal: campaign.targetGoal };
+  if (!session && createdNotifications.length > 0) {
+    await emitPersistedNotifications(createdNotifications);
+  }
+
+  return { triggered: true, currentValue, targetGoal: campaign.targetGoal, createdNotifications };
 }
 
 export async function createCampaign({ actor, payload }) {
   const uniqueCompanyIds = Array.from(new Set(payload.companyIds || []));
   const session = await mongoose.startSession();
   let createdCampaign = null;
+  let postCommitNotifications = [];
 
   try {
     await session.withTransaction(async () => {
+      postCommitNotifications = [];
       if (uniqueCompanyIds.length > 0) {
         const activeCompanies = await Company.find({
           _id: { $in: uniqueCompanyIds },
@@ -391,9 +395,15 @@ export async function createCampaign({ actor, payload }) {
       }
 
       if (createdCampaign.status === 'Active') {
-        await evaluateCampaignTarget({ campaignId: createdCampaign._id, session });
+        const evalResult = await evaluateCampaignTarget({ campaignId: createdCampaign._id, session });
+        if (evalResult?.createdNotifications?.length) {
+          postCommitNotifications.push(...evalResult.createdNotifications);
+        }
       }
     });
+    if (postCommitNotifications.length > 0) {
+      await emitPersistedNotifications(postCommitNotifications);
+    }
   } finally {
     await session.endSession();
   }
@@ -459,9 +469,11 @@ export async function getCampaignById({ actor, campaignId }) {
 export async function updateCampaign({ campaignId, payload }) {
   const session = await mongoose.startSession();
   let updatedId = null;
+  let postCommitNotifications = [];
 
   try {
     await session.withTransaction(async () => {
+      postCommitNotifications = [];
       const campaign = await Campaign.findById(campaignId).session(session).lean();
       if (!campaign) {
         throw new AppError('Campaign not found.', 404, 'CAMPAIGN_NOT_FOUND');
@@ -541,10 +553,16 @@ export async function updateCampaign({ campaignId, payload }) {
       }
 
       if (updated.status === 'Active') {
-        await evaluateCampaignTarget({ campaignId: updated._id, session });
+        const evalResult = await evaluateCampaignTarget({ campaignId: updated._id, session });
+        if (evalResult?.createdNotifications?.length) {
+          postCommitNotifications.push(...evalResult.createdNotifications);
+        }
       }
       updatedId = updated._id;
     });
+    if (postCommitNotifications.length > 0) {
+      await emitPersistedNotifications(postCommitNotifications);
+    }
   } finally {
     await session.endSession();
   }
@@ -592,9 +610,11 @@ export async function addCampaignAccounts({ actor, campaignId, companyIds }) {
   const session = await mongoose.startSession();
   let addedCount = 0;
   let totalTargetedCompanies = 0;
+  let postCommitNotifications = [];
 
   try {
     await session.withTransaction(async () => {
+      postCommitNotifications = [];
       const campaign = await Campaign.findOneAndUpdate(
         { _id: campaignId, isArchived: false, status: { $in: ['Draft', 'Active'] } },
         { $inc: { __v: 1 } },
@@ -654,9 +674,15 @@ export async function addCampaignAccounts({ actor, campaignId, companyIds }) {
       }).session(session);
 
       if (campaign.status === 'Active') {
-        await evaluateCampaignTarget({ campaignId: campaign._id, session });
+        const evalResult = await evaluateCampaignTarget({ campaignId: campaign._id, session });
+        if (evalResult?.createdNotifications?.length) {
+          postCommitNotifications.push(...evalResult.createdNotifications);
+        }
       }
     });
+    if (postCommitNotifications.length > 0) {
+      await emitPersistedNotifications(postCommitNotifications);
+    }
   } finally {
     await session.endSession();
   }

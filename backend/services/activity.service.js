@@ -10,7 +10,9 @@ import {
   VISITOR_BINDING_RECORD_FILTER,
 } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import { emitPersistedNotifications } from '../sockets/notification.emitter.js';
 import { issueVisitorToken, verifyVisitorToken } from '../utils/visitorToken.js';
+import { evaluateCampaignTarget } from './campaign.service.js';
 import {
   computeIntentBreakdown,
   getPointsForEventType,
@@ -500,9 +502,11 @@ export async function linkVisitorToDemoCompany({ payload, env }) {
 
   const session = await mongoose.startSession();
   let result = null;
+  let postCommitAlerts = [];
 
   try {
     await session.withTransaction(async () => {
+      postCommitAlerts = [];
       const demoCompany = await resolveDemoCompanyByKey(payload.publicCompanyKey, session);
 
       // SAFE-01: Atomic visitor binding inside transaction prevents concurrent linking/ingestion
@@ -565,7 +569,10 @@ export async function linkVisitorToDemoCompany({ payload, env }) {
         );
         if ((updated.modifiedCount || 0) > 0) {
           linkedCount += 1;
-          linkedActivityDocs.push(act);
+          linkedActivityDocs.push({
+            ...act.toObject(),
+            campaignId: nextCampaignId,
+          });
         }
       }
 
@@ -597,13 +604,16 @@ export async function linkVisitorToDemoCompany({ payload, env }) {
             { session },
           );
 
-          await persistHighIntentNotificationsInTx({
+          const highIntentAlerts = await persistHighIntentNotificationsInTx({
             company: comp,
             prevScore,
             nextScore: intentScore,
             nextLevel: intentLevel,
             session,
           });
+          if (highIntentAlerts.length > 0) {
+            postCommitAlerts.push(...highIntentAlerts);
+          }
 
           for (const act of linkedActivityDocs) {
             const pts = getPointsForEventType(act.eventType);
@@ -624,6 +634,16 @@ export async function linkVisitorToDemoCompany({ payload, env }) {
               },
               { session },
             );
+
+            if (act.eventType === 'Contact Form Submission' && act.campaignId) {
+              const evalResult = await evaluateCampaignTarget({
+                campaignId: act.campaignId,
+                session,
+              });
+              if (evalResult?.createdNotifications?.length) {
+                postCommitAlerts.push(...evalResult.createdNotifications);
+              }
+            }
           }
 
           nextIntentScore = intentScore;
@@ -640,6 +660,10 @@ export async function linkVisitorToDemoCompany({ payload, env }) {
         ...(nextIntentScore !== null ? { intentScore: nextIntentScore, intentLevel: nextIntentLevel } : {}),
       };
     });
+
+    if (postCommitAlerts.length > 0) {
+      await emitPersistedNotifications(postCommitAlerts);
+    }
   } finally {
     await session.endSession();
   }

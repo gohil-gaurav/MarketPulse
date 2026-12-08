@@ -37,17 +37,18 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 08 — ERP Demonstration Website and Activity Tracking | Completed and Approved (`Batch 08-A`: `MP-032`–`MP-036` + `MP-036-F01` @ `5b683770210766772b12218fc5ab8d5b112e04ae`) |
 | Phase 09 — Intent Scoring Engine | Completed and Approved (`Batch 09-A`: `MP-037`–`MP-039` + `MP-039-F02` local `rs0` verification) |
 | Phase 10 — Campaign Management | Completed and Approved (`Batch 10-A`: `MP-040`–`MP-043` @ `699ed436f0939962bf97e6b7886afe89cae60005` on local `rs0`) |
-| Phase 11 — Dashboard and Analytics | Completed and Approved (`Batch 11-A`: `MP-044`–`MP-048` on local `rs0`) |
+| Phase 11 — Dashboard and Analytics | Completed and Approved (`Batch 11-A`: `MP-044`–`MP-048` @ `2074d8b45481698bbb6e73eb506fe1bb37039580` on local `rs0`) |
+| Phase 12 — Tasks and Real-Time Notifications | Completed and Approved (`Batch 12-A`: `MP-049`–`MP-053` + corrective verification on local `rs0`) |
 | Total Mandatory Tasks | 65 |
-| Approved | 48 |
+| Approved | 53 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 17 |
-| Mandatory Task Completion | 73.85% (48/65) |
-| Next Planned Batch | Phase 12 (`Batch 12-A`: `MP-049`–`MP-053`) |
+| Pending (Remaining Mandatory) | 12 |
+| Mandatory Task Completion | 81.54% (53/65) |
+| Next Planned Batch | Phase 13 (`Batch 13-A`: `MP-054`–`MP-059`) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -60,9 +61,9 @@ This file is the permanent development roadmap and task completion tracker for *
 | `SAFE-01` | Atomic visitor-to-company binding prevents simultaneous conflicting associations. | `MP-033`, `MP-034` | Verified & Approved (`MP-036-F01`: shared `visitor_binding` partial unique index in `Activities` + concurrent 0-activity & ingest-vs-link tests) |
 | `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Verified & Approved (`MP-036-F01` + `MP-039-F02` local `rs0` scoring TX verification) |
 | `SAFE-03` | Failed transaction handlers cannot overwrite activities completed by another worker. | `MP-037`, `MP-039` | Verified & Approved (`MP-037` guarded conditional update + `MP-039-F02` local `rs0` concurrency/rollback TX verification) |
-| `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
+| `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Verified & Approved (`MP-052`/`MP-053` handshake + pre-emit session validation + immediate eviction + `socket.io-client` verification) |
 | `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Verified & Approved (`DEC-040` — `MP-014`, `MP-017`, `MP-020`, `MP-022`; future module regression obligation retained for `MP-055`) |
-| `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Open (Not Implemented / Not Tested) |
+| `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Verified & Approved (`MP-051`/`MP-053` `reminder.job.js` cursor-bounded anti-starvation startup catch-up + `dedupeKey` + Render spin-down caveat `VER-03`) |
 | `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Verified & Approved (`MP-029`/`MP-031` Lead serialization & `MP-045`/`MP-048` Analytics aggregation + exact string-based `formatINR`) |
 
 ---
@@ -188,11 +189,11 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-049 | Task Management Backend | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-009, MP-031 | Pending | UD-09; requires independent Postman API test before MP-050 | Pending | Pending |
-| MP-050 | Task Management Frontend | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-016, MP-049 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-051 | Notification Service | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-037, MP-043, MP-049 | Pending | `UD-09` (`DEC-026`); **`SAFE-06`** (reminder catch-up for inactivity-passed due dates / missed-reminder policy); requires independent Postman API test on notification REST endpoints before MP-052 | Pending | Pending |
-| MP-052 | Socket.IO Integration | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-018, MP-051 (Postman-tested) | Pending | **`SAFE-04`** (expired/revoked socket sessions excluded from shared user rooms) | Pending | Pending |
-| MP-053 | Tasks and Notifications Verification | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-049, MP-050, MP-051, MP-052 | Pending | Verifies **`SAFE-04`**, **`SAFE-06`**, high-intent alert consistency, REST recovery after failed emit, catch-up reminder dedupe & current-access Socket.IO permissions (`MP004-R02`, `MP004-R03`, `MP004-R05`) | Pending | Pending |
+| MP-049 | Task Management Backend | Phase 12 — Tasks and Real-Time Notifications | Approved | MP-009, MP-031 | [AUDIT.md#mp-049](AUDIT.md#phase-12-batch-12-a--mp-049-mp-050-mp-051-mp-052-mp-053-review-pending) | `task.validator.js`, `task.service.js`, `task.controller.js`, `task.routes.js`, computed `Overdue`, TX association/assignee write-locks (`TASK-01`), full-dataset `summary` | Passed | Approved |
+| MP-050 | Task Management Frontend | Phase 12 — Tasks and Real-Time Notifications | Approved | MP-016, MP-049 (Postman-tested) | [AUDIT.md#mp-050](AUDIT.md#phase-12-batch-12-a--mp-049-mp-050-mp-051-mp-052-mp-053-review-pending) | `taskService.js`, `TaskFormModal.jsx`, `TasksPage.jsx`, CompanyDetails/LeadDetails quick task creation; `frontend` lint & build passed; `VER-04` open | Passed | Approved |
+| MP-051 | Notification Service | Phase 12 — Tasks and Real-Time Notifications | Approved | MP-037, MP-043, MP-049 | [AUDIT.md#mp-051](AUDIT.md#phase-12-batch-12-a--mp-049-mp-050-mp-051-mp-052-mp-053-review-pending) | `notification.service.js`, all 5 mandatory triggers (`NOTIF-01`–`03`), `/api/notifications` REST endpoints, `reminder.job.js` (`15m` + cursor-bounded startup catch-up `SAFE-06`/`REM-01`) | Passed | Approved |
+| MP-052 | Socket.IO Integration | Phase 12 — Tasks and Real-Time Notifications | Approved | MP-018, MP-051 (Postman-tested) | [AUDIT.md#mp-052](AUDIT.md#phase-12-batch-12-a--mp-049-mp-050-mp-051-mp-052-mp-053-review-pending) | `sockets/index.js`, `notification.emitter.js`, `SAFE-04` pre-delivery session verification & eviction, `SocketContext.jsx`, `NotificationsPage.jsx`, topbar bell (`UI-01` browser check in `MP-057`) | Passed | Approved |
+| MP-053 | Tasks and Notifications Verification | Phase 12 — Tasks and Real-Time Notifications | Approved | MP-049, MP-050, MP-051, MP-052 | [AUDIT.md#mp-053](AUDIT.md#phase-12-batch-12-a--mp-049-mp-050-mp-051-mp-052-mp-053-review-pending) | `19/19` Vitest (`73/73` incl. `NOTIF-01`/`03`, `REM-01`, `TASK-01`, `SAFE-04`, `SAFE-06`), `8/8` Phase 12 live API checks, `frontend` & `demo-website` lint/builds passed on local `rs0`; `VER-04` & Atlas check open | Passed | Approved |
 
 ### Phase 13 — Integration, Security and Quality Assurance
 

@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "MarketPulse Phase 12 — Tasks & Notifications",
+    "_postman_id": "mp-phase12-tasks-notifications",
+    "description": "Independent REST API verification suite for MP-049 (Tasks CRUD, RBAC, computed Overdue) and MP-051 (Notifications list, mark read, read-all).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{password}}\"}" }
+      }
+    },
+    {
+      "name": "2. List Companies (for Task association)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/companies?limit=1", "host": ["{{baseUrl}}"], "path": ["api", "companies"], "query": [{ "key": "limit", "value": "1" }] }
+      }
+    },
+    {
+      "name": "3. Create Task (POST /api/tasks)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/tasks", "host": ["{{baseUrl}}"], "path": ["api", "tasks"] },
+        "body": { "mode": "raw", "raw": "{\"title\":\"Phase 12 Postman Task\",\"companyId\":\"{{companyId}}\",\"dueDate\":\"2026-12-20T10:00:00.000Z\"}" }
+      }
+    },
+    {
+      "name": "4. List Tasks (GET /api/tasks)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/tasks?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["api", "tasks"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] }
+      }
+    },
+    {
+      "name": "5. Complete Task (PUT /api/tasks/:id)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/tasks/{{taskId}}", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "{{taskId}}"] },
+        "body": { "mode": "raw", "raw": "{\"status\":\"Completed\"}" }
+      }
+    },
+    {
+      "name": "6. Delete Task (DELETE /api/tasks/:id)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/tasks/{{taskId}}", "host": ["{{baseUrl}}"], "path": ["api", "tasks", "{{taskId}}"] }
+      }
+    },
+    {
+      "name": "7. List Notifications (GET /api/notifications)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/notifications?page=1&limit=20", "host": ["{{baseUrl}}"], "path": ["api", "notifications"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] }
+      }
+    },
+    {
+      "name": "8. Mark All Notifications Read (PATCH /api/notifications/read-all)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": { "raw": "{{baseUrl}}/api/notifications/read-all", "host": ["{{baseUrl}}"], "path": ["api", "notifications", "read-all"] }
+      }
+    }
+  ]
+}

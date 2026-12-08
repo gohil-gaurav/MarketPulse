@@ -16,9 +16,15 @@ import {
   X,
 } from 'lucide-react';
 import { getNavItemsForRole } from '@/layouts/navigation.config';
+import {
+  getNotificationTypeMeta,
+  resolveNotificationTargetPath,
+} from '@/features/notifications/notificationMeta';
 import { useAuth } from '@/hooks/useAuth';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
+import { formatISTDateTime } from '@/utils/formatters';
 import { SIDEBAR_STORAGE_KEY } from '@/utils/theme';
 import { cn } from '@/utils/cn';
 
@@ -41,6 +47,13 @@ export function DashboardLayout() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { addToast } = useToast();
+  const {
+    notifications,
+    unreadCount,
+    connectionState,
+    markAsRead,
+    markAllAsRead,
+  } = useNotifications();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(readInitialExpanded);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -284,34 +297,105 @@ export function DashboardLayout() {
                 )}
               </button>
 
-              {/* Notification Control Foundation */}
+              {/* Notification Bell Dropdown */}
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    aria-label="Notifications menu"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] text-[var(--mp-text-primary)] hover:bg-[var(--mp-bg-hover)]"
+                    aria-label={`Notifications menu (${unreadCount} unread)`}
+                    className="relative inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] text-[var(--mp-text-primary)] hover:bg-[var(--mp-bg-hover)]"
                   >
                     <Bell className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                    {unreadCount > 0 ? (
+                      <span className="absolute -right-1 -top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-neutral-900 px-1 py-0.5 text-[10px] font-semibold leading-none text-white dark:bg-neutral-100 dark:text-neutral-900">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    ) : null}
                   </button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
                   <DropdownMenu.Content
                     align="end"
                     sideOffset={6}
-                    className="z-50 w-72 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] p-3 text-xs shadow-[var(--mp-shadow-pop)]"
+                    className="z-50 w-80 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] p-2 text-xs shadow-[var(--mp-shadow-pop)]"
                   >
-                    <p className="font-semibold text-[var(--mp-text-primary)]">Notifications</p>
-                    <p className="mt-1 text-[var(--mp-text-secondary)]">
-                      Notification feed and live Socket.IO alerts will connect in Phase 12 (MP-051/MP-052).
-                    </p>
-                    <DropdownMenu.Separator className="my-2 h-px bg-[var(--mp-border)]" />
+                    <div className="flex items-center justify-between px-2 py-1.5">
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-[var(--mp-text-primary)]">Notifications</p>
+                        <span className="text-[10px] capitalize text-[var(--mp-text-secondary)]">
+                          ({connectionState})
+                        </span>
+                      </div>
+                      {unreadCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void markAllAsRead();
+                          }}
+                          className="text-[11px] font-medium text-[var(--mp-text-primary)] hover:underline"
+                        >
+                          Mark all read
+                        </button>
+                      ) : null}
+                    </div>
+                    <DropdownMenu.Separator className="my-1 h-px bg-[var(--mp-border)]" />
+                    {notifications.length === 0 ? (
+                      <p className="px-2 py-4 text-center text-[var(--mp-text-secondary)]">
+                        No notifications yet.
+                      </p>
+                    ) : (
+                      <div className="max-h-72 space-y-1 overflow-y-auto py-1">
+                        {notifications.slice(0, 6).map((notif) => {
+                          const meta = getNotificationTypeMeta(notif.type);
+                          const Icon = meta.icon;
+                          const targetPath = resolveNotificationTargetPath(notif, user?.role);
+
+                          return (
+                            <DropdownMenu.Item
+                              key={notif.id}
+                              onSelect={() => {
+                                if (!notif.isRead) {
+                                  void markAsRead(notif.id);
+                                }
+                                if (targetPath) {
+                                  navigate(targetPath);
+                                } else {
+                                  navigate('/notifications');
+                                }
+                              }}
+                              className={`flex cursor-pointer items-start gap-2.5 rounded-[6px] px-2 py-2 outline-none hover:bg-[var(--mp-bg-hover)] ${
+                                notif.isRead ? 'opacity-75' : 'bg-[var(--mp-bg-surface)]'
+                              }`}
+                            >
+                              <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--mp-text-secondary)]" />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-1">
+                                  <p className="truncate font-medium text-[var(--mp-text-primary)]">
+                                    {notif.title}
+                                  </p>
+                                  {!notif.isRead ? (
+                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--mp-text-primary)]" />
+                                  ) : null}
+                                </div>
+                                <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--mp-text-secondary)]">
+                                  {notif.message}
+                                </p>
+                                <p className="mt-0.5 text-[10px] text-[var(--mp-text-secondary)]">
+                                  {formatISTDateTime(notif.createdAt)}
+                                </p>
+                              </div>
+                            </DropdownMenu.Item>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <DropdownMenu.Separator className="my-1 h-px bg-[var(--mp-border)]" />
                     <DropdownMenu.Item asChild>
                       <Link
                         to="/notifications"
-                        className="block rounded-[4px] px-2 py-1.5 font-medium text-[var(--mp-text-primary)] outline-none hover:bg-[var(--mp-bg-hover)]"
+                        className="block rounded-[4px] px-2 py-1.5 text-center font-medium text-[var(--mp-text-primary)] outline-none hover:bg-[var(--mp-bg-hover)]"
                       >
-                        Open Notifications Page
+                        View All Notifications
                       </Link>
                     </DropdownMenu.Item>
                   </DropdownMenu.Content>

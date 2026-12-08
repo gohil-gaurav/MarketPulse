@@ -28,6 +28,7 @@ import { ContactFormModal } from '@/features/contacts/ContactFormModal';
 import { LeadDetailsModal } from '@/features/leads/LeadDetailsModal';
 import { LeadFormModal } from '@/features/leads/LeadFormModal';
 import { LeadStageBadge } from '@/features/leads/LeadStageBadge';
+import { TaskFormModal } from '@/features/tasks/TaskFormModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { listActivities } from '@/services/activityService';
@@ -84,6 +85,7 @@ export function CompanyDetailsPage() {
   const [deletingContact, setDeletingContact] = useState(false);
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [detailLead, setDetailLead] = useState(null);
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
 
   const loadDetails = useCallback(async () => {
     setIsLoading(true);
@@ -262,6 +264,12 @@ export function CompanyDetailsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {!isMarketingManager && !company.isArchived && (
+            <Button variant="secondary" size="sm" onClick={() => setTaskModalOpen(true)}>
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Task</span>
+            </Button>
+          )}
           {canEditOrAssign && !company.isArchived && (
             <>
               <Button variant="secondary" size="sm" onClick={() => setEditOpen(true)}>
@@ -721,6 +729,18 @@ export function CompanyDetailsPage() {
                 : a,
             ),
           );
+        }}
+      />
+      <TaskFormModal
+        open={taskModalOpen}
+        onClose={() => setTaskModalOpen(false)}
+        initialCompanyId={company._id}
+        onSaved={() => {
+          addToast({
+            title: 'Task created',
+            description: `Follow-up task linked to ${company.name}.`,
+            variant: 'success',
+          });
         }}
       />
     </div>

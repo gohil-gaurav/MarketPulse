@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MessageSquarePlus, UserCheck } from 'lucide-react';
+import { Calendar, MessageSquarePlus, Plus, UserCheck } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { Dialog } from '@/components/common/Dialog';
 import { ErrorAlert } from '@/components/common/ErrorAlert';
@@ -9,6 +9,7 @@ import { Select } from '@/components/common/Select';
 import { Textarea } from '@/components/common/Textarea';
 import { LeadStageBadge } from '@/features/leads/LeadStageBadge';
 import { getAllowedStageTransitions } from '@/features/leads/leadTransitions';
+import { TaskFormModal } from '@/features/tasks/TaskFormModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { addLeadNote, assignLead, updateLead } from '@/services/leadService';
@@ -29,6 +30,7 @@ export function LeadDetailsModal({ open, onClose, lead, onUpdated }) {
   const [savingAssign, setSavingAssign] = useState(false);
   const [savingFollowUp, setSavingFollowUp] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -291,7 +293,16 @@ export function LeadDetailsModal({ open, onClose, lead, onUpdated }) {
               placeholder="Record a call summary, buyer objection, or next step..."
               disabled={savingNote}
             />
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setTaskModalOpen(true)}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Create Task</span>
+              </Button>
               <Button type="submit" size="sm" isLoading={savingNote} disabled={!noteText.trim()}>
                 <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Note</span>
@@ -318,6 +329,19 @@ export function LeadDetailsModal({ open, onClose, lead, onUpdated }) {
           )}
         </div>
       </div>
+      <TaskFormModal
+        open={taskModalOpen}
+        onClose={() => setTaskModalOpen(false)}
+        initialCompanyId={lead.company?.id || ''}
+        initialLeadId={lead.id || ''}
+        onSaved={() => {
+          addToast({
+            title: 'Task created',
+            description: `Follow-up task linked to ${lead.title}.`,
+            variant: 'success',
+          });
+        }}
+      />
     </Dialog>
   );
 }

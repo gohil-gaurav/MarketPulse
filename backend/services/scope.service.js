@@ -21,7 +21,11 @@ export function isMarketingManager(user) {
  * Returns active and inactive Sales Representative IDs assigned to a Sales Manager.
  * Always filters explicitly by recordType: 'user' (SAFE-05).
  */
-export async function getManagerTeamRepIds(UserModel, managerId, { activeOnly = false } = {}) {
+export async function getManagerTeamRepIds(
+  UserModel,
+  managerId,
+  { activeOnly = false, session = null } = {},
+) {
   const filter = {
     ...USER_RECORD_FILTER,
     role: 'Sales Representative',
@@ -30,7 +34,11 @@ export async function getManagerTeamRepIds(UserModel, managerId, { activeOnly = 
   if (activeOnly) {
     filter.isActive = true;
   }
-  const reps = await UserModel.find(filter).select('_id').lean();
+  const query = UserModel.find(filter).select('_id');
+  if (session) {
+    query.session(session);
+  }
+  const reps = await query.lean();
   return reps.map((rep) => rep._id);
 }
 

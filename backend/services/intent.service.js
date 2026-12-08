@@ -7,13 +7,14 @@ import {
   Activity,
   ACTIVITY_RECORD_FILTER,
   Company,
-  Notification,
   User,
   USER_RECORD_FILTER,
 } from '../models/index.js';
 import AppError from '../utils/AppError.js';
 import { logger } from '../utils/logger.js';
+import { emitPersistedNotifications } from '../sockets/notification.emitter.js';
 import { evaluateCampaignTarget } from './campaign.service.js';
+import { persistNotificationInTx } from './notification.service.js';
 
 const BREAKDOWN_KEY_BY_EVENT = Object.freeze({
   'Homepage Visit': 'homepageVisits',
@@ -128,32 +129,19 @@ export async function persistHighIntentNotificationsInTx({
 
   for (const recipientId of recipientIds) {
     const dedupeKey = `high_intent:${company._id}:above70:${recipientId}`;
-    const upsertResult = await Notification.updateOne(
-      { dedupeKey },
-      {
-        $setOnInsert: {
-          recipientId,
-          type: 'HIGH_INTENT_COMPANY',
-          title: 'High-Intent Account Identified',
-          message: `${company.name} reached an intent score of ${nextScore}/100 (${nextLevel}).`,
-          entityType: 'Company',
-          entityId: company._id,
-          dedupeKey,
-          isRead: false,
-          readAt: null,
-        },
-      },
-      { upsert: true, session },
-    );
+    const { doc, created } = await persistNotificationInTx({
+      recipientId,
+      type: 'HIGH_INTENT_COMPANY',
+      title: 'High-Intent Account Identified',
+      message: `${company.name} reached an intent score of ${nextScore}/100 (${nextLevel}).`,
+      entityType: 'Company',
+      entityId: company._id,
+      dedupeKey,
+      session,
+    });
 
-    if (upsertResult.upsertedCount > 0) {
-      newlyCreatedAlerts.push({
-        recipientId,
-        type: 'HIGH_INTENT_COMPANY',
-        entityType: 'Company',
-        entityId: company._id.toString(),
-        dedupeKey,
-      });
+    if (created && doc) {
+      newlyCreatedAlerts.push(doc);
     }
   }
 
@@ -173,6 +161,7 @@ export async function scoreActivityInTransaction(
 
   try {
     await session.withTransaction(async () => {
+      txResult = null;
       const act = await Activity.findOne({
         _id: activityId,
         ...ACTIVITY_RECORD_FILTER,
@@ -295,8 +284,12 @@ export async function scoreActivityInTransaction(
         { returnDocument: 'after', session },
       ).lean();
 
+      let campaignAlerts = [];
       if (act.eventType === 'Contact Form Submission' && act.campaignId) {
-        await evaluateCampaignTarget({ campaignId: act.campaignId, session });
+        const evalResult = await evaluateCampaignTarget({ campaignId: act.campaignId, session });
+        if (evalResult?.createdNotifications?.length) {
+          campaignAlerts = evalResult.createdNotifications;
+        }
       }
 
       if (process.env.NODE_ENV === 'test' && typeof beforeCommitHook === 'function') {
@@ -310,9 +303,13 @@ export async function scoreActivityInTransaction(
         intentScore,
         intentLevel,
         intentBreakdown,
-        newlyCreatedAlerts,
+        newlyCreatedAlerts: [...newlyCreatedAlerts, ...campaignAlerts],
       };
     });
+
+    if (txResult?.newlyCreatedAlerts?.length > 0) {
+      await emitPersistedNotifications(txResult.newlyCreatedAlerts);
+    }
 
     return txResult;
   } catch (txErr) {

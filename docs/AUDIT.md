@@ -2172,3 +2172,51 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
     - `frontend` (`eslint .` + `vite build`) and `demo-website` (`eslint .` + `vite build`) passed with `0` errors.
     - Open items preserved: `VER-04` browser visual verification, `SAFE-04`/`SAFE-06` (Phase 12), and Atlas production connectivity/TX verification (`MP-060`–`MP-062`).
 - **Git Status**: Authorized Phase 11 Checkpoint (`feat(analytics): complete role-based dashboard and business intelligence`) — 48/65 (73.85%) approved.
+
+
+---
+
+## Phase 12 Batch 12-A — MP-049, MP-050, MP-051, MP-052, MP-053 (`Review Pending`)
+
+- **Date and Time**: 2026-12-09 00:16:00 +05:30
+- **Starting Commit**: `2074d8b45481698bbb6e73eb506fe1bb37039580` (Phase 11 Checkpoint).
+- **Approved Progress**: 48/65 (73.85%); 81.54% (53/65) upon Phase 12 approval.
+- **Individual Task Entries**:
+  - **`MP-049` — Task Management Backend (`Review Pending`)**:
+    - Implemented `backend/validators/task.validator.js`, `backend/services/task.service.js`, `backend/controllers/task.controller.js`, and `backend/routes/task.routes.js` mounted at `/api/tasks`.
+    - Supports `GET /api/tasks`, `POST /api/tasks`, `GET /api/tasks/:id`, `PUT /api/tasks/:id`, `DELETE /api/tasks/:id` with strict Zod validation (`.strict()` blocking protected fields like `createdBy`/`completedAt`), ObjectId validation, company/lead association validation (`LEAD_COMPANY_MISMATCH`), inactive/ineligible assignee rejection, 4-role RBAC (`Admin` org-wide, `Sales Manager` team+self, `Sales Representative` assigned/self-assign only and delete `403`, `Marketing Manager` denied `403`), computed `Overdue` (`dueDate < now && status !== 'Completed'`, never persisted), UTC storage / IST display, backend pagination, and full-dataset `summary` counts.
+  - **`MP-050` — Task Management Frontend (`Review Pending`)**:
+    - Implemented `frontend/src/services/taskService.js`, `frontend/src/features/tasks/TaskFormModal.jsx`, and `frontend/src/pages/TasksPage.jsx`, and connected `CompanyDetailsPage.jsx` ("New Task") and `LeadDetailsModal.jsx` ("Create Task") to authorized task creation.
+    - Provides full-dataset summary cards, search, status (`Pending`, `In Progress`, `Completed`, `Overdue`), due-date, and authorized assignee filters, backend pagination, create/edit modals, mark-completed action, authorized delete confirmation (`Admin`/`Sales Manager` only), IST timestamps, overdue badges, and loading/empty/error/success states.
+  - **`MP-051` — Notification Service and Reminder Processing (`Review Pending`)**:
+    - Implemented `backend/validators/notification.validator.js`, `backend/services/notification.service.js`, `backend/controllers/notification.controller.js`, `backend/routes/notification.routes.js` (`/api/notifications`, `PATCH /api/notifications/:id/read`, `PATCH /api/notifications/read-all`), and `backend/jobs/reminder.job.js`.
+    - Integrated all 5 mandatory notification sources with persist-first + post-TX commit emission and deterministic `dedupeKey`s: `HIGH_INTENT_COMPANY` (`intent.service.js`), `CAMPAIGN_TARGET_REACHED` (`campaign.service.js`), `LEAD_ASSIGNED` (`lead.service.js`), `LEAD_STATUS_CHANGED` (`lead.service.js` — distinguishing successive transitions while deduplicating retries), and `TASK_DUE_SOON` (`reminder.job.js` for uncompleted Tasks and open Lead `nextFollowUpAt`).
+    - Implemented `SAFE-06` in `reminder.job.js`: reads `systemSettings.reminderWindowHours` (default 24h, 1–168h), runs immediate startup catch-up + 15-minute interval with in-process overlap mutex and bounded batching (`200`), recovering missed reminders from downtime without claiming guaranteed on-time delivery while sleeping (`VER-03`).
+  - **`MP-052` — Secure Socket.IO Real-Time Integration (`Review Pending`)**:
+    - Installed `socket.io` (`backend`) and `socket.io-client` (`backend` dev + `frontend`).
+    - Implemented `backend/sockets/index.js` and `backend/sockets/notification.emitter.js` integrated into the existing Express HTTP server (`backend/server.js`) with approved CORS allowlist, JWT + DB-backed session authentication, server-derived `user:<userId>` and `session:<sessionId>` rooms (ignoring client room joins), explicit per-socket expiry timer, immediate revocation eviction (`logout`, `logout-all`, password change, deactivation, role/email change, delete), and **`SAFE-04`** pre-delivery session verification evicting stale/revoked sockets before emitting `notification:new`.
+    - Implemented `frontend/src/services/socket.js`, `frontend/src/context/SocketContext.jsx`, `frontend/src/hooks/useNotifications.js`, `frontend/src/features/notifications/notificationMeta.js`, `frontend/src/pages/NotificationsPage.jsx`, and topbar notification bell in `DashboardLayout.jsx` with deduplication by notification ID, REST reconciliation on reconnect, StrictMode listener cleanup, and role-safe entity navigation.
+  - **`MP-053` — Tasks and Notifications Verification (`Review Pending`, Local `rs0`)**:
+    - `backend` Vitest suite: `19/19` files, `72/72` tests passed (including `taskAndNotificationValidator.test.js` `2/2` and `tasksAndNotifications.test.js` `3/3` covering MP-049 CRUD/RBAC/Overdue, all 5 notification sources, `SAFE-04` real `socket.io-client` auth/room isolation/revocation/expiry/REST recovery, and `SAFE-06` controllable-time reminder catch-up/reschedule/dedupe).
+    - Live Phase 12 API verification (`postman/MarketPulse-Phase12-Tasks-Notifications.postman_collection.json`, `8/8` scenarios executed against isolated local Express + Socket.IO + `rs0`).
+    - `frontend` (`eslint .` + `vite build`) and `demo-website` (`eslint .` + `vite build`) passed with `0` errors.
+    - Open items preserved: `VER-04` browser visual verification, `VER-03` Render spin-down caveat, and Atlas production connectivity/TX verification (`MP-060`–`MP-062`).
+- **Git Status**: Uncommitted (`Review Pending` — awaiting independent review and developer approval before any Git checkpoint; Phase 13 not started).
+
+---
+
+## Phase 12 Corrective Verification & Approval (`MP-053-F01` / `MP-053-G01` — `Approved`)
+
+- **Date and Time**: 2026-12-09 00:40:00 +05:30
+- **Previous Committed HEAD**: `2074d8b45481698bbb6e73eb506fe1bb37039580` (Phase 11 Checkpoint, verified matching local, tracking, and `origin/main`).
+- **Environment**: Local MongoDB `rs0` on `127.0.0.1:27018` (`isWritablePrimary: true`), `marketpulse_dev` & `marketpulse_test` isolated.
+- **Corrective Findings & Fixes Verified**:
+  - **`NOTIF-01`**: Fixed `backend/services/activity.service.js` (`linkVisitorToDemoCompany`) to collect `persistHighIntentNotificationsInTx` alerts (and `evaluateCampaignTarget` alerts for linked `Contact Form Submission` activities) inside the TX and emit them via `emitPersistedNotifications` strictly after TX commit.
+  - **`NOTIF-02`**: Verified all five notification sources (`intent.service.js`, `campaign.service.js`, `lead.service.js`, `activity.service.js`, `reminder.job.js`) reset TX-local alert arrays at the start of `session.withTransaction` and emit strictly after commit.
+  - **`NOTIF-03`**: Verified historical notification policy across assignment, `managerId` team, and role changes (`recipientId` history remains self-only; subsequent triggers resolve current active recipients).
+  - **`SOCKET-01` / `SAFE-04`**: Verified session revocation, expiry, and delivery isolation using live `socket.io-client` connections.
+  - **`REM-01` / `SAFE-06`**: Updated `backend/jobs/reminder.job.js` to use keyset cursor-bounded batches (`(dueDate, _id)` and `(nextFollowUpAt, _id)`) so >`batchLimit` already-notified or inactive-user records cannot starve newer eligible records.
+  - **`TASK-01`**: Added TX write-locks (`findOneAndUpdate` `$inc: { __v: 1 }`) on `User`, `Lead`, and `Company` in `backend/services/task.service.js` (`resolveActorTaskScope` inside TX + atomic `updateTask` precondition), and wrapped `deleteLead` in `backend/services/lead.service.js` in a TX with `Lead` write-lock and `Task.exists` check.
+  - **`UI-01`**: `SocketContext.jsx` REST reconciliation & listener cleanup verified in code; browser click-through verification carried to `MP-057`.
+- **Verification**: `backend` Vitest `19/19` files, `73/73` tests passed; `frontend` lint & build passed (`0` errors); `demo-website` lint & build passed (`0` errors).
+- **Approval**: Phase 12 (`MP-049`–`MP-053`) **Approved** (`53/65` = `81.54%`); authorized for Git checkpoint commit and push to `origin/main`.

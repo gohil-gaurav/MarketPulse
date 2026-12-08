@@ -11,7 +11,13 @@ import {
   USER_RECORD_FILTER,
 } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import { emitPersistedNotifications } from '../sockets/notification.emitter.js';
 import { evaluateCampaignTarget } from './campaign.service.js';
+import {
+  persistAndEmitNotification,
+  persistNotificationInTx,
+  resolveLeadStatusRecipients,
+} from './notification.service.js';
 import { decimal128ToFixedString, toDecimal128 } from '../utils/decimal.js';
 import {
   assertCanReassignResource,
@@ -391,9 +397,11 @@ export async function createLead({ actor, payload }) {
 
   const session = await mongoose.startSession();
   let createdLeadId = null;
+  let postCommitNotifs = [];
 
   try {
     await session.withTransaction(async () => {
+      postCommitNotifs = [];
       const company = await Company.findById(payload.companyId)
         .select('_id isArchived assignedTo')
         .session(session)
@@ -461,7 +469,28 @@ export async function createLead({ actor, payload }) {
       );
 
       createdLeadId = created._id;
+
+      if (assignedToId.toString() !== actor._id.toString()) {
+        const ts = (created.updatedAt || new Date()).getTime();
+        const { doc, created: notifCreated } = await persistNotificationInTx({
+          recipientId: assignedToId,
+          type: 'LEAD_ASSIGNED',
+          title: 'New Lead Assigned',
+          message: `Lead "${created.title}" has been assigned to you.`,
+          entityType: 'Lead',
+          entityId: created._id,
+          dedupeKey: `lead_assigned:${created._id}:${assignedToId}:${ts}`,
+          session,
+        });
+        if (notifCreated && doc) {
+          postCommitNotifs.push(doc);
+        }
+      }
     });
+
+    if (postCommitNotifs.length > 0) {
+      await emitPersistedNotifications(postCommitNotifs);
+    }
   } finally {
     await session.endSession();
   }
@@ -601,6 +630,25 @@ export async function updateLead({ actor, leadId, payload }) {
     }
   }
 
+  if (setFields.status) {
+    const statusRecipients = await resolveLeadStatusRecipients({
+      assignedTo: updatedLeadDoc.assignedTo,
+      actorId: actor._id,
+    });
+    const ts = (updatedLeadDoc.updatedAt || new Date()).getTime();
+    for (const recipientId of statusRecipients) {
+      await persistAndEmitNotification({
+        recipientId,
+        type: 'LEAD_STATUS_CHANGED',
+        title: 'Lead Status Updated',
+        message: `Lead "${updatedLeadDoc.title}" moved from ${existing.status} to ${updatedLeadDoc.status}.`,
+        entityType: 'Lead',
+        entityId: updatedLeadDoc._id,
+        dedupeKey: `lead_status:${updatedLeadDoc._id}:${updatedLeadDoc.status}:${ts}:${recipientId}`,
+      });
+    }
+  }
+
   if (updatedLeadDoc.status === 'Converted' && updatedLeadDoc.campaignId) {
     await evaluateCampaignTarget({ campaignId: updatedLeadDoc.campaignId });
   }
@@ -626,9 +674,11 @@ export async function assignLead({ actor, leadId, assignedTo }) {
 
   const session = await mongoose.startSession();
   let updatedLeadId = null;
+  let postCommitNotifs = [];
 
   try {
     await session.withTransaction(async () => {
+      postCommitNotifs = [];
       const lead = await Lead.findById(leadId).session(session);
       if (!lead) {
         throw new AppError('Lead not found.', 404, 'LEAD_NOT_FOUND');
@@ -656,10 +706,32 @@ export async function assignLead({ actor, leadId, assignedTo }) {
         destinationRep,
       });
 
+      const assigneeChanged = lead.assignedTo?.toString() !== destinationRep._id.toString();
       lead.assignedTo = destinationRep._id;
       await lead.save({ session });
       updatedLeadId = lead._id;
+
+      if (assigneeChanged && destinationRep._id.toString() !== actor._id.toString()) {
+        const ts = (lead.updatedAt || new Date()).getTime();
+        const { doc, created } = await persistNotificationInTx({
+          recipientId: destinationRep._id,
+          type: 'LEAD_ASSIGNED',
+          title: 'Lead Assigned to You',
+          message: `Lead "${lead.title}" has been assigned to you.`,
+          entityType: 'Lead',
+          entityId: lead._id,
+          dedupeKey: `lead_assigned:${lead._id}:${destinationRep._id}:${ts}`,
+          session,
+        });
+        if (created && doc) {
+          postCommitNotifs.push(doc);
+        }
+      }
     });
+
+    if (postCommitNotifs.length > 0) {
+      await emitPersistedNotifications(postCommitNotifs);
+    }
   } finally {
     await session.endSession();
   }
@@ -729,24 +801,48 @@ export async function deleteLead({ actor, leadId }) {
     );
   }
 
-  if (lead.status === 'Converted') {
-    throw new AppError(
-      'Converted leads cannot be deleted to preserve conversion history.',
-      409,
-      'RESOURCE_IN_USE',
-    );
-  }
+  const session = await mongoose.startSession();
 
-  const referencedByTask = await Task.exists({ leadId: lead._id });
-  if (referencedByTask) {
-    throw new AppError(
-      'Lead is referenced by one or more tasks and cannot be deleted.',
-      409,
-      'RESOURCE_IN_USE',
-    );
-  }
+  try {
+    await session.withTransaction(async () => {
+      const lockedLead = await Lead.findOneAndUpdate(
+        { _id: lead._id },
+        { $inc: { __v: 1 } },
+        { returnDocument: 'after', session },
+      ).lean();
 
-  await Lead.deleteOne({ _id: lead._id });
+      if (!lockedLead) {
+        throw new AppError('Lead not found.', 404, 'LEAD_NOT_FOUND');
+      }
+      if (!isLeadInScope(actor, lockedLead, teamRepIds)) {
+        throw new AppError(
+          'You do not have permission to delete this lead.',
+          403,
+          'FORBIDDEN_SCOPE',
+        );
+      }
+      if (lockedLead.status === 'Converted') {
+        throw new AppError(
+          'Converted leads cannot be deleted to preserve conversion history.',
+          409,
+          'RESOURCE_IN_USE',
+        );
+      }
+
+      const referencedByTask = await Task.exists({ leadId: lockedLead._id }).session(session);
+      if (referencedByTask) {
+        throw new AppError(
+          'Lead is referenced by one or more tasks and cannot be deleted.',
+          409,
+          'RESOURCE_IN_USE',
+        );
+      }
+
+      await Lead.deleteOne({ _id: lockedLead._id }, { session });
+    });
+  } finally {
+    await session.endSession();
+  }
   return { deleted: true };
 }
 
@@ -762,9 +858,11 @@ export async function convertEnquiryToLead({ actor, activityId, payload }) {
 
   const session = await mongoose.startSession();
   let createdLeadId = null;
+  let postCommitNotifs = [];
 
   try {
     await session.withTransaction(async () => {
+      postCommitNotifs = [];
       const activity = await Activity.findOne({
         _id: activityId,
         ...ACTIVITY_RECORD_FILTER,
@@ -918,7 +1016,28 @@ export async function convertEnquiryToLead({ actor, activityId, payload }) {
       }
 
       createdLeadId = created._id;
+
+      if (assignedToId.toString() !== actor._id.toString()) {
+        const ts = (created.updatedAt || new Date()).getTime();
+        const { doc, created: notifCreated } = await persistNotificationInTx({
+          recipientId: assignedToId,
+          type: 'LEAD_ASSIGNED',
+          title: 'New Lead Assigned',
+          message: `Lead "${created.title}" has been assigned to you.`,
+          entityType: 'Lead',
+          entityId: created._id,
+          dedupeKey: `lead_assigned:${created._id}:${assignedToId}:${ts}`,
+          session,
+        });
+        if (notifCreated && doc) {
+          postCommitNotifs.push(doc);
+        }
+      }
     });
+
+    if (postCommitNotifs.length > 0) {
+      await emitPersistedNotifications(postCommitNotifs);
+    }
   } finally {
     await session.endSession();
   }
