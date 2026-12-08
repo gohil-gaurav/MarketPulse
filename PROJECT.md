@@ -6,7 +6,7 @@
 
 This document is the working specification for Google Antigravity, OpenAI Codex and other coding agents working on MarketPulse. Always read `PROJECT.md` and `AGENT.md` explicitly (do not create `AGENTS.md` or rely on automatic `AGENTS.md` discovery). The original 27-page `PROJECT DOCUMENTATION.docx.pdf` is the primary requirements authority and remains local-only (excluded from Git tracking). If this file conflicts with that PDF, report the conflict and follow the PDF after clarification. Developer-approved decisions may supplement, but must not silently remove, mandatory requirements.
 
-Read this entire file and `AGENT.md` before modifying code. Inspect the existing repository and Git status first. Do not assume a feature is implemented merely because a file or UI exists. Do not generate the entire application in one uncontrolled pass. At the start of each task, identify the module, requirements, dependencies, files to change, proposed design and tests. Implement only the requested scope. Preserve unrelated working code and user changes. Ask before destructive operations, major dependency changes, architectural changes or deployment. Never stage, commit or push changes without task completion, independent review by ChatGPT, completion of required corrections, and explicit developer approval. Report actual test results, unresolved issues and next steps. Explain important decisions so the student can independently defend the implementation.
+Read this entire file and `AGENT.md` before modifying code. Inspect the existing repository and Git status first (accepting expected uncommitted changes from earlier approved tasks within the same phase per `DEC-013`). Do not assume a feature is implemented merely because a file or UI exists. Do not generate the entire application in one uncontrolled pass. At the start of each task (or authorized 2–3 task batch during Phase 02 per `DEC-013`), identify the module, requirements, dependencies, files to change, proposed design and tests. Implement only the requested scope. Preserve unrelated working code and user changes. Ask before destructive operations, major dependency changes, architectural changes or deployment. Per `DEC-013` (superseding per-task/per-batch checkpointing), do not stage, commit or push after individual tasks or batches; perform one Git checkpoint after each completed phase receives independent ChatGPT review, completion of required corrections, developer approval and explicit Git authorization. Report actual test results, unresolved issues and next steps. Explain important decisions so the student can independently defend the implementation.
 
 ## 2. Project context
 
@@ -35,26 +35,40 @@ End-to-end workflow: Admin creates users and companies → contacts are linked �
 
 MERN: MongoDB (Atlas or local), Express.js, React.js, Node.js; JavaScript, HTML5, CSS3; Tailwind CSS or Bootstrap; React Router; Axios or Fetch; Recharts or Chart.js; REST APIs; JWT; bcrypt; Mongoose; Git/GitHub; Postman; Socket.IO; Multer where uploads apply.
 
-### Proposed implementation defaults (confirm during design)
+### Approved implementation stack and architecture (`DEC-012`)
 
-Use JavaScript, Vite, Tailwind CSS, Axios, Recharts, MongoDB Atlas (or local replica set when transaction testing requires it). Use a modular monolith, not microservices. Consider Zod for validation, Helmet, CORS allowlists and rate limiting, and automated tests with Supertest and a compatible test runner. Add dependencies only when justified; use compatible stable versions and lockfiles. Deployment candidates: Vercel for React applications, Render for Node backend, Atlas for database; verify hosting and WebSocket support before committing.
+Per developer-approved `DEC-012` (resolving the topology, library, and provider selection portions of `UD-11` during `MP-004`), MarketPulse uses a **three-tier architecture** with a **modular monolith backend**, **two separate React frontend applications** (`frontend/` and `demo-website/`), **one shared Express backend** (`backend/`), **MongoDB Atlas**, **JavaScript** as the application language, and **one GitHub repository**:
+
+- **Frontend (`frontend/` and `demo-website/`)**: React.js, Vite, JavaScript, Tailwind CSS, React Router, Axios, Recharts, Lucide React.
+- **Backend (`backend/`)**: Node.js, Express.js, REST APIs, Mongoose, JWT, bcrypt, Zod, Helmet, express-rate-limit, Socket.IO, dotenv.
+- **Database**: MongoDB Atlas (`DEC-008`, `DEC-012`).
+- **Testing & Development**: Postman, Vitest, Supertest, Git, GitHub.
+- **Deployment Targets**: Vercel (two separate projects for the two React applications), Render (shared Express backend), MongoDB Atlas (database hosting), with free-tier services preferred.
+
+Package compatibility with Node.js `v24.12.0` (`VER-01`), live MongoDB Atlas connectivity (`VER-02`), exact dependency versions, and live hosting feasibility/constraints (`VER-03` — e.g., Render free-tier 15-minute spin-down, cold starts, WebSocket reconnection, background reminder execution, and Atlas IP allowlisting) remain unverified until their assigned initialization and deployment tasks (`MP-013`–`MP-015`, `MP-060`–`MP-062`). See [docs/architecture/high-level-design.md](docs/architecture/high-level-design.md) for the complete High-Level System Design.
 
 ```mermaid
 flowchart TD
-  A[Private React dashboard] --> B[Express REST API]
-  D[Public ERP demo website] --> B
-  B --> M[Auth / RBAC / validation middleware]
-  M --> C[Controllers]
+  A[Private React dashboard] --> SEC[Common Security Middleware: Helmet, CORS, Rate Limits]
+  D[Public ERP demo website] --> SEC
+  SEC -->|Public Auth: login / register| V_AUTH[Zod Validation — No Staff JWT]
+  SEC -->|Public Ingestion: POST /api/activities| V_ACT[Zod & Size Validation — No Staff JWT or RBAC]
+  SEC -->|Protected Staff APIs| AUTH[Staff AuthN, Current Role & Ownership AuthZ]
+  AUTH --> V_PRIV[Zod, ObjectId & Allowlist Validation]
+  V_AUTH --> C[Controllers]
+  V_ACT --> C
+  V_PRIV --> C
   C --> S[Business services]
   S --> O[Mongoose models]
-  O --> DB[(MongoDB)]
-  S --> N[Socket.IO notifications]
+  O --> DB[(MongoDB Atlas)]
+  S --> N[Socket.IO notifications — current access enforced]
   N --> A
+  C --> ERR[Centralized Error Handler]
 ```
 
-Public tracking endpoints use their own validation and abuse controls, not staff authentication. Private endpoints require authentication and resource-level authorization. The backend owns business logic and data integrity. Controllers translate HTTP requests/responses; services implement domain logic; models define persistence. No direct browser access to MongoDB.
+Public authentication and public activity/enquiry ingestion endpoints do not pass through mandatory staff JWT authentication or staff RBAC; public tracking uses dedicated validation, payload bounds, and rate limiting. Protected staff endpoints enforce authentication, current role authorization, resource ownership, and request validation before executing business logic. The backend owns business logic and data integrity. Controllers translate HTTP requests/responses; services implement domain logic; models define persistence. No direct browser access to MongoDB.
 
-### Proposed repository layout
+### Approved internal layout (`MP-004`–`MP-009` Phase 02 Approved)
 
 ```text
 MarketPulse/
@@ -62,23 +76,31 @@ MarketPulse/
   AGENT.md
   PROJECT DOCUMENTATION.docx.pdf   # local only, excluded from Git
   frontend/src/{components,layouts,pages,features,hooks,context,services,routes,utils}/
-  demo-website/src/{components,pages,services,utils}/
+  demo-website/src/{components,layouts,pages,hooks,context,services,utils}/
   backend/
     config/ models/ controllers/ routes/ middleware/
     services/ validators/ utils/ sockets/ jobs/ tests/
     app.js server.js .env.example
   docs/
+    architecture/
+      high-level-design.md
+      low-level-design.md
+      role-permission-matrix.md
+      database-design.md
+      api-design.md
+      business-logic-design.md
     AUDIT.md
     progress.md
     requirements-traceability.md
-    {architecture,database-design,api-documentation,testing}.md
+    requirements-validation.md
+    testing.md
   postman/
   screenshots/
   .gitignore
   README.md
 ```
 
-The PDF suggests the backend layers; the remaining layout is a proposal. Keep application setup separate from server startup for testability. Do not introduce multi-tenancy without approval; single-business deployment is the proposed initial scope.
+The three-tier modular monolith backend, two separate React frontend apps (`frontend/`, `demo-website/`), one shared Express backend (`backend/`), MongoDB Atlas, JavaScript, and single GitHub repository are approved under `DEC-012` (`MP-004` & `MP-004-F01` Approved). Top-level deliverable folders (`postman/`, `screenshots/`) reflect `PDF §15` deliverables, and the **single-business Jewellery ERP scope** is a project scope assumption grounded in `PDF §2` (and the absence of any multi-tenant requirement) rather than a separate explicit decision claimed under `DEC-012`. Detailed internal module/folder layouts (`MP-005`), role/resource permissions (`MP-006`), `database-design.md` (`MP-007`), `api-design.md` (`MP-008`), and `business-logic-design.md` (`MP-009`) are all **Approved** (`Phase 02-G01`, `DEC-032`–`DEC-036`; open implementation safeguards `SAFE-01`–`SAFE-07` tracked in `docs/AUDIT.md` and `docs/progress.md`); `frontend/`, `demo-website/`, and `backend/` remain uninitialized until `MP-013`/`MP-015`. Keep application setup separate from server startup for testability. Do not introduce multi-tenancy or expand project scope without approval.
 
 ## 5. Users and authorization
 
@@ -90,13 +112,13 @@ The PDF suggests the backend layers; the remaining layout is a proposal. Keep ap
 | Marketing Manager | Create campaigns, define audiences, select companies, monitor campaign performance and marketing analytics |
 | External visitor | Public ERP website only; not an internal role |
 
-Finalize an action-by-resource permission matrix before coding. Deny by default; enforce ownership/team scope on every private read and mutation, including analytics and sockets. Hiding UI is not authorization. Public registration must never permit self-assignment of privileged roles. Proposed bootstrap: secure admin seed and restricted registration pending approval; define exact onboarding policy first. Never expose password hashes, signing secrets, sensitive credentials, or unauthorized/cross-user tokens in API responses or logs; legitimate authentication token issuance during login/registration follows the approved `UD-03` transport strategy (e.g., bearer response or secure cookie) without logging tokens.
+See [docs/architecture/role-permission-matrix.md](docs/architecture/role-permission-matrix.md) (`MP-006`, Approved; updated for `MP006-R01`–`R03`) for the complete deny-by-default action-by-resource matrix. Per approved policies: public registration creates `Sales Representative` accounts only and initial Admin is securely seeded (`DEC-014` / `UD-01`); Sales Managers manage their assigned Sales Representatives using `managerId` and view unassigned companies, while Sales Representatives access only currently assigned resources (`DEC-015` / `UD-02` / `UNC-RBAC-01`–`04`); 30-minute Bearer JWTs use `sessionStorage` on the frontend and persistent revocable sessions embedded in `Users.sessions` (`DEC-016` / `DEC-020` / `UD-03`, with single- vs. all-session revocation per `MP006-R01`); users can edit only their own `name` and `phone` while `email`, `role`, and account status are Admin-only with last-Admin lockout protection (`DEC-018` / `UNC-RBAC-05`). Enforce ownership/team scope (including dual source+destination checks on reassignment per `MP006-R02`) and current account/session status on every private read and mutation, including analytics and Socket.IO delivery. Hiding UI is not authorization. Never expose password hashes, signing secrets, sensitive credentials, or unauthorized/cross-user tokens in API responses or logs; legitimate authentication token issuance during login/registration follows the approved `DEC-016` (`UD-03`) Bearer JWT strategy without logging tokens.
 
 ## 6. Mandatory functional requirements
 
 ### M1 — Authentication and user management (PDF §6, module 1)
 
-Registration, login, logout, bcrypt password hashing, JWT authentication, protected frontend routes and backend APIs, role-based authorization, profile management and password change. Admin user CRUD and role assignment are required by §5. Define token expiry, secure storage and logout/revocation semantics before implementation; do not claim server-side revocation if only client token deletion exists. Validate credentials and return meaningful errors. Test unauthenticated, forbidden and cross-user requests.
+Registration (`Sales Representative` only per `DEC-014`), login, logout with server-side session revocation (`DEC-016`), bcrypt password hashing, short-lived Bearer JWT authentication stored in `sessionStorage` (`DEC-016`), protected frontend routes and backend APIs, role-based authorization (`DEC-015`), profile management (name and contact details only; role and account status Admin-only per `DEC-018`) and password change. Admin user CRUD, role assignment and system settings (contained within the User Management page per `DEC-017`) are required by §5. Define exact token expiry duration and server-side revocation storage mechanism in `MP-007`/`MP-008` before implementation. Validate credentials and return meaningful errors. Test unauthenticated, forbidden, revoked and cross-user/cross-team requests.
 
 ### M2 — Company and account management
 
@@ -125,7 +147,7 @@ Build a fictional Jewellery ERP website with Home, Product, Pricing, About, Cont
 
 Classification: 0–39 Low Intent; 40–69 Medium Intent; 70–100 High Intent. Maximum 100. Proposed baseline: `score = Math.min(100, sumOfAcceptedEventWeights)`; retain raw breakdown for explanation. Example: 5 + 10 + 20 + 15 + 30 = 80 (High Intent).
 
-Automatically update company score and classification on new activity, display score in listing and breakdown in details, support intent sorting. Backend must calculate scores; never trust client-supplied score or weights. Prevent accidental duplicate processing. Proposed design: stable event ID reused on retries, unique database index, atomic event persistence/score update or a documented recoverable idempotent recomputation strategy; test concurrent requests and partial failures. Distinguish legitimate repeated visits from duplicate delivery. Notify on crossing into high intent, not every retry. Test thresholds 39/40/69/70/100, score cap, unknown events, duplicate retries and concurrent updates. Advanced scoring is optional; do not change baseline without approval.
+Automatically update company score and classification on new activity, display score in listing and breakdown in details, support intent sorting. Backend must calculate scores; never trust client-supplied score or weights. Prevent accidental duplicate processing without suppressing unfinished or recoverable side effects. Proposed design (pending `UD-06` in `MP-007`/`MP-009`): transaction-based consistency, recoverable processing states, or idempotent recomputation using a stable event ID reused on retries and a unique database index; test concurrent requests and partial failures (`MP-037`, `MP-039`, `MP-053`). Distinguish legitimate repeated visits from duplicate delivery. Notify on crossing into high intent, not every retry, and keep public acknowledgment semantics honest if processing is incomplete. Test thresholds 39/40/69/70/100, score cap, unknown events, duplicate retries and concurrent updates. Advanced scoring is optional; do not change baseline without approval.
 
 ### M6 — Marketing campaign management
 
@@ -145,13 +167,13 @@ Create tasks, assign users, associate company or lead, set due dates, update sta
 
 ## 7. Required pages and UX
 
-Private application: Login, Register, Dashboard, Companies, Company Details, Contacts, Leads, Campaigns, Campaign Details, Tasks, Notifications, User Management, Profile. Role-aware navigation and protected routes. Public demo pages as in M4. Admin system settings must be supported; decide whether a separate page is needed.
+Private application: Login, Register, Dashboard, Companies, Company Details, Contacts, Leads, Campaigns, Campaign Details, Tasks, Notifications, User Management, Profile. Role-aware navigation and protected routes. Public demo pages as in M4. Admin system settings are contained within the existing `User Management` page (`DEC-017` / `CL-01`).
 
 Use consistent, responsive B2B SaaS design; reusable components; accessible labels, keyboard navigation and readable contrast; validated forms; loading, empty, success and error states; paginated tables and debounced search where appropriate. UI wireframes must precede full implementation. Do not substitute attractive mockups for working features.
 
 ## 8. Database design gate
 
-MongoDB with Mongoose remains the required database technology. Per PDF §8 (`REQ-DB-001`), students must design the MongoDB database and submit the database schema or ER diagram before proceeding with complete backend development. Under internal governance (`REQ-DB-012`, `DEC-007`), complete internal schema/ER diagram preparation, independent ChatGPT review, explicit developer approval (`MP-007`), and repository documentation before backend initialization (`MP-013`) and MongoDB integration (`MP-014`). External/course-portal database design submission requirements remain unconfirmed (`UD-14`); revisit this external submission requirement during `MP-007` before proceeding through the database design approval gate. Do not assume internal repository documentation satisfies an external submission obligation, record verified external submission evidence separately if confirmed/required, and never claim external submission has occurred or is unnecessary. Nine required collections:
+MongoDB with Mongoose remains the required database technology. Per PDF §8 (`REQ-DB-001`), students must design the MongoDB database and submit the database schema or ER diagram before proceeding with complete backend development. Under internal governance (`REQ-DB-012`, `DEC-007`), complete internal schema/ER diagram preparation, independent ChatGPT review, explicit developer approval (`MP-007`), and repository documentation before backend initialization (`MP-013`) and MongoDB integration (`MP-014`). External/course-portal database design submission requirements remain externally unconfirmed (`UD-14`), with the submission mechanism and timing unresolved; distinguish internal `REQ-DB-012` approval from actual external submission, do not claim external submission occurred or is unnecessary, and do not introduce an unconditional external confirmation blocker unless an external submission requirement is established (follow up during Phase 02 review and record separate evidence if confirmed). Nine required collections:
 
 | Collection | Responsibility and preliminary relationships |
 |---|---|
@@ -209,21 +231,23 @@ AI functionality remains optional and is not classified as an official mandatory
 
 ## 12. Decisions requiring approval before relevant implementation
 
-| Open decision | Proposed starting point |
+| Open decision | Approved Policy / Design Resolution |
 |---|---|
-| Registration and first admin | Restricted registration; secure admin seed |
-| Role/action and team boundaries | Explicit permission matrix; deny by default |
-| JWT storage, expiry and logout | Document threat model and token lifecycle |
-| Company assignment/deletion | Explicit owner; archive where references must survive |
-| Repeated visits and identity linking | Distinct sessions; demo identification form |
-| Duplicate activity handling | Unique event IDs and atomic/recoverable processing |
-| Lead value and conversion semantics | Estimated opportunity value; define open statuses |
-| Campaign attribution and target | Explicit association and measurable target |
-| Task reminders and notification deduplication | Configurable interval and stable trigger keys |
-| Currency/time zone and analytics formulas | Consistent documented conventions |
-| Deployment and library versions | Verify compatibility and hosting limits |
+| Registration and first admin (`UD-01`) | **Approved (`DEC-014`, `MP-007`)**: Public registration creates `Sales Representative` only; initial Admin securely seeded via `backend/jobs/seed.js` env vars; no privileged self-assignment. |
+| Role/action and team boundaries (`UD-02`, `UNC-RBAC-01`–`06`) | **Approved (`DEC-015`, `DEC-030`)**: `Users.managerId` scopes Sales Manager teams; dual source+destination reassignment checks (`MP006-R02`); all 6 `UNC-RBAC-01`–`06` rules enforced across `MP-006`–`MP-009`. |
+| JWT storage, expiry and logout (`UD-03`) | **Approved (`DEC-016`, `DEC-020`)**: 30-min Bearer JWT + `sessionStorage` + embedded revocable `Users.sessions` (application-pruned, no TTL on `Users`), single-session logout vs. all-session revocation (`MP006-R01`). |
+| Admin settings (`CL-01`) & Profile fields (`CL-07`) | **Approved (`DEC-017`, `DEC-018`, `DEC-028`, `DEC-030`, `DEC-034`)**: Settings (`organizationName`, `reminderWindowHours`, immutable baseline scoring) inside `User Management` page (`Users` singleton `system_settings` doc retained inside the 9-collection design with explicit `recordType: 'user'` filtering per `SAFE-05` and concurrency guards); users edit `name`/`phone` only, `email`/`role`/status Admin-only with concurrency-safe last-Admin protection. |
+| Company assignment/archival (`UD-04`) | **Approved (`DEC-021`)**: Ownership via `assignedTo`; Admin-only soft archival (`isArchived: true`) preserving historical records. |
+| Repeated visits and identity linking (`UD-05`) | **Approved (`DEC-022`, `MP008-R01`)**: Designated `isDemoCompany: true` + `publicCompanyKey` selector (zero private CRM directory exposure), server-issued HMAC `visitorToken`, atomic visitor-to-company binding (`SAFE-01`), anti-relinking controls, validated campaign attribution, 30-minute session inactivity threshold (`Repeated Visit`), and honest `Simulated Demo Identity` labeling. |
+| Duplicate activity handling (`UD-06`) | **Approved (`DEC-023`, `DEC-036`, `MP009-R02`)**: Unique event UUID (`eventId` + `409 EVENT_ID_PAYLOAD_CONFLICT` on mismatch; immutable event fingerprint preserving valid retries after linking per `SAFE-02`), MongoDB transactions (**`VER-02` mandatory check in `MP-014`; no silent unverified fallback**), recoverable `processingStatus` with completion-safe error handlers (`SAFE-03`), `202` only when persisted & TX pending, Socket.IO outside TX. |
+| Lead value and conversion semantics (`UD-07`) | **Approved (`DEC-024`, `DEC-035`, `MP007-R01`, `MP007-R02`)**: Non-negative `Decimal128` `estimatedValue` in INR (`SAFE-07`), controlled 7-stage transition graph (`Converted` strictly terminal; Admin and authorized `Sales Manager`s may reopen `Lost` leads to `Qualified`), open stages exclude `Converted`/`Lost`, partial unique `Leads.sourceActivityId` index preventing concurrent multi-lead enquiry conversion (`409 ENQUIRY_ALREADY_CONVERTED`). |
+| Campaign attribution and target (`UD-08`, `CL-02`) | **Approved (`DEC-025`, `DEC-029`, `DEC-033`)**: Snapshot `CampaignAccounts` (removal locked once `Active`), multi-size `targetCompanySizes[]`, explicit `campaignId` attribution within campaign `[startDate, endDate]`, measurable targets, finalized `campaignConversionRate = converted attributed leads / total attributed leads × 100`, additional `accountConversionRate = distinct converted targeted companies / targeted companies × 100`, and `0` for zero denominators. |
+| Task reminders and deduplication (`UD-09`, `CL-05`) | **Approved (`DEC-026`)**: 24-hr reminder window (Admin-configurable), 15-min checks + startup catch-up (`SAFE-06` inactivity/missed-reminder rule, Render spin-down caveat `VER-03`), persistent `dedupeKey`, expired/revoked Socket.IO session isolation (`SAFE-04`), computed `Overdue` status. |
+| Currency/time zone and analytics formulas (`UD-10`) | **Approved (`DEC-027`, `MP007-R02`)**: INR currency (`Decimal128` precision preserved through aggregation and API serialization per `SAFE-07`), UTC DB timestamps, IST display, IST calendar-month aggregations, zero-denominator `0`. |
+| Deployment and library versions (`UD-11`) | Topology, stack, and Vercel/Render/Atlas hosting targets approved (`DEC-012`); verify package compatibility (`VER-01`), Atlas connectivity (`VER-02`), and live hosting limits (`VER-03` in `MP-060`–`MP-062`). |
+| External DB submission (`UD-14`) | **Externally Unconfirmed (`DEC-031`, `DEC-036`)**: Distinguish internal `MP-007` approval (`REQ-DB-012`, Approved in `Phase 02-G01`) from actual external submission (`REQ-DB-001`, externally unconfirmed); internal DB design approval does not establish external submission; unresolved submission mechanism/timing; do not claim submission occurred or impose an unconditional external blocker unless established. |
 
-Do not silently finalize these proposals. Maintain approved technical decisions, unresolved questions, known issues and corrective actions in `docs/AUDIT.md` (do not create separate `docs/decisions.md` or `docs/issues.md` files), and document approved architectural details in `docs/architecture.md` or the relevant design document.
+Do not silently finalize unresolved proposals. Maintain approved technical decisions, unresolved questions, known issues and corrective actions in `docs/AUDIT.md` (do not create separate `docs/decisions.md` or `docs/issues.md` files), and document approved architectural details in [docs/architecture/high-level-design.md](docs/architecture/high-level-design.md) or the relevant design document.
 
 ## 13. Development milestones and agent workflow
 
@@ -242,7 +266,7 @@ Proposed execution order (subject to developer approval):
 9. Deploy, prepare final technical documentation, presentation, and demo video, and complete the final submission audit (`MP-065`).
 10. Optional AI development only after all mandatory modules are complete and verified, `MP-065` is approved (`DEC-008` / `UD-13`), explicit developer authorization is granted, and time allows.
 
-For every task (in a fresh AI coding chat): inspect → plan → implement small changes → test API → integrate UI → test end-to-end → explain → update `docs/AUDIT.md`, `docs/progress.md` and `docs/requirements-traceability.md` → submit for independent ChatGPT review → complete required corrections → request explicit developer approval before any Git commit. Maintain `docs/progress.md` with all tasks and statuses (`Pending`/`In Progress`/`Review Pending`/`Correction Required`/`Blocked`/`Verified`/`Approved`), and record audit evidence, decisions and open issues in `docs/AUDIT.md`. Never mark `Verified` without actual evidence, and never mark `Approved` without explicit developer approval. Keep README and API documentation synchronized. Do not run destructive database commands against shared or production data. Use isolated test data.
+For Phase 02 (`DEC-013`, superseding per-task/per-batch checkpointing for conflicting workflow rules): combine 2–3 related tasks per batch using one fresh AI coding chat and one independent review per batch, execute dependent tasks within each batch in logical order while preserving individual task IDs, acceptance criteria, requirement mappings and separate audit entries, maintain detailed evidence in repository documentation, return concise review reports with essential changed content and verification evidence instead of duplicating entire documents, accept expected uncommitted changes from earlier approved tasks within the same phase, and do **not** stage, commit or push after individual tasks or batches—perform one Git checkpoint after each completed phase receives independent ChatGPT review, developer approval, and explicit Git authorization. For implementation tasks: inspect → plan → implement small changes → test API → integrate UI → test end-to-end → explain → update `docs/AUDIT.md`, `docs/progress.md` and `docs/requirements-traceability.md` → submit for independent ChatGPT review → complete required corrections → request explicit developer approval before any authorized Git checkpoint. Maintain `docs/progress.md` with all tasks and statuses (`Pending`/`In Progress`/`Review Pending`/`Correction Required`/`Blocked`/`Verified`/`Approved`), and record audit evidence, decisions and open issues in `docs/AUDIT.md`. Never mark `Verified` without actual evidence, and never mark `Approved` without explicit developer approval. Keep README and API documentation synchronized. Do not run destructive database commands against shared or production data. Use isolated test data.
 
 ## 14. Testing and definition of done
 

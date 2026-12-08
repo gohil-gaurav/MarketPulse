@@ -15,9 +15,10 @@ This file is the permanent development roadmap and task completion tracker for *
 > [!IMPORTANT]
 > - Only mark a task **Approved** after explicit developer approval.
 > - Do not mark any functional module as implemented or verified without actual code and test evidence.
-> - **Database Design Gate (`MP-007`)**: Complete internal MongoDB/Mongoose schema and ER diagram preparation, independent ChatGPT review, explicit developer approval, and repository documentation before `MP-013`/`MP-014` and complete backend development. External/course-portal submission requirements remain unconfirmed (`UD-14`); revisit `UD-14` during `MP-007` before proceeding through the database design approval gate, record verified external submission evidence separately if confirmed/required, and never claim external submission has occurred or is unnecessary.
+> - **Database Design Gate (`MP-007`)**: Complete internal MongoDB/Mongoose schema and ER diagram preparation, independent ChatGPT review, explicit developer approval, and repository documentation before `MP-013`/`MP-014` and complete backend development (`REQ-DB-012`). External/course-portal submission requirements remain externally unconfirmed (`UD-14`), with the submission mechanism and timing unresolved; distinguish internal approval from external submission, never claim external submission occurred or is unnecessary, and do not introduce an unconditional external confirmation blocker unless an external submission requirement is established (follow up during Phase 02 review and record separate evidence if confirmed).
 > - **Independent API Testing Gate**: Every backend module API task (`MP-017`, `MP-020`, `MP-021`, `MP-023`, `MP-027`, `MP-029`, `MP-034`, `MP-040`, `MP-044`, `MP-045`, `MP-049`, `MP-051`) must complete independent Postman API verification before its corresponding frontend integration task consumes those endpoints. `MP-058` consolidates module Postman suites and runs comprehensive regression testing.
 > - **Activity-to-Intent Integration Gate (`MP-034` → `MP-037` → `MP-039`)**: `MP-034` implements activity persistence/validation only; automatic intent scoring (`REQ-M5-003`) must not be marked implemented until `MP-037` integrates the scoring service with `MP-034` ingestion and `MP-039` verifies it.
+> - **Phase 02 Batch Workflow & Phase-Level Git Checkpointing (`DEC-013`)**: Combine 2–3 related tasks per batch during Phase 02 using one fresh agent chat and one independent review per batch, executing dependent tasks in logical order while preserving individual task IDs, acceptance criteria, requirement mappings, and separate audit entries. Do not stage, commit, or push after individual tasks or batches; perform one Git checkpoint after each completed phase receives independent review, developer approval, and explicit Git authorization, and accept expected uncommitted changes from earlier approved tasks within the same phase.
 > - Optional AI tasks (`MP-AI-001` through `MP-AI-005`) are tracked separately, remain optional (never official mandatory project features), and do **not** count toward mandatory roadmap completion. If any optional AI functionality is implemented after `MP-065` approval and explicit developer authorization (`DEC-008`), `MP-AI-006` (`REQ-AI-006` — security, privacy, validation, error handling, DB grounding, output labeling, and integration testing) becomes **mandatory** for that implemented functionality.
 
 ---
@@ -26,17 +27,35 @@ This file is the permanent development roadmap and task completion tracker for *
 
 | Metric | Value |
 |---|---:|
+| Phase 01 — Project Foundation & Documentation | Completed |
+| Phase 02 — System Design & Architecture | Completed and Approved (`Phase 02-G01`) |
+| Phase 03 — UI/UX Planning | Not Started |
 | Total Mandatory Tasks | 65 |
-| Approved | 3 |
+| Approved | 9 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 62 |
-| Mandatory Task Completion | 4.62% (3/65) |
-| Next Planned Task | MP-004 — High-Level System Design (not started; MP-003-G01 checkpoint approved & Git push authorized per DEC-011) |
+| Pending (Remaining Mandatory) | 56 |
+| Mandatory Task Completion | 13.85% (9/65) |
+| Next Planned Batch | Phase 03 (`Batch 03-A`) — `MP-010 + MP-011 + MP-012` (Not Started) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
+
+### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
+
+> [!IMPORTANT]
+> Registered in `Phase 02-G01` (`DEC-032`). All seven safeguards remain **open for implementation and verification** and must **not** be marked implemented or tested until their assigned implementation and verification tasks pass with actual evidence.
+
+| Safeguard ID | Requirement | Verification Tasks | Current Status |
+|---|---|---|---|
+| `SAFE-01` | Atomic visitor-to-company binding prevents simultaneous conflicting associations. | `MP-033`, `MP-034` | Open (Not Implemented / Not Tested) |
+| `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Open (Not Implemented / Not Tested) |
+| `SAFE-03` | Failed transaction handlers cannot overwrite activities completed by another worker. | `MP-037`, `MP-039` | Open (Not Implemented / Not Tested) |
+| `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
+| `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Open (Not Implemented / Not Tested) |
+| `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Open (Not Implemented / Not Tested) |
+| `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Open (Not Implemented / Not Tested) |
 
 ---
 
@@ -66,12 +85,12 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-004 | High-Level System Design | Phase 02 — System Design and Architecture | Pending | MP-003 | Pending | UD-11 | Pending | Pending |
-| MP-005 | Low-Level System Design | Phase 02 — System Design and Architecture | Pending | MP-004 | Pending | UD-11 | Pending | Pending |
-| MP-006 | Role and Permission Matrix | Phase 02 — System Design and Architecture | Pending | MP-003 | Pending | UD-01, UD-02, UD-03, UD-04 | Pending | Pending |
-| MP-007 | Database Design and ER Diagram | Phase 02 — System Design and Architecture | Pending | MP-003, MP-006 | Pending | UD-04, UD-06, UD-07, UD-14 (external submission unconfirmed — revisit during `MP-007` before gate closure), CL-02; **Internal DB Gate (`REQ-DB-012`)**: requires MongoDB/Mongoose schema/ERD prep, independent review, developer approval, and repo docs before backend dev; **Official DB Gate (`REQ-DB-001`)**: external submission evidence if UD-14 confirms | Pending | Pending |
-| MP-008 | REST API Design | Phase 02 — System Design and Architecture | Pending | MP-005, MP-006, MP-007 | Pending | UD-03 | Pending | Pending |
-| MP-009 | Business Logic Design | Phase 02 — System Design and Architecture | Pending | MP-006, MP-007, MP-008 | Pending | UD-05, UD-06, UD-07, UD-08, UD-09, UD-10 | Pending | Pending |
+| MP-004 | High-Level System Design | Phase 02 — System Design and Architecture | Approved | MP-003 | [AUDIT.md#mp-004](AUDIT.md#7b-mp-004-audit-entry), [MP-004-F01](AUDIT.md#mp-004-f01--high-level-system-design-corrections) | `DEC-012` approved; `MP004-R01`–`MP004-R06` closed; unverified package versions (`VER-01`), Atlas runtime (`VER-02`), and live hosting feasibility (`VER-03`) remain tracked for `MP-013`–`MP-015` & `MP-060`–`MP-062` | Passed (ChatGPT reviewed MP-004 and MP-004-F01) | Approved (MP-004, MP-004-F01, and closure of MP004-R01–MP004-R06) |
+| MP-005 | Low-Level System Design | Phase 02 — System Design and Architecture | Approved | MP-004 | [AUDIT.md#mp-005](AUDIT.md#mp-005--low-level-system-design) | `MP005-R01` resolved in Batch 02-B; `VER-01` pending `MP-013`/`015` | Passed (ChatGPT Batch 02-A review) | Approved (Batch 02-B prompt §1; `MP005-R01` resolved) |
+| MP-006 | Role and Permission Matrix | Phase 02 — System Design and Architecture | Approved | MP-003 | [AUDIT.md#mp-006](AUDIT.md#mp-006--role-and-permission-matrix) | `MP006-R01`–`R03` and `UNC-RBAC-01`–`06` resolved in Batch 02-B (`DEC-030`) | Passed (ChatGPT Batch 02-A review) | Approved (Batch 02-B prompt §1; `MP006-R01`–`03` resolved) |
+| MP-007 | Database Design and ER Diagram | Phase 02 — System Design and Architecture | Approved | MP-003, MP-006 | [AUDIT.md#mp-007](AUDIT.md#mp-007--database-design-and-er-diagram), [MP-007-F01](AUDIT.md#mp-007-f01--database-design-corrections), [Phase 02-G01](AUDIT.md#phase-02-g01--final-approval-recording-and-git-checkpoint) | `MP007-R01` & `MP007-R02` closed (`DEC-034`); 9-collection `Users` singleton `system_settings` approved (`DEC-034`); `UD-14` externally unconfirmed (`DEC-031`, `DEC-036` — internal approval does not establish external submission); `VER-02` TX gate & `SAFE-05` pending `MP-014` | Passed (ChatGPT Phase 02 design review) | Approved (Phase 02-G01; DEC-032, DEC-034, DEC-036) |
+| MP-008 | REST API Design | Phase 02 — System Design and Architecture | Approved | MP-005, MP-006, MP-007 | [AUDIT.md#mp-008](AUDIT.md#mp-008--rest-api-design), [MP-008-F01](AUDIT.md#mp-008-f01--rest-api-design-corrections), [Phase 02-G01](AUDIT.md#phase-02-g01--final-approval-recording-and-git-checkpoint) | `MP008-R01`, `MP007-R01`, and `MP009-R02` closed (`DEC-032`); `SAFE-01`, `SAFE-02`, `SAFE-04`, `SAFE-07` open for implementation/verification | Passed (ChatGPT Phase 02 design review) | Approved (Phase 02-G01; DEC-032, DEC-033) |
+| MP-009 | Business Logic Design | Phase 02 — System Design and Architecture | Approved | MP-006, MP-007, MP-008 | [AUDIT.md#mp-009](AUDIT.md#mp-009--business-logic-design), [MP-009-F01](AUDIT.md#mp-009-f01--business-logic-design-corrections), [Phase 02-G01](AUDIT.md#phase-02-g01--final-approval-recording-and-git-checkpoint) | `MP009-R01`–`R03` closed (`DEC-033`, `DEC-035`, `DEC-036`); `VER-02` (`MP-014`) & `VER-03` (`MP-062`) pending; `SAFE-01`–`SAFE-07` open for implementation/verification | Passed (ChatGPT Phase 02 design review) | Approved (Phase 02-G01; DEC-032, DEC-033, DEC-035, DEC-036) |
 
 ### Phase 03 — UI/UX Planning
 
@@ -85,8 +104,8 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-013 | Backend Initialization | Phase 04 — Application Initialization | Pending | MP-004, MP-005, MP-007 (Approved; + external submission if UD-14 confirms), MP-008 | Pending | Node.js v24.12.0 dependency compatibility check (`VER-01`); gated on MP-007 internal approval (and external submission evidence if confirmed under UD-14) | Pending | Pending |
-| MP-014 | MongoDB Integration | Phase 04 — Application Initialization | Pending | MP-007 (Approved; + external submission if UD-14 confirms), MP-013 | Pending | MongoDB/Mongoose connectivity verification (`VER-02`); gated on MP-007 internal approval (and external submission evidence if confirmed under UD-14) | Pending | Pending |
+| MP-013 | Backend Initialization | Phase 04 — Application Initialization | Pending | MP-004, MP-005, MP-007 (Approved; + external evidence if UD-14 established), MP-008 | Pending | Node.js v24.12.0 dependency compatibility check (`VER-01`); `MP-007` internal approval (`REQ-DB-012`) satisfied (`DEC-032`); `UD-14` externally unconfirmed | Pending | Pending |
+| MP-014 | MongoDB Integration | Phase 04 — Application Initialization | Pending | MP-007 (Approved; + external evidence if UD-14 established), MP-013 | Pending | Mandatory `VER-02` MongoDB transaction verification (`DEC-036` — no silent unverified fallback; block if unavailable); **`SAFE-05`** (`recordType: 'user'` explicit filtering); `UD-14` externally unconfirmed | Pending | Pending |
 | MP-015 | Frontend Initialization | Phase 04 — Application Initialization | Pending | MP-004, MP-010 | Pending | Node.js v24.12.0 dependency compatibility check | Pending | Pending |
 | MP-016 | Application Layout and Shared Utilities | Phase 04 — Application Initialization | Pending | MP-011, MP-015 | Pending | None | Pending | Pending |
 
@@ -94,10 +113,10 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-017 | Authentication Backend | Phase 05 — Authentication and User Management | Pending | MP-006, MP-008, MP-014 | Pending | UD-01, UD-03; requires independent Postman API test before MP-019 | Pending | Pending |
-| MP-018 | Authorization Middleware | Phase 05 — Authentication and User Management | Pending | MP-006, MP-017 | Pending | UD-02 | Pending | Pending |
-| MP-019 | Authentication Frontend | Phase 05 — Authentication and User Management | Pending | MP-016, MP-017 (Postman-tested) | Pending | UD-01, UD-03 | Pending | Pending |
-| MP-020 | Admin User Management | Phase 05 — Authentication and User Management | Pending | MP-018, MP-019 | Pending | None | Pending | Pending |
+| MP-017 | Authentication Backend | Phase 05 — Authentication and User Management | Pending | MP-006, MP-008, MP-014 | Pending | `DEC-014`/`DEC-016`/`DEC-020` approved; **`SAFE-05`** (`recordType: 'user'` explicit filtering); seed CLI/env details finalized in `MP-017`; requires independent Postman API test before MP-019 | Pending | Pending |
+| MP-018 | Authorization Middleware | Phase 05 — Authentication and User Management | Pending | MP-006, MP-017 | Pending | `DEC-015`/`DEC-030` approved; `MP006-R01`–`R03` verification required | Pending | Pending |
+| MP-019 | Authentication Frontend | Phase 05 — Authentication and User Management | Pending | MP-016, MP-017 (Postman-tested) | Pending | `DEC-014`/`DEC-016` policies approved; `MP-008` API contract approved | Pending | Pending |
+| MP-020 | Admin User Management | Phase 05 — Authentication and User Management | Pending | MP-018, MP-019 | Pending | **`SAFE-05`** (`recordType: 'user'` explicit filtering); TX + `adminGuardVersion` last-Admin guard | Pending | Pending |
 | MP-021 | User Profile and Password Management | Phase 05 — Authentication and User Management | Pending | MP-018, MP-019 | Pending | None | Pending | Pending |
 | MP-022 | Authentication and RBAC Verification | Phase 05 — Authentication and User Management | Pending | MP-017, MP-018, MP-019, MP-020, MP-021 | Pending | None | Pending | Pending |
 
@@ -116,7 +135,7 @@ When an independent review or verification check identifies a defect, gap, or mi
 |---|---|---|---|---|---|---|---|---|
 | MP-027 | Contact Management Backend | Phase 07 — Contact and Lead Management | Pending | MP-023, MP-026 | Pending | Requires independent Postman API test before MP-028 | Pending | Pending |
 | MP-028 | Contact Management Frontend | Phase 07 — Contact and Lead Management | Pending | MP-024, MP-027 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-029 | Lead Management Backend | Phase 07 — Contact and Lead Management | Pending | MP-009, MP-026, MP-027 | Pending | UD-07; requires independent Postman API test before MP-030 | Pending | Pending |
+| MP-029 | Lead Management Backend | Phase 07 — Contact and Lead Management | Pending | MP-009, MP-026, MP-027 | Pending | `UD-07` (`DEC-024`, `DEC-035`); **`SAFE-07`** (`Decimal128` precision); requires independent Postman API test before MP-030 | Pending | Pending |
 | MP-030 | Lead Management Frontend | Phase 07 — Contact and Lead Management | Pending | MP-028, MP-029 (Postman-tested) | Pending | None | Pending | Pending |
 | MP-031 | Sales Workflow and Access Verification | Phase 07 — Contact and Lead Management | Pending | MP-027, MP-028, MP-029, MP-030 | Pending | None | Pending | Pending |
 
@@ -125,8 +144,8 @@ When an independent review or verification check identifies a defect, gap, or mi
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
 | MP-032 | ERP Demonstration Website | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-012, MP-015 | Pending | None | Pending | Pending |
-| MP-033 | Visitor and Session Identification | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-009, MP-032 | Pending | UD-05 | Pending | Pending |
-| MP-034 | Activity Tracking Backend | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-009, MP-026, MP-033 | Pending | UD-05, UD-06; requires independent Postman API test before MP-035; **records activities only** (auto-scoring awaits MP-037 integration) | Pending | Pending |
+| MP-033 | Visitor and Session Identification | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-009, MP-032 | Pending | `UD-05` (`DEC-022`); **`SAFE-01`** (atomic visitor-to-company binding) | Pending | Pending |
+| MP-034 | Activity Tracking Backend | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-009, MP-026, MP-033 | Pending | `UD-05`, `UD-06` (`DEC-023`, `DEC-036`); **`SAFE-01`**, **`SAFE-02`** (immutable event fingerprint); requires independent Postman API test before MP-035; **records activities only** (auto-scoring awaits MP-037 integration) | Pending | Pending |
 | MP-035 | Website Tracking Integration | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-032, MP-034 (Postman-tested) | Pending | None | Pending | Pending |
 | MP-036 | Activity Timeline and Verification | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-025, MP-034, MP-035 | Pending | Verifies activity ingestion & timeline only (intent scoring integration verified in MP-039) | Pending | Pending |
 
@@ -134,9 +153,9 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-037 | Intent Scoring Service | Phase 09 — Intent Scoring Engine | Pending | MP-009, MP-034, MP-036 | Pending | UD-06; integrates scoring engine with MP-034 ingestion (`REQ-M5-003` implemented only after MP-034+MP-037 integration) | Pending | Pending |
+| MP-037 | Intent Scoring Service | Phase 09 — Intent Scoring Engine | Pending | MP-009, MP-034, MP-036 | Pending | `UD-06` (`DEC-023`, `DEC-036`); **`SAFE-03`** (failed TX handler cannot overwrite completed activity); integrates scoring engine with MP-034 ingestion (`REQ-M5-003` implemented only after MP-034+MP-037 integration) | Pending | Pending |
 | MP-038 | Intent Intelligence Frontend | Phase 09 — Intent Scoring Engine | Pending | MP-024, MP-025, MP-037 | Pending | None | Pending | Pending |
-| MP-039 | Scoring and Deduplication Verification | Phase 09 — Intent Scoring Engine | Pending | MP-037, MP-038 | Pending | Verifies MP-034+MP-037 auto-scoring integration and deduplication | Pending | Pending |
+| MP-039 | Scoring and Deduplication Verification | Phase 09 — Intent Scoring Engine | Pending | MP-037, MP-038 | Pending | Verifies MP-034+MP-037 auto-scoring, **`SAFE-02`**, **`SAFE-03`**, deduplication, crash/retry recovery, non-suppression of unfinished processing & concurrent scoring | Pending | Pending |
 
 ### Phase 10 — Campaign Management
 
@@ -152,9 +171,9 @@ When an independent review or verification check identifies a defect, gap, or mi
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
 | MP-044 | Dashboard KPI Backend | Phase 11 — Dashboard and Analytics | Pending | MP-009, MP-031, MP-039, MP-043 | Pending | UD-10; requires independent Postman API test before MP-046 | Pending | Pending |
-| MP-045 | Analytics Aggregation Services | Phase 11 — Dashboard and Analytics | Pending | MP-009, MP-044 | Pending | UD-10; requires independent Postman API test before MP-046 | Pending | Pending |
+| MP-045 | Analytics Aggregation Services | Phase 11 — Dashboard and Analytics | Pending | MP-009, MP-044 | Pending | `UD-10` (`DEC-027`); **`SAFE-07`** (preserve `Decimal128` precision through aggregation and API serialization); requires independent Postman API test before MP-046 | Pending | Pending |
 | MP-046 | Dashboard Frontend | Phase 11 — Dashboard and Analytics | Pending | MP-011, MP-044 (Postman-tested), MP-045 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-047 | Role-Specific Analytics | Phase 11 — Dashboard and Analytics | Pending | MP-018, MP-045, MP-046 | Pending | UD-02 | Pending | Pending |
+| MP-047 | Role-Specific Analytics | Phase 11 — Dashboard and Analytics | Pending | MP-018, MP-045, MP-046 | Pending | `DEC-015`/`DEC-030` (`UNC-RBAC-02`) marketing analytics scope approved | Pending | Pending |
 | MP-048 | Analytics Verification | Phase 11 — Dashboard and Analytics | Pending | MP-044, MP-045, MP-046, MP-047 | Pending | None | Pending | Pending |
 
 ### Phase 12 — Tasks and Real-Time Notifications
@@ -163,9 +182,9 @@ When an independent review or verification check identifies a defect, gap, or mi
 |---|---|---|---|---|---|---|---|---|
 | MP-049 | Task Management Backend | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-009, MP-031 | Pending | UD-09; requires independent Postman API test before MP-050 | Pending | Pending |
 | MP-050 | Task Management Frontend | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-016, MP-049 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-051 | Notification Service | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-037, MP-043, MP-049 | Pending | UD-09; requires independent Postman API test on notification REST endpoints before MP-052 | Pending | Pending |
-| MP-052 | Socket.IO Integration | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-018, MP-051 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-053 | Tasks and Notifications Verification | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-049, MP-050, MP-051, MP-052 | Pending | None | Pending | Pending |
+| MP-051 | Notification Service | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-037, MP-043, MP-049 | Pending | `UD-09` (`DEC-026`); **`SAFE-06`** (reminder catch-up for inactivity-passed due dates / missed-reminder policy); requires independent Postman API test on notification REST endpoints before MP-052 | Pending | Pending |
+| MP-052 | Socket.IO Integration | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-018, MP-051 (Postman-tested) | Pending | **`SAFE-04`** (expired/revoked socket sessions excluded from shared user rooms) | Pending | Pending |
+| MP-053 | Tasks and Notifications Verification | Phase 12 — Tasks and Real-Time Notifications | Pending | MP-049, MP-050, MP-051, MP-052 | Pending | Verifies **`SAFE-04`**, **`SAFE-06`**, high-intent alert consistency, REST recovery after failed emit, catch-up reminder dedupe & current-access Socket.IO permissions (`MP004-R02`, `MP004-R03`, `MP004-R05`) | Pending | Pending |
 
 ### Phase 13 — Integration, Security and Quality Assurance
 
@@ -182,7 +201,7 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-060 | Deployment Preparation | Phase 14 — Deployment and Production Verification | Pending | MP-059 | Pending | UD-11 | Pending | Pending |
+| MP-060 | Deployment Preparation | Phase 14 — Deployment and Production Verification | Pending | MP-059 | Pending | `UD-11` unverified live hosting feasibility (`VER-03`: Render spin-down/cold starts/WSS, Vercel SPA rewrites, Atlas M0 IP allowlist & limits) | Pending | Pending |
 | MP-061 | Application Deployment | Phase 14 — Deployment and Production Verification | Pending | MP-060 | Pending | None | Pending | Pending |
 | MP-062 | Production Verification | Phase 14 — Deployment and Production Verification | Pending | MP-061 | Pending | None | Pending | Pending |
 
