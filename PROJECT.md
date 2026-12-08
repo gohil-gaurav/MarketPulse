@@ -17,7 +17,7 @@ Read this entire file and `AGENT.md` before modifying code. Inspect the existing
 - Category: Full-stack B2B SaaS educational application inspired by account-based marketing (ABM) and go-to-market (GTM) concepts.
 - Team: Individual developer; seven hours available daily for project and preparation combined.
 - Preferred coding agents: Google Antigravity and OpenAI Codex.
-- Reported submission: 14 December 2026; assessment window 15–18 December 2026. Both require confirmation; reported round order conflicts with dates.
+- Developer-reported schedule (`UD-12`, remaining inconsistency unresolved): Project submission deadline: 14 December 2026; assessment window: 15–18 December 2026; developer-reported selection order: aptitude assessment first. Because the 14 December 2026 submission deadline precedes the 15–18 December 2026 assessment window, it remains unclear whether the developer's selection order refers to project submission or the subsequent project evaluation round.
 - Initial project status: not started. Inspect repository to establish current status.
 - Goal: deliver a secure, functional, tested, explainable application, not a replica of Demandbase or a claim of commercial-grade capabilities.
 
@@ -151,7 +151,7 @@ Use consistent, responsive B2B SaaS design; reusable components; accessible labe
 
 ## 8. Database design gate
 
-MongoDB with Mongoose remains the required database technology. Complete internal database design/ER diagram preparation, independent review, and explicit developer approval (`MP-007`) before backend initialization and complete backend development (PDF §8). External/course-portal database design submission requirements remain unconfirmed (`UD-14`); preserve this as an open clarification, record verified external submission evidence if confirmed/required, and never claim external submission without recorded evidence. Nine required collections:
+MongoDB with Mongoose remains the required database technology. Per PDF §8 (`REQ-DB-001`), students must design the MongoDB database and submit the database schema or ER diagram before proceeding with complete backend development. Under internal governance (`REQ-DB-012`, `DEC-007`), complete internal schema/ER diagram preparation, independent ChatGPT review, explicit developer approval (`MP-007`), and repository documentation before backend initialization (`MP-013`) and MongoDB integration (`MP-014`). External/course-portal database design submission requirements remain unconfirmed (`UD-14`); revisit this external submission requirement during `MP-007` before proceeding through the database design approval gate. Do not assume internal repository documentation satisfies an external submission obligation, record verified external submission evidence separately if confirmed/required, and never claim external submission has occurred or is unnecessary. Nine required collections:
 
 | Collection | Responsibility and preliminary relationships |
 |---|---|
@@ -205,7 +205,7 @@ Extend for logout, profile/password, user administration, contact/campaign/task 
 4. Advanced intent scoring using frequency, recency, size, interactions and conversion history.
 5. AI campaign content generator.
 
-No LLM provider or custom ML model is mandatory. Optional AI extensions remain deferred until all mandatory modules are complete and verified, `MP-065` (`Final Submission Audit`) is approved (`DEC-008` / `UD-13`), and explicit developer authorization is granted. If implemented, keep API keys server-side, enforce authorization, ground outputs in actual records, validate generated filters, avoid arbitrary database queries and label AI output. Do not misrepresent rule-based intent scoring as trained ML. Do not sacrifice mandatory functionality for these extensions.
+AI functionality remains optional and is not classified as an official mandatory project feature; no LLM provider or custom ML model is mandatory. Optional AI development is permitted only after all mandatory modules are complete and verified, `MP-065` (`Final Submission Audit`) is approved (`DEC-008` / `UD-13`), and explicit developer authorization is granted. If any optional AI functionality is implemented, its security, privacy, validation, error handling, database grounding, output labeling, and integration testing (`REQ-AI-006` / `MP-AI-006` — conditional internal engineering requirement) become mandatory for that implemented functionality: keep API keys server-side, protect personal/customer data, enforce authorization, ground outputs in actual records, validate generated filters and inputs, avoid arbitrary database queries, handle provider/validation errors safely, label AI output, and run integration tests. Do not misrepresent rule-based intent scoring as trained ML. Do not sacrifice mandatory functionality for these extensions.
 
 ## 12. Decisions requiring approval before relevant implementation
 
@@ -239,8 +239,8 @@ Proposed execution order (subject to developer approval):
 6. Implement campaign targeting and attribution.
 7. Implement analytics, tasks and persistent real-time notifications.
 8. Integrate and test all workflows, fix bugs and review security.
-9. Optional AI only after mandatory modules are complete, `MP-065` is approved (`DEC-008` / `UD-13`), explicit developer authorization is granted, and time allows.
-10. Deploy, document, prepare presentation and demo video.
+9. Deploy, prepare final technical documentation, presentation, and demo video, and complete the final submission audit (`MP-065`).
+10. Optional AI development only after all mandatory modules are complete and verified, `MP-065` is approved (`DEC-008` / `UD-13`), explicit developer authorization is granted, and time allows.
 
 For every task (in a fresh AI coding chat): inspect → plan → implement small changes → test API → integrate UI → test end-to-end → explain → update `docs/AUDIT.md`, `docs/progress.md` and `docs/requirements-traceability.md` → submit for independent ChatGPT review → complete required corrections → request explicit developer approval before any Git commit. Maintain `docs/progress.md` with all tasks and statuses (`Pending`/`In Progress`/`Review Pending`/`Correction Required`/`Blocked`/`Verified`/`Approved`), and record audit evidence, decisions and open issues in `docs/AUDIT.md`. Never mark `Verified` without actual evidence, and never mark `Approved` without explicit developer approval. Keep README and API documentation synchronized. Do not run destructive database commands against shared or production data. Use isolated test data.
 

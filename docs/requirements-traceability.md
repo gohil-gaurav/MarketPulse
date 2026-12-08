@@ -3,43 +3,45 @@
 This document establishes the initial source-grounded traceability baseline connecting `PROJECT DOCUMENTATION.docx.pdf` (primary authority) and `PROJECT.md` to MarketPulse development tasks, implementation evidence, and verification results.
 
 > [!NOTE]
-> - Detailed requirement validation and gap reconciliation are scheduled for **MP-003 — Requirement Validation**.
-> - Classifications strictly distinguish **Mandatory (Official)** requirements (from `PROJECT DOCUMENTATION.docx.pdf`), **Recommended (Internal Engineering)** items (from `PROJECT.md`/`AGENT.md`), **Approved Developer Decision** items (`DEC-*`), **Optional** items, and **Evaluation Criteria** (`PDF §16`).
+> - Initial baseline established in `MP-002`; comprehensive source-grounded validation against all 27 pages of `PROJECT DOCUMENTATION.docx.pdf` executed in **MP-003 — Requirement Validation** and refined in **MP-003-F01** (see [docs/requirements-validation.md](requirements-validation.md)).
+> - Classifications strictly distinguish **Mandatory (Official)** requirements (from `PROJECT DOCUMENTATION.docx.pdf`), **Recommended (Internal Engineering)** items (from `PROJECT.md`/`AGENT.md`), **Conditional (Internal Engineering)** items (internal engineering controls that become mandatory for optional extensions if implemented), **Approved Developer Decision** items (`DEC-*`), **Optional** items, and **Evaluation Criteria** (`PDF §16`).
 > - Category counts in Section 1 are calculated directly from the requirement rows in Sections 2–5.
+> - All 175 original `REQ-*` IDs are preserved; 7 missing/separated requirements (`REQ-M1-011`, `REQ-M1-012`, `REQ-UI-015`, `REQ-DB-012`, `REQ-PLAN-001`, `REQ-E2E-001`, `REQ-AI-006`) were added in `MP-003` (182 total; `REQ-AI-006` clarified as `Conditional (Internal Engineering)` in `MP-003-F01`).
 > - No functional requirement is marked implemented or verified yet; application development has not started.
 
 ---
 
 ## 1. Summary Coverage Overview
 
-| Category | ID Prefix | Mandatory (Official) | Recommended (Internal Eng.) | Approved Decision | Optional | Evaluation Criteria | Total | Implementation Status | Verification Status |
-|---|---|---:|---:|---:|---:|---:|---:|---|---|
-| Module 1: Authentication & User Management | `REQ-M1-*` | 10 | 0 | 0 | 0 | 0 | 10 | Not Started | Not Verified |
-| Module 2: Company & Account Management | `REQ-M2-*` | 10 | 1 | 0 | 0 | 0 | 11 | Not Started | Not Verified |
-| Module 3: Contact & Lead Management | `REQ-M3-*` | 8 | 1 | 0 | 1 | 0 | 10 | Not Started | Not Verified |
-| Module 4: ERP Demo Website & Activity Tracking | `REQ-M4-*` | 6 | 3 | 0 | 0 | 0 | 9 | Not Started | Not Verified |
-| Module 5: Buying Intent Scoring | `REQ-M5-*` | 7 | 1 | 0 | 0 | 0 | 8 | Not Started | Not Verified |
-| Module 6: Campaign Management | `REQ-M6-*` | 7 | 0 | 0 | 0 | 0 | 7 | Not Started | Not Verified |
-| Module 7: Dashboard & Analytics | `REQ-M7-*` | 5 | 1 | 0 | 0 | 0 | 6 | Not Started | Not Verified |
-| Module 8: Tasks & Notifications | `REQ-M8-*` | 5 | 3 | 0 | 0 | 0 | 8 | Not Started | Not Verified |
-| Internal User Roles & External Visitor | `REQ-ROLE-*` | 5 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Role-Based Authorization | `REQ-RBAC-*` | 2 | 2 | 0 | 0 | 0 | 4 | Not Started | Not Verified |
-| Application Pages (2 Public Auth + 11 Protected + Demo) | `REQ-UI-*` | 14 | 0 | 0 | 0 | 0 | 14 | Not Started | Not Verified |
-| Database Collections (9 Collections) & Schema Gate | `REQ-DB-*` | 11 | 0 | 0 | 0 | 0 | 11 | Not Started | Not Verified |
-| REST API Requirements | `REQ-API-*` | 4 | 1 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Frontend Development Requirements | `REQ-FE-*` | 6 | 0 | 0 | 0 | 0 | 6 | Not Started | Not Verified |
-| Backend Architecture Requirements | `REQ-BE-*` | 3 | 1 | 0 | 0 | 0 | 4 | Not Started | Not Verified |
-| Security Requirements | `REQ-SEC-*` | 5 | 2 | 0 | 0 | 0 | 7 | Not Started (preventive `.gitignore` in MP-002) | Not Verified |
-| Performance Requirements | `REQ-PERF-*` | 4 | 0 | 0 | 0 | 0 | 4 | Not Started | Not Verified |
-| Reliability Requirements | `REQ-REL-*` | 5 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Usability Requirements | `REQ-USA-*` | 5 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Testing Requirements | `REQ-TEST-*` | 3 | 2 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Deployment Requirements | `REQ-DEP-*` | 2 | 1 | 0 | 0 | 0 | 3 | Not Started | Not Verified |
-| GitHub Requirements | `REQ-GIT-*` | 4 | 0 | 1 | 0 | 0 | 5 | Not Started (repo initialized) | Not Verified |
-| Final Submission Deliverables (9 Deliverables) | `REQ-DEL-*` | 9 | 0 | 0 | 0 | 0 | 9 | Not Started | Not Verified |
-| Optional AI Features | `REQ-AI-*` | 0 | 0 | 0 | 5 | 0 | 5 | Not Started (Deferred) | Not Verified |
-| Official Evaluation Criteria | `REQ-EVAL-*` | 0 | 0 | 0 | 0 | 9 | 9 | Not Started | Not Verified |
-| **Total** | **All `REQ-*`** | **140** | **19** | **1** | **6** | **9** | **175** | **Baseline Only** | **Not Verified** |
+| Category | ID Prefix | Mandatory (Official) | Recommended (Internal Eng.) | Conditional (Internal Eng.) | Approved Decision | Optional | Evaluation Criteria | Total | Implementation Status | Verification Status |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| Module 1: Authentication & User Management | `REQ-M1-*` | 12 | 0 | 0 | 0 | 0 | 0 | 12 | Not Started | Not Verified |
+| Module 2: Company & Account Management | `REQ-M2-*` | 10 | 1 | 0 | 0 | 0 | 0 | 11 | Not Started | Not Verified |
+| Module 3: Contact & Lead Management | `REQ-M3-*` | 8 | 1 | 0 | 0 | 1 | 0 | 10 | Not Started | Not Verified |
+| Module 4: ERP Demo Website & Activity Tracking | `REQ-M4-*` | 6 | 3 | 0 | 0 | 0 | 0 | 9 | Not Started | Not Verified |
+| Module 5: Buying Intent Scoring | `REQ-M5-*` | 7 | 1 | 0 | 0 | 0 | 0 | 8 | Not Started | Not Verified |
+| Module 6: Campaign Management | `REQ-M6-*` | 7 | 0 | 0 | 0 | 0 | 0 | 7 | Not Started | Not Verified |
+| Module 7: Dashboard & Analytics | `REQ-M7-*` | 5 | 1 | 0 | 0 | 0 | 0 | 6 | Not Started | Not Verified |
+| Module 8: Tasks & Notifications | `REQ-M8-*` | 5 | 3 | 0 | 0 | 0 | 0 | 8 | Not Started | Not Verified |
+| Internal User Roles & External Visitor | `REQ-ROLE-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
+| Role-Based Authorization | `REQ-RBAC-*` | 2 | 2 | 0 | 0 | 0 | 0 | 4 | Not Started | Not Verified |
+| Application Pages & Wireframes (2 Public Auth + 11 Protected + Demo + Wireframes) | `REQ-UI-*` | 15 | 0 | 0 | 0 | 0 | 0 | 15 | Not Started | Not Verified |
+| Database Collections (9 Collections) & Schema Gate | `REQ-DB-*` | 11 | 1 | 0 | 0 | 0 | 0 | 12 | Not Started | Not Verified |
+| REST API Requirements | `REQ-API-*` | 4 | 1 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
+| Frontend Development Requirements | `REQ-FE-*` | 6 | 0 | 0 | 0 | 0 | 0 | 6 | Not Started | Not Verified |
+| Backend Architecture Requirements | `REQ-BE-*` | 3 | 1 | 0 | 0 | 0 | 0 | 4 | Not Started | Not Verified |
+| Security Requirements | `REQ-SEC-*` | 5 | 2 | 0 | 0 | 0 | 0 | 7 | Not Started (preventive `.gitignore` in MP-002) | Not Verified |
+| Performance Requirements | `REQ-PERF-*` | 4 | 0 | 0 | 0 | 0 | 0 | 4 | Not Started | Not Verified |
+| Reliability Requirements | `REQ-REL-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
+| Usability Requirements | `REQ-USA-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
+| Testing Requirements | `REQ-TEST-*` | 3 | 2 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
+| Deployment Requirements | `REQ-DEP-*` | 2 | 1 | 0 | 0 | 0 | 0 | 3 | Not Started | Not Verified |
+| GitHub Requirements | `REQ-GIT-*` | 4 | 0 | 0 | 1 | 0 | 0 | 5 | Not Started (repo initialized) | Not Verified |
+| Final Submission Deliverables (9 Deliverables) | `REQ-DEL-*` | 9 | 0 | 0 | 0 | 0 | 0 | 9 | Not Started | Not Verified |
+| Milestone 1 Planning & End-to-End Workflow | `REQ-PLAN-*`, `REQ-E2E-*` | 2 | 0 | 0 | 0 | 0 | 0 | 2 | Not Started | Not Verified |
+| Optional AI Features & Conditional AI Gate | `REQ-AI-*` | 0 | 0 | 1 | 0 | 5 | 0 | 6 | Not Started (Deferred) | Not Verified |
+| Official Evaluation Criteria | `REQ-EVAL-*` | 0 | 0 | 0 | 0 | 0 | 9 | 9 | Not Started | Not Verified |
+| **Total** | **All `REQ-*`** | **145** | **20** | **1** | **1** | **6** | **9** | **182** | **Validated Baseline** | **Not Verified** |
 
 ---
 
@@ -57,8 +59,10 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-M1-006 | PDF §6 Module 1 (p. 6); PROJECT.md §6 | Implement protected frontend routes requiring login before accessing protected pages. | Mandatory (Official) | MP-016, MP-019 | MP-022, MP-057 | Not Started | Not Verified | None yet | None |
 | REQ-M1-007 | PDF §6 Module 1 (p. 6); PROJECT.md §6 | Implement protected backend APIs validating authentication and authorization server-side. | Mandatory (Official) | MP-018 | MP-022, MP-055 | Not Started | Not Verified | None yet | None |
 | REQ-M1-008 | PDF §6 Module 1 (p. 6); PROJECT.md §6 | Implement role-based authorization across APIs and UI. | Mandatory (Official) | MP-018, MP-019 | MP-022, MP-055 | Not Started | Not Verified | None yet | UD-02 |
-| REQ-M1-009 | PDF §6 Module 1 (p. 6); PROJECT.md §6 | Implement user profile management. | Mandatory (Official) | MP-021 | MP-022 | Not Started | Not Verified | None yet | Flagged for MP-003: exact editable profile fields |
-| REQ-M1-010 | PDF §5.1, §6 Module 1 (p. 4, 6); PROJECT.md §6 | Implement password change functionality and Admin user CRUD / role assignment (`GET /api/users` and user admin mutations). | Mandatory (Official) | MP-020, MP-021 | MP-022 | Not Started | Not Verified | None yet | Flagged for MP-003: confirm full Admin user endpoints |
+| REQ-M1-009 | PDF §6 Module 1 (p. 6); PROJECT.md §6 | Implement user profile management. | Mandatory (Official) | MP-021 | MP-022 | Not Started | Not Verified | None yet | CL-07 (exact editable profile fields) |
+| REQ-M1-010 | PDF §6 Module 1 (p. 6); PROJECT.md §6 | Implement authenticated user password change functionality (historical note: previously bundled Admin user CRUD, now separated into `REQ-M1-011` for clean task traceability). | Mandatory (Official) | MP-021 | MP-022 | Not Started | Not Verified | None yet | None |
+| REQ-M1-011 | PDF §5.1 (p. 4), §7 (p. 17), §9 (p. 18); PROJECT.md §5, §6 | Implement Admin user account management (list, create, update, delete users) and role assignment (`GET /api/users` plus Admin user mutation endpoints). | Mandatory (Official) | MP-020 | MP-022, MP-055, MP-058 | Not Started | Not Verified | None yet | CL-06 (confirm full Admin user management API endpoints) |
+| REQ-M1-012 | PDF §5.1 (p. 4); PROJECT.md §5, §7 | Support Admin management of system settings. | Mandatory (Official) | MP-006, MP-020 | MP-022 | Not Started | Not Verified | None yet | CL-01 (system settings scope and UI page placement) |
 
 ### 2.2 M2 — Company and Account Management
 
@@ -66,7 +70,7 @@ This document establishes the initial source-grounded traceability baseline conn
 |---|---|---|---|---|---|---|---|---|---|
 | REQ-M2-001 | PDF §6 Module 2 (p. 6); PROJECT.md §6 | Add a new company and persist to MongoDB so it appears in company listing. | Mandatory (Official) | MP-023, MP-024 | MP-026 | Not Started | Not Verified | None yet | None |
 | REQ-M2-002 | PDF §6 Module 2 (p. 6–7); PROJECT.md §6 | View all companies with server-side pagination. | Mandatory (Official) | MP-023, MP-024 | MP-026, MP-056 | Not Started | Not Verified | None yet | None |
-| REQ-M2-003 | PDF §6 Module 2 (p. 6); PROJECT.md §6 | View individual company details, including activity timeline and intent score breakdown. | Mandatory (Official) | MP-023, MP-025 | MP-026, MP-036, MP-038 | Not Started | Not Verified | None yet | None |
+| REQ-M2-003 | PDF §6 Module 2 (p. 6); PROJECT.md §6 | View individual company details, including activity timeline and intent score breakdown. | Mandatory (Official) | MP-023, MP-025, MP-038 | MP-026, MP-036, MP-038 | Not Started | Not Verified | None yet | None |
 | REQ-M2-004 | PDF §6 Module 2 (p. 6); PROJECT.md §6 | Update company information. | Mandatory (Official) | MP-023, MP-025 | MP-026 | Not Started | Not Verified | None yet | None |
 | REQ-M2-005 | PDF §6 Module 2 (p. 6); PROJECT.md §6 | Delete or archive companies (`DELETE /api/companies/:id`). | Mandatory (Official) | MP-023, MP-025 | MP-026 | Not Started | Not Verified | None yet | UD-04 (delete-versus-archive & cascade integrity rules) |
 | REQ-M2-006 | PDF §6 Module 2 (p. 7); PROJECT.md §6 | Store required company fields: Company Name, Website, Industry, Location, Employee Count, Annual Revenue, Company Size (`Small`, `Medium`, `Large`), Status (`Prospect`, `Customer`, `Inactive`), Intent Score, Created At. | Mandatory (Official) | MP-007, MP-023 | MP-026 | Not Started | Not Verified | None yet | None |
@@ -74,7 +78,7 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-M2-008 | PDF §6 Module 2 (p. 7); PROJECT.md §6 | Filter companies by industry, location, company size, and account status via backend. | Mandatory (Official) | MP-023, MP-024 | MP-026 | Not Started | Not Verified | None yet | None |
 | REQ-M2-009 | PDF §6 Module 2 (p. 7); PROJECT.md §6 | Sort company records by intent score and annual revenue via backend. | Mandatory (Official) | MP-023, MP-024 | MP-026, MP-038 | Not Started | Not Verified | None yet | None |
 | REQ-M2-010 | PDF §5.2, §5.3 (p. 4–5); PROJECT.md §5, §8 | Support assigning companies to sales representatives and viewing assigned companies. | Mandatory (Official) | MP-023, MP-025 | MP-026 | Not Started | Not Verified | None yet | UD-04 (company ownership/assignment model) |
-| REQ-M2-011 | PROJECT.md §6 (p. 2), §12 | Normalize search/filter inputs and allowlist sort/filter query parameters. | Recommended (Internal Engineering) | MP-023 | MP-026, MP-055 | Not Started | Not Verified | None yet | None |
+| REQ-M2-011 | PROJECT.md §6 M2, §9 | Normalize search/filter inputs and allowlist sort/filter query parameters. | Recommended (Internal Engineering) | MP-023 | MP-026, MP-055 | Not Started | Not Verified | None yet | None |
 
 ### 2.3 M3 — Contact and Lead Management
 
@@ -83,20 +87,20 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-M3-001 | PDF §6 Module 3 (p. 8); PROJECT.md §6 | Support multiple contacts per company; add, edit, delete, and search contacts; view contacts associated with a company. | Mandatory (Official) | MP-027, MP-028 | MP-031 | Not Started | Not Verified | None yet | None |
 | REQ-M3-002 | PDF §6 Module 3 (p. 8); PROJECT.md §6 | Store contact fields: First Name, Last Name, Email, Phone, Designation, Company ID, Created At. | Mandatory (Official) | MP-007, MP-027 | MP-031 | Not Started | Not Verified | None yet | None |
 | REQ-M3-003 | PDF §6 Module 3 (p. 9); PROJECT.md §6 | Create leads and associate each lead with a company and a contact. | Mandatory (Official) | MP-029, MP-030 | MP-031 | Not Started | Not Verified | None yet | None |
-| REQ-M3-004 | PROJECT.md §6 M3 | Validate that linked contact belongs to the lead's company. | Recommended (Internal Engineering) | MP-029 | MP-031 | Not Started | Not Verified | None yet | Flagged for MP-003/MP-009 |
+| REQ-M3-004 | PROJECT.md §6 M3 | Validate that linked contact belongs to the lead's company. | Recommended (Internal Engineering) | MP-029 | MP-031 | Not Started | Not Verified | None yet | CL-03 (confirm strict validation rule in MP-009) |
 | REQ-M3-005 | PDF §6 Module 3 (p. 9); PROJECT.md §6 | Assign leads to sales representatives. | Mandatory (Official) | MP-029, MP-030 | MP-031 | Not Started | Not Verified | None yet | UD-02 |
 | REQ-M3-006 | PDF §6 Module 3 (p. 9); PROJECT.md §6 | Implement all 7 required lead statuses: `New`, `Contacted`, `Qualified`, `Proposal`, `Negotiation`, `Converted`, `Lost`. | Mandatory (Official) | MP-007, MP-029, MP-030 | MP-031 | Not Started | Not Verified | None yet | UD-07 (stage transition rules) |
 | REQ-M3-007 | PDF §6 Module 3 (p. 9); PROJECT.md §6 | Update lead status, add notes to leads, and schedule follow-ups. | Mandatory (Official) | MP-029, MP-030 | MP-031 | Not Started | Not Verified | None yet | None |
 | REQ-M3-008 | PDF §6 Module 3 (p. 9); PROJECT.md §6 | Track lead conversion (Sales Reps see/update assigned leads; Sales Managers view leads across their teams). | Mandatory (Official) | MP-029, MP-030 | MP-031 | Not Started | Not Verified | None yet | UD-02 (Sales Manager team boundary) |
-| REQ-M3-009 | PDF §7 Module 7 (p. 15); PROJECT.md §6 M3 | Store estimated opportunity value on leads to support Revenue Pipeline metric (implied by PDF M7). | Mandatory (Official) | MP-007, MP-029 | MP-031, MP-044 | Not Started | Not Verified | None yet | UD-07 (estimated value & open pipeline definition) |
-| REQ-M3-010 | PDF §6 Module 4 (p. 11) | Optionally create a lead when a demo website visitor submits a contact enquiry (optional per PDF M4). | Optional | MP-029, MP-034 | MP-036 | Not Started | Not Verified | None yet | Flagged for MP-003/MP-009 |
+| REQ-M3-009 | PDF §6 Module 7 (p. 15); PROJECT.md §6 M3 | Store estimated opportunity value on leads to support Revenue Pipeline metric (implied by PDF M7; source citation corrected from `PDF §7` to `PDF §6 Module 7` in MP-003). | Mandatory (Official) | MP-007, MP-029 | MP-031, MP-044 | Not Started | Not Verified | None yet | UD-07 (estimated value & open pipeline definition) |
+| REQ-M3-010 | PDF §6 Module 4 (p. 11) | Optionally create a lead when a demo website visitor submits a contact enquiry (optional per PDF M4). | Optional | MP-029, MP-034 | MP-036 | Not Started | Not Verified | None yet | CL-04 (automatic vs manual enquiry-to-lead creation) |
 
 ### 2.4 M4 — ERP Demonstration Website and Activity Tracking
 
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
-| REQ-M4-001 | PDF §6 Module 4 (p. 9–10); PROJECT.md §6 | Build a simple demonstration website for a fictional Jewellery ERP software company. | Mandatory (Official) | MP-012, MP-032 | MP-036 | Not Started | Not Verified | None yet | None |
-| REQ-M4-002 | PDF §6 Module 4 (p. 10); PROJECT.md §6 | Demo website must include Homepage, Product page, Pricing page, About page, Contact page, and Brochure download option. | Mandatory (Official) | MP-032 | MP-036 | Not Started | Not Verified | None yet | None |
+| REQ-M4-001 | PDF §2 (p. 2), §6 Module 4 (p. 9–10); PROJECT.md §6 | Build a simple demonstration website for a fictional Jewellery ERP software company. | Mandatory (Official) | MP-012, MP-032 | MP-036 | Not Started | Not Verified | None yet | None |
+| REQ-M4-002 | PDF §6 Module 4 (p. 10–11); PROJECT.md §6 | Demo website must include Homepage, Product page, Pricing page, About page, Contact page, and a functional Brochure download option that delivers a demo brochure while emitting the tracking event. | Mandatory (Official) | MP-032 | MP-036 | Not Started | Not Verified | None yet | None |
 | REQ-M4-003 | PDF §6 Module 4 (p. 10); PROJECT.md §6 | Track 6 required activities: Homepage Visit, Product Page Visit, Pricing Page Visit, Brochure Download, Contact Form Submission, Repeated Visit. | Mandatory (Official) | MP-034, MP-035 | MP-036, MP-039 | Not Started | Not Verified | None yet | UD-05 (repeated visit detection) |
 | REQ-M4-004 | PDF §6 Module 4 (p. 10); PROJECT.md §6 | Store activity fields: Company ID or associated visitor ID, Event type, Visited page, Timestamp, Session identifier, Additional event metadata. | Mandatory (Official) | MP-007, MP-034 | MP-036 | Not Started | Not Verified | None yet | None |
 | REQ-M4-005 | PDF §6 Module 4 (p. 11); PROJECT.md §6 | Record actual demo interactions (`POST /api/activities`) and display them in the corresponding company's activity timeline. | Mandatory (Official) | MP-034, MP-035, MP-025 | MP-036 | Not Started | Not Verified | None yet | None |
@@ -123,7 +127,7 @@ This document establishes the initial source-grounded traceability baseline conn
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
 | REQ-M6-001 | PDF §6 Module 6 (p. 13); PROJECT.md §6 | Create, edit, and delete or archive marketing campaigns (`GET/POST /api/campaigns` plus mutation endpoints). | Mandatory (Official) | MP-040, MP-041 | MP-043 | Not Started | Not Verified | None yet | None |
-| REQ-M6-002 | PDF §6 Module 6 (p. 13–14); PROJECT.md §6 | Store campaign fields: Campaign Name, Description, Target Industry, Target Location, Minimum Intent Score, Start Date, End Date, Status (`Draft`, `Active`, `Completed`), Created By. | Mandatory (Official) | MP-007, MP-040 | MP-043 | Not Started | Not Verified | None yet | Flagged for MP-003: whether Company Size is an optional/required persisted filter field (per PDF p. 13 example) |
+| REQ-M6-002 | PDF §6 Module 6 (p. 13–14); PROJECT.md §6 | Store campaign fields: Campaign Name, Description, Target Industry, Target Location, Minimum Intent Score, Start Date, End Date, Status (`Draft`, `Active`, `Completed`), Created By. | Mandatory (Official) | MP-007, MP-040 | MP-043 | Not Started | Not Verified | None yet | CL-02, UD-08 (whether Target Company Size is persisted filter field per PDF p. 13 example) |
 | REQ-M6-003 | PDF §6 Module 6 (p. 13); PROJECT.md §6 | Define target audience criteria (including industry, location, intent >= threshold, company size as in PDF Jewellery/India example) and identify matching companies via backend queries. | Mandatory (Official) | MP-040, MP-041 | MP-043 | Not Started | Not Verified | None yet | UD-08 (audience selection & snapshot semantics) |
 | REQ-M6-004 | PDF §6 Module 6 (p. 13); PROJECT.md §6 | Select companies for campaigns and view companies associated with campaigns (`CampaignAccounts`). | Mandatory (Official) | MP-040, MP-041 | MP-043 | Not Started | Not Verified | None yet | None |
 | REQ-M6-005 | PDF §6 Module 6 (p. 13); PROJECT.md §6 | Track campaign status (`Draft`, `Active`, `Completed`). | Mandatory (Official) | MP-040, MP-041 | MP-043 | Not Started | Not Verified | None yet | None |
@@ -146,7 +150,7 @@ This document establishes the initial source-grounded traceability baseline conn
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
 | REQ-M8-001 | PDF §6 Module 8 (p. 15); PROJECT.md §6 | Create tasks, assign tasks to users, associate tasks with companies or leads, and set due dates. | Mandatory (Official) | MP-049, MP-050 | MP-053 | Not Started | Not Verified | None yet | None |
-| REQ-M8-002 | PDF §6 Module 8 (p. 15–16); PROJECT.md §6 | Update task status, mark tasks as completed, view pending and overdue tasks across statuses: `Pending`, `In Progress`, `Completed`, `Overdue`. | Mandatory (Official) | MP-049, MP-050 | MP-053 | Not Started | Not Verified | None yet | Flagged for MP-003/MP-009: automatic vs evaluated `Overdue` transition |
+| REQ-M8-002 | PDF §6 Module 8 (p. 15–16); PROJECT.md §6 | Update task status, mark tasks as completed, view pending and overdue tasks across statuses: `Pending`, `In Progress`, `Completed`, `Overdue`. | Mandatory (Official) | MP-049, MP-050 | MP-053 | Not Started | Not Verified | None yet | CL-05, UD-09 (computed vs scheduled `Overdue` transition) |
 | REQ-M8-003 | PDF §6 Module 8 (p. 16); PROJECT.md §6 | Generate notifications on 5 events: (1) high-intent company identified, (2) new lead assigned, (3) follow-up task approaching due date, (4) lead changes status, (5) campaign reaches target. | Mandatory (Official) | MP-051 | MP-053 | Not Started | Not Verified | None yet | UD-08 (campaign target), UD-09 (reminder window) |
 | REQ-M8-004 | PDF §6 Module 8 (p. 16); PROJECT.md §6 | Deliver real-time notifications using Socket.IO. | Mandatory (Official) | MP-052 | MP-053 | Not Started | Not Verified | None yet | None |
 | REQ-M8-005 | PDF §6 Module 8 (p. 16); PROJECT.md §6 | Persist notification records in MongoDB (`GET /api/notifications` and read state) so users can view historical notifications. | Mandatory (Official) | MP-051 | MP-053 | Not Started | Not Verified | None yet | None |
@@ -162,11 +166,11 @@ This document establishes the initial source-grounded traceability baseline conn
 
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
-| REQ-ROLE-001 | PDF §5.1 (p. 4); PROJECT.md §5 | **Admin**: Full access—manage users, create/update/delete accounts, assign roles, view all companies/leads/campaigns, application-wide analytics, manage system settings. | Mandatory (Official) | MP-006, MP-018, MP-020 | MP-022, MP-055 | Not Started | Not Verified | None yet | Flagged for MP-003/MP-006: scope of "system settings" |
+| REQ-ROLE-001 | PDF §5.1 (p. 4); PROJECT.md §5 | **Admin**: Full access—manage users, create/update/delete accounts, assign roles, view all companies/leads/campaigns, application-wide analytics, manage system settings. | Mandatory (Official) | MP-006, MP-018, MP-020 | MP-022, MP-055 | Not Started | Not Verified | None yet | CL-01 (scope of "system settings") |
 | REQ-ROLE-002 | PDF §5.2 (p. 4–5); PROJECT.md §5 | **Sales Manager**: View company accounts, manage sales reps, assign companies and leads to reps, monitor lead conversion, track sales performance, view sales analytics. | Mandatory (Official) | MP-006, MP-018 | MP-022, MP-031, MP-048 | Not Started | Not Verified | None yet | UD-02 (team boundary definition) |
 | REQ-ROLE-003 | PDF §5.3 (p. 5); PROJECT.md §5 | **Sales Representative**: View assigned companies and activities, manage assigned leads, update lead status, add follow-up tasks, record notes and interactions. | Mandatory (Official) | MP-006, MP-018 | MP-022, MP-026, MP-031 | Not Started | Not Verified | None yet | None |
 | REQ-ROLE-004 | PDF §5.4 (p. 5); PROJECT.md §5 | **Marketing Manager**: Create campaigns, define target audiences, select target companies, monitor campaign performance, view marketing analytics. | Mandatory (Official) | MP-006, MP-018 | MP-022, MP-043, MP-048 | Not Started | Not Verified | None yet | None |
-| REQ-ROLE-005 | PDF §6 M4 (p. 10–11); PROJECT.md §5; AGENT.md §8 | **External visitor**: Public ERP demo website only; not an internal authenticated staff role (clarification distinguishing demo visitors from §5 staff roles). | Mandatory (Official) | MP-032, MP-033 | MP-036, MP-055 | Not Started | Not Verified | None yet | None |
+| REQ-ROLE-005 | PDF §5 (p. 4–5), §6 Module 4 (p. 9–11); PROJECT.md §5; AGENT.md §8 | **External visitor**: Public ERP demo website only; not an internal authenticated staff role (boundary derived from PDF §5 internal roles and §6 M4 public demo visitors). | Mandatory (Official) | MP-032, MP-033 | MP-036, MP-055 | Not Started | Not Verified | None yet | None |
 
 ### 3.2 Role-Based Authorization (RBAC)
 
@@ -192,15 +196,16 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-UI-009 | PDF §7 (p. 17) | **Campaign Details** page (Protected Application Page) — Campaign performance and associated companies. | Mandatory (Official) | MP-011, MP-041, MP-042 | MP-043, MP-057 | Not Started | Not Verified | None yet | None |
 | REQ-UI-010 | PDF §7 (p. 17) | **Tasks** page (Protected Application Page) — Follow-up management. | Mandatory (Official) | MP-011, MP-050 | MP-053, MP-057 | Not Started | Not Verified | None yet | None |
 | REQ-UI-011 | PDF §7 (p. 17) | **Notifications** page (Protected Application Page) — User notifications history and live updates. | Mandatory (Official) | MP-011, MP-052 | MP-053, MP-057 | Not Started | Not Verified | None yet | None |
-| REQ-UI-012 | PDF §7 (p. 17) | **User Management** page (Protected Application Page) — Admin user management. | Mandatory (Official) | MP-011, MP-020 | MP-022, MP-057 | Not Started | Not Verified | None yet | Flagged for MP-003/MP-006: whether Admin System Settings shares this page or uses a dedicated view |
+| REQ-UI-012 | PDF §7 (p. 17) | **User Management** page (Protected Application Page) — Admin user management. | Mandatory (Official) | MP-011, MP-020 | MP-022, MP-057 | Not Started | Not Verified | None yet | CL-01 (whether Admin System Settings shares this page or uses a dedicated view) |
 | REQ-UI-013 | PDF §7 (p. 17) | **Profile** page (Protected Application Page) — User profile and password change. | Mandatory (Official) | MP-011, MP-021 | MP-022, MP-057 | Not Started | Not Verified | None yet | None |
 | REQ-UI-014 | PDF §6 M4 (p. 10); §7 (p. 17) | Separate public **ERP Demonstration Website** pages (Homepage, Product, Pricing, About, Contact, Brochure download) + role-aware navigation on the 11 protected pages. | Mandatory (Official) | MP-012, MP-016, MP-032 | MP-036, MP-057 | Not Started | Not Verified | None yet | None |
+| REQ-UI-015 | PDF §13 Milestone 1 (p. 22); PROJECT.md §7 | Produce UI wireframes for the private application pages and the ERP demonstration website prior to full frontend implementation. | Mandatory (Official) | MP-011, MP-012 | MP-011, MP-012, MP-065 | Not Started | Not Verified | None yet | None |
 
 ### 3.4 Database Collections (9 Required Collections) and Schema Gate
 
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
-| REQ-DB-001 | PDF §8 (p. 17–18) | **Database Design Gate (MongoDB with Mongoose)**: Internal gate requires schema / ER diagram preparation, independent review, and explicit developer approval before backend initialization and complete backend development (`MP-013`/`MP-014`); external submission requirements remain unconfirmed (`UD-14`)—if required, record verified submission evidence separately and never claim external submission without evidence. | Mandatory (Official) | MP-007 | MP-007 (internal review & developer approval; external submission evidence if UD-14 confirms), MP-059 | Not Started | Not Verified | None yet | UD-14 (unconfirmed whether external/course-portal submission is required in addition to internal design prep, review, and developer approval) |
+| REQ-DB-001 | PDF §8 (p. 17–18), §13 Milestone 1 (p. 22) | **Official Database Design & Pre-Backend Submission Requirement (MongoDB with Mongoose)**: Design the MongoDB database before implementing the backend and submit the database schema or ER diagram before proceeding with complete backend development. (External/course-portal submission remains unconfirmed under `UD-14` and must be revisited during `MP-007` before closing the DB design approval gate; internal repository files alone must not be assumed to satisfy external submission, and external submission must never be claimed as occurred or unnecessary without evidence. Internal design, ER diagram, independent review, developer approval, and repository documentation controls remain applicable under `REQ-DB-012`). | Mandatory (Official) | MP-007 (plus external submission if `UD-14` confirms) | MP-007 (revisit `UD-14` prior to gate closure; submission evidence if confirmed), MP-059, MP-065 | Not Started | Not Verified | None yet | UD-14 (remains unconfirmed; revisit during `MP-007` before proceeding through DB design approval gate) |
 | REQ-DB-002 | PDF §8 (p. 17) | **Users** collection — Application users, credentials, roles, profile. | Mandatory (Official) | MP-007, MP-014, MP-017 | MP-022 | Not Started | Not Verified | None yet | None |
 | REQ-DB-003 | PDF §8 (p. 17) | **Companies** collection — Target business accounts and calculated intent score. | Mandatory (Official) | MP-007, MP-023 | MP-026 | Not Started | Not Verified | None yet | None |
 | REQ-DB-004 | PDF §8 (p. 17) | **Contacts** collection — People associated with companies. | Mandatory (Official) | MP-007, MP-027 | MP-031 | Not Started | Not Verified | None yet | None |
@@ -211,16 +216,17 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-DB-009 | PDF §8 (p. 17) | **Tasks** collection — Follow-up tasks, assigned user, company/lead ref, due date/status. | Mandatory (Official) | MP-007, MP-049 | MP-053 | Not Started | Not Verified | None yet | None |
 | REQ-DB-010 | PDF §8 (p. 17) | **Notifications** collection — Persistent user notification history. | Mandatory (Official) | MP-007, MP-051 | MP-053 | Not Started | Not Verified | None yet | None |
 | REQ-DB-011 | PDF §8 (p. 17–18) | Define Mongoose schemas, ObjectId references, validation rules, appropriate data types, timestamps, indexes on frequently queried fields, avoid unnecessary duplication, maintain relationships. | Mandatory (Official) | MP-007, MP-014 | MP-056, MP-059 | Not Started | Not Verified | None yet | None |
+| REQ-DB-012 | PROJECT.md §8, §17; AGENT.md §7; DEC-007 | **Internal Database Design Review & Approval Gate**: Require independent ChatGPT review and explicit developer approval of `MP-007` (schema & ER diagram) prior to backend initialization (`MP-013`) and MongoDB integration (`MP-014`), distinct from the external submission clarification (`UD-14`). | Recommended (Internal Engineering) | MP-007 | MP-007, MP-013, MP-014 | Not Started | Not Verified | None yet | None |
 
 ### 3.5 REST API Requirements
 
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
 | REQ-API-001 | PDF §9 (p. 18–19) | Implement initial reference REST endpoints: `/api/auth/register`, `/api/auth/login`, `/api/users`, `/api/companies`, `/api/companies/:id` (GET/PUT/DELETE), `/api/contacts`, `/api/leads`, `/api/leads/:id` (PUT), `/api/activities`, `/api/campaigns`, `/api/tasks`, `/api/notifications`, `/api/analytics/dashboard`. | Mandatory (Official) | MP-008, MP-017..MP-051 | MP-054, MP-058 | Not Started | Not Verified | None yet | None |
-| REQ-API-002 | PDF §9 (p. 19); PROJECT.md §9 | Add remaining required endpoints (logout, profile/password, user admin, contact/campaign/task mutations, lead notes/follow-ups, notification read state) as documented in API design. | Mandatory (Official) | MP-008, MP-017..MP-051 | MP-054, MP-058 | Not Started | Not Verified | None yet | None |
+| REQ-API-002 | PDF §9 (p. 19); PROJECT.md §9 | Add remaining endpoints required to fulfill Modules 1–8 (logout, profile/password, user admin CRUD/roles, contact/campaign/task mutations, lead notes/follow-ups, notification read state) as documented in API design. | Mandatory (Official) | MP-008, MP-017..MP-051 | MP-054, MP-058 | Not Started | Not Verified | None yet | UD-03, CL-06 |
 | REQ-API-003 | PROJECT.md §9 | Use consistent response envelope (`{ success, data, meta }` / `{ success: false, error: { code, message, details } }`) and appropriate HTTP status codes. | Recommended (Internal Engineering) | MP-008, MP-013 | MP-054, MP-058 | Not Started | Not Verified | None yet | Flagged for MP-008 approval |
-| REQ-API-004 | PDF §9 (p. 19) | Implement centralized error handling and appropriate HTTP status codes; never expose stack traces in production. | Mandatory (Official) | MP-013 | MP-055, MP-058 | Not Started | Not Verified | None yet | None |
-| REQ-API-005 | PDF §15, §18 (p. 25, 27); PROJECT.md §9 | Document API endpoints with request/response details and test each backend module's APIs independently in Postman before React integration (`MP-058` consolidates module Postman tests into the master collection and runs comprehensive regression testing). | Mandatory (Official) | MP-008, MP-017, MP-023, MP-027, MP-029, MP-034, MP-040, MP-044, MP-045, MP-049, MP-051, MP-058, MP-063 | Per-module Postman checks (prior to FE integration), MP-058, MP-065 | Not Started | Not Verified | None yet | None |
+| REQ-API-004 | PDF §9 (p. 19), §11 (p. 21) | Implement centralized error handling and appropriate HTTP status codes; never expose stack traces or sensitive error internals in production responses. | Mandatory (Official) | MP-013 | MP-055, MP-058 | Not Started | Not Verified | None yet | None |
+| REQ-API-005 | PDF §14 (p. 25), §15 (p. 25), §18 (p. 27); PROJECT.md §9 | Document API endpoints with request/response details and test each backend module's APIs independently in Postman before React integration (`MP-058` consolidates module Postman tests into the master collection and runs comprehensive regression testing). | Mandatory (Official) | MP-008, MP-017, MP-023, MP-027, MP-029, MP-034, MP-040, MP-044, MP-045, MP-049, MP-051, MP-058, MP-063 | Per-module Postman checks (prior to FE integration), MP-058, MP-065 | Not Started | Not Verified | None yet | None |
 
 ### 3.6 Frontend Development Requirements
 
@@ -237,8 +243,8 @@ This document establishes the initial source-grounded traceability baseline conn
 
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
-| REQ-BE-001 | PDF §4.2–4.4, §9 (p. 3–4, 19) | Build backend using Node.js, Express.js, Mongoose, MongoDB (Atlas or local), Socket.IO, and Multer where file uploads apply. | Mandatory (Official) | MP-004, MP-013, MP-014 | MP-054 | Not Started | Not Verified | None yet | UD-11 (topology, libraries like Zod/Helmet) |
-| REQ-BE-002 | PDF §9 (p. 19) | Follow structured backend folder architecture (`config/`, `models/`, `controllers/`, `routes/`, `middleware/`, `services/`, `utils/`, `app.js`, `server.js`). | Mandatory (Official) | MP-005, MP-013 | MP-059 | Not Started | Not Verified | None yet | None |
+| REQ-BE-001 | PDF §4.2–4.4, §9 (p. 3–4, 19) | Build backend using Node.js, Express.js, Mongoose, MongoDB (Atlas or local), Socket.IO, and Multer only where file uploads apply. | Mandatory (Official) | MP-004, MP-013, MP-014 | MP-054 | Not Started | Not Verified | None yet | UD-11 (topology, libraries like Zod/Helmet) |
+| REQ-BE-002 | PDF §9 (p. 19) | Follow structured backend folder architecture (PDF suggested baseline: `config/`, `models/`, `controllers/`, `routes/`, `middleware/`, `services/`, `utils/`, `app.js`, `server.js`; aligned with `PROJECT.md` §4 proposals). | Mandatory (Official) | MP-005, MP-013 | MP-059 | Not Started | Not Verified | None yet | None |
 | REQ-BE-003 | PDF §9, §18 (p. 19, 27) | Separate business logic from route definitions; implement business logic on the backend wherever appropriate. | Mandatory (Official) | MP-005, MP-013 | MP-059 | Not Started | Not Verified | None yet | None |
 | REQ-BE-004 | PROJECT.md §4; AGENT.md §6 | Keep Express `app.js` setup separate from `server.js` startup for testability. | Recommended (Internal Engineering) | MP-013 | MP-058 | Not Started | Not Verified | None yet | None |
 
@@ -271,7 +277,7 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-REL-002 | PDF §11 (p. 21) | Handle invalid requests cleanly with meaningful validation errors. | Mandatory (Official) | MP-013..MP-051 | MP-058 | Not Started | Not Verified | None yet | None |
 | REQ-REL-003 | PDF §11 (p. 21) | Validate MongoDB ObjectIds on all ID-parameterized endpoints. | Mandatory (Official) | MP-013, MP-018..MP-051 | MP-055, MP-058 | Not Started | Not Verified | None yet | None |
 | REQ-REL-004 | PDF §11 (p. 21) | Handle missing records gracefully (404 / empty UI states). | Mandatory (Official) | MP-013..MP-052 | MP-054, MP-058 | Not Started | Not Verified | None yet | None |
-| REQ-REL-005 | PDF §11 (p. 21) | Prevent unauthorized data modification and concurrent/duplicate event corruption. | Mandatory (Official) | MP-018, MP-034, MP-037 | MP-039, MP-055 | Not Started | Not Verified | None yet | UD-06 |
+| REQ-REL-005 | PDF §6 Module 5 (p. 12), §11 (p. 21) | Prevent unauthorized data modification and concurrent/duplicate event corruption. | Mandatory (Official) | MP-018, MP-034, MP-037 | MP-039, MP-055 | Not Started | Not Verified | None yet | UD-06 |
 
 ### 3.11 Usability Requirements
 
@@ -315,7 +321,7 @@ This document establishes the initial source-grounded traceability baseline conn
 
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
-| REQ-DEL-001 | PDF §15 (p. 25) | Deliverable 1: **GitHub Repository** — Complete source code. | Mandatory (Official) | MP-063, MP-065 | MP-065 | Not Started | Not Verified | None yet | UD-12 (submission date confirmation) |
+| REQ-DEL-001 | PDF §15 (p. 25) | Deliverable 1: **GitHub Repository** — Complete source code. | Mandatory (Official) | MP-063, MP-065 | MP-065 | Not Started | Not Verified | None yet | UD-12 (14 Dec 2026 deadline vs 15–18 Dec 2026 assessment window & "aptitude assessment first" inconsistency unresolved) |
 | REQ-DEL-002 | PDF §15 (p. 25) | Deliverable 2: **Project Documentation** — Features and architecture. | Mandatory (Official) | MP-004, MP-005, MP-063 | MP-065 | Not Started | Not Verified | None yet | None |
 | REQ-DEL-003 | PDF §15 (p. 25) | Deliverable 3: **Database Design** — Collections and relationships (schema & ER diagram). | Mandatory (Official) | MP-007, MP-063 | MP-065 | Not Started | Not Verified | None yet | None |
 | REQ-DEL-004 | PDF §15 (p. 25) | Deliverable 4: **API Documentation** — API endpoints and request/response details. | Mandatory (Official) | MP-008, MP-063 | MP-065 | Not Started | Not Verified | None yet | None |
@@ -325,12 +331,19 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-DEL-008 | PDF §15 (p. 25) | Deliverable 8: **Project Presentation** — Explanation of implementation. | Mandatory (Official) | MP-064 | MP-065 | Not Started | Not Verified | None yet | None |
 | REQ-DEL-009 | PDF §15 (p. 25) | Deliverable 9: **Demo Video** — Complete application walkthrough. | Mandatory (Official) | MP-064 | MP-065 | Not Started | Not Verified | None yet | None |
 
+### 3.16 Milestone 1 Planning & End-to-End Workflow (`REQ-PLAN-*`, `REQ-E2E-*`)
+
+| Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
+|---|---|---|---|---|---|---|---|---|---|
+| REQ-PLAN-001 | PDF §13 Milestone 1 (p. 22), §18.1 (p. 27) | Document understanding of the Jewellery ERP business problem and the end-to-end application workflow before writing application code. | Mandatory (Official) | MP-003, MP-004 | MP-003, MP-004, MP-065 | Partial (problem & workflow documented in `PROJECT.md` §3 and `docs/requirements-validation.md`) | Not Verified | `docs/requirements-validation.md` | None |
+| REQ-E2E-001 | PDF §17 (p. 26–27) | Demonstrate the complete 9-step B2B sales intelligence workflow: Admin setup → contacts → leads → demo activity tracking → backend intent scoring → prioritization → campaign targeting → real-time notifications/follow-ups → database-driven analytics dashboards. | Mandatory (Official) | MP-054, MP-064 | MP-054, MP-064, MP-065 | Not Started | Not Verified | None yet | None |
+
 ---
 
-## 4. Optional AI Features (Deferred Backlog)
+## 4. Optional AI Features (Deferred Backlog) & Conditional AI Security Gate
 
 > [!NOTE]
-> Per PDF §12 (p. 21–22) and `DEC-008` (`UD-13`), these features are **optional** and may only be pursued after all mandatory modules are complete and verified, `MP-065` (`Final Submission Audit`) is **Approved**, and explicit developer authorization is granted.
+> Per PDF §12 (p. 21–22) and `DEC-008` (`UD-13`), AI functionality (`REQ-AI-001`–`REQ-AI-005`) remains **optional** (not an official mandatory project feature) and is permitted only after all mandatory modules are complete and verified, `MP-065` (`Final Submission Audit`) is **Approved**, and explicit developer authorization is granted. However, per `REQ-AI-006` (`Conditional (Internal Engineering)`), if any optional AI functionality is implemented, its security, privacy, validation, error handling, database grounding, output labeling, and integration testing become **mandatory** for that implemented functionality.
 
 | Req ID | Source Document & Section/Page | Requirement Description | Classification | Implementation Tasks | Verification Tasks | Implementation Status | Verification Status | Evidence Reference | Outstanding Questions |
 |---|---|---|---|---|---|---|---|---|---|
@@ -339,6 +352,7 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-AI-003 | PDF §12.3 (p. 22); PROJECT.md §11 | **Natural Language Search**: Translate natural language company queries into validated search filters. | Optional | MP-AI-003 | MP-AI-006 | Not Started (Deferred) | Not Verified | None yet | Gated on MP-065 Approved (`DEC-008` / `UD-13` resolved) + explicit developer authorization |
 | REQ-AI-004 | PDF §12.4 (p. 22); PROJECT.md §11 | **Advanced Intent Scoring**: Extend scoring with frequency, recency, company size, previous interactions, and conversion history. | Optional | MP-AI-004 | MP-AI-006 | Not Started (Deferred) | Not Verified | None yet | Gated on MP-065 Approved (`DEC-008` / `UD-13` resolved) + explicit developer authorization |
 | REQ-AI-005 | PDF §12.5 (p. 22); PROJECT.md §11 | **AI Campaign Generator**: Generate campaign descriptions and marketing content using AI. | Optional | MP-AI-005 | MP-AI-006 | Not Started (Deferred) | Not Verified | None yet | Gated on MP-065 Approved (`DEC-008` / `UD-13` resolved) + explicit developer authorization |
+| REQ-AI-006 | PROJECT.md §11; AGENT.md §8; DEC-008 | **Conditional AI Security, Privacy, Validation, Error Handling & Integration Testing Gate**: AI functionality (`REQ-AI-001`–`005`) remains optional (never an official mandatory project feature) and is permitted only after `MP-065` is approved and explicitly authorized (`DEC-008`). If any optional AI functionality is implemented, its security (server-side API keys, backend RBAC enforcement), privacy (no unnecessary personal/customer data leakage), validation (strict input and generated-filter validation without arbitrary query execution), safe error handling, DB grounding, AI output labeling, and integration testing (`MP-AI-006`) become **mandatory** for that implemented functionality; never represent rule-based scoring as trained ML. | Conditional (Internal Engineering) | MP-AI-006 (mandatory if any optional AI implemented) | MP-AI-006 (mandatory if any optional AI implemented) | Not Started (Deferred; Conditional) | Not Verified | None yet | Gated on MP-065 Approved (`DEC-008` / `UD-13` resolved) + explicit developer authorization; mandatory internal engineering gate if any optional AI functionality is implemented |
 
 ---
 
@@ -354,17 +368,20 @@ This document establishes the initial source-grounded traceability baseline conn
 | REQ-EVAL-006 | PDF §16 (p. 26) | Analytics and Advanced Functionality — **10%** | Evaluation Criteria | MP-044..MP-053 | MP-048, MP-053, MP-065 | Not Started |
 | REQ-EVAL-007 | PDF §16 (p. 26) | Testing and Error Handling — **5%** | Evaluation Criteria | All verification tasks, MP-058 | MP-058, MP-065 | Not Started |
 | REQ-EVAL-008 | PDF §16 (p. 26) | Code Quality and GitHub Repository — **5%** | Evaluation Criteria | All coding & hygiene tasks | MP-059, MP-063, MP-065 | Not Started |
-| REQ-EVAL-009 | PDF §16 (p. 26) | Project Demonstration and Explanation — **5%** | Evaluation Criteria | MP-063, MP-064 | MP-065 | Not Started |
+| REQ-EVAL-009 | PDF §16 (p. 26), §18.10 (p. 27) | Project Demonstration and Explanation — **5%** (focus on actual implementation & understanding over visual appearance; explain DB design, API architecture, business logic, and technical decisions). | Evaluation Criteria | MP-063, MP-064 | MP-065 | Not Started |
 
 ---
 
 ## 6. Requirements Flagged for MP-003 Validation
 
-1. **System settings scope** (`REQ-ROLE-001`, `REQ-UI-012`): PDF §5.1 mentions "Manage system settings" for Admin, while PDF §7 lists 13 pages without a dedicated System Settings page. MP-003/MP-006 must clarify what constitutes system settings and where it resides.
-2. **Campaign Company Size field** (`REQ-M6-002`, `REQ-M6-003`): PDF §6 Module 6 p. 13 shows an example targeting `Company Size: Medium or Large`, though the Campaign Information table on p. 13–14 omits a `Target Company Size` row. Confirm inclusion during MP-003/MP-007.
-3. **Contact-Company consistency on Leads** (`REQ-M3-004`): Recommended by `PROJECT.md`, inferred from M3; validate rule during MP-003/MP-009.
-4. **Enquiry-to-Lead optionality** (`REQ-M3-010`): PDF M4 p. 11 says "optionally create a lead" on contact form submission; decide whether demo enquiries create leads automatically or manually in MP-003/MP-009.
-5. **Task `Overdue` status transitions** (`REQ-M8-002`): Clarify whether `Overdue` is computed on read/query or updated by a scheduled job in MP-003/MP-009.
-6. **Admin user management endpoints** (`REQ-M1-010`, `REQ-API-002`): PDF §9 lists `GET /api/users`; confirm full Admin user create/update/delete/role endpoints in MP-003/MP-008.
-7. **Submission & assessment timeline conflict** (`REQ-DEL-001` / `UD-12`): `PROJECT.md` §2 notes reported submission 14 Dec 2026 vs assessment window 15–18 Dec 2026 and round-order conflict; confirm dates in MP-003.
-8. **External database design submission requirement** (`REQ-DB-001` / `UD-14`): MongoDB with Mongoose remains confirmed as the database technology, and internal schema/ER diagram preparation, independent review, and explicit developer approval (`MP-007`) are mandatory before `MP-013`/`MP-014`; confirm whether external/course-portal submission is additionally required.
+Detailed analysis, PDF evidence, available options, recommended options, impacts, and task assignments for all items below (plus `UD-01`–`UD-12` and `UD-14`) are recorded in [docs/requirements-validation.md](requirements-validation.md) and tracked in [docs/AUDIT.md](AUDIT.md) §3.
+
+1. **`CL-01` — Admin system settings scope** (`REQ-ROLE-001`, `REQ-M1-012`, `REQ-UI-012`): PDF §5.1 mentions "Manage system settings" for Admin, while PDF §7 lists 13 pages without a dedicated System Settings page. Finalize scope and UI placement in `MP-006` / `MP-011` (does not block `MP-003`).
+2. **`CL-02` — Campaign Target Company Size field** (`REQ-M6-002`, `REQ-M6-003`): PDF §6 Module 6 p. 13 shows an example targeting `Company Size: Medium or Large`, though the Campaign Information table on p. 13–14 omits a `Target Company Size` row. Finalize persisted field inclusion in `MP-007` / `MP-009` alongside `UD-08` (does not block `MP-003`).
+3. **`CL-03` — Contact-Company consistency on Leads** (`REQ-M3-004`): Recommended by `PROJECT.md` §6 M3 and consistent with PDF M3 associations; finalize strict validation rule in `MP-009` (does not block `MP-003`).
+4. **`CL-04` — Automatic vs manual Enquiry-to-Lead creation** (`REQ-M3-010`): PDF §6 M4 p. 11 states "optionally create a lead" on contact form submission; decide automatic vs manual/toggle behavior in `MP-009` (does not block `MP-003`).
+5. **`CL-05` — Task `Overdue` status handling** (`REQ-M8-002`): Clarify whether `Overdue` is evaluated on read/query, updated by a scheduled job, or both in `MP-009` alongside `UD-09` (does not block `MP-003`).
+6. **`CL-06` — Admin user management API endpoints** (`REQ-M1-011`, `REQ-API-002`): PDF §9 lists `GET /api/users` while PDF §5.1 requires Admin create/update/delete user and role assignment; finalize full `/api/users` CRUD/role endpoints in `MP-008` (does not block `MP-003`).
+7. **`CL-07` — Editable User Profile fields** (`REQ-M1-009`): PDF §6 Module 1 p. 6 requires user profile management without specifying exact editable vs read-only fields; finalize in `MP-006` / `MP-008` (does not block `MP-003`).
+8. **`UD-12` — Submission & assessment timeline inconsistency** (`REQ-DEL-001`): Developer-confirmed statements recorded in `MP-003-F01`: project submission deadline = 14 December 2026; assessment window = 15–18 December 2026; developer-reported selection order = aptitude assessment first. Because the submission deadline precedes the assessment window, it remains unclear whether the developer's selection order refers to project submission or the subsequent project evaluation round. Inconsistency remains explicitly unresolved (do not invent a revised date; does not block `MP-003`/`MP-003-F01` or Phase 02 design; impacts Phase 14–15 scheduling).
+9. **`UD-14` — External database design submission requirement** (`REQ-DB-001`, `REQ-DB-012`): External/course-portal database design submission remains unconfirmed (`MP-003-F01`). MongoDB with Mongoose remains confirmed, and internal database design, ER diagram, independent review, explicit developer approval (`MP-007`), and repository documentation requirements remain applicable prior to `MP-013`/`MP-014`. Revisit the external submission requirement during `MP-007` before proceeding through the database design approval gate; never claim external submission has occurred or is unnecessary.

@@ -15,10 +15,10 @@ This file is the permanent development roadmap and task completion tracker for *
 > [!IMPORTANT]
 > - Only mark a task **Approved** after explicit developer approval.
 > - Do not mark any functional module as implemented or verified without actual code and test evidence.
-> - **Database Design Gate (`MP-007`)**: Complete internal MongoDB/Mongoose schema and ER diagram preparation, independent ChatGPT review, and explicit developer approval before `MP-013`/`MP-014` and complete backend development. External/course-portal submission requirements remain unconfirmed (`UD-14`); if required once clarified, record verified submission evidence separately and never claim external submission without evidence.
+> - **Database Design Gate (`MP-007`)**: Complete internal MongoDB/Mongoose schema and ER diagram preparation, independent ChatGPT review, explicit developer approval, and repository documentation before `MP-013`/`MP-014` and complete backend development. External/course-portal submission requirements remain unconfirmed (`UD-14`); revisit `UD-14` during `MP-007` before proceeding through the database design approval gate, record verified external submission evidence separately if confirmed/required, and never claim external submission has occurred or is unnecessary.
 > - **Independent API Testing Gate**: Every backend module API task (`MP-017`, `MP-020`, `MP-021`, `MP-023`, `MP-027`, `MP-029`, `MP-034`, `MP-040`, `MP-044`, `MP-045`, `MP-049`, `MP-051`) must complete independent Postman API verification before its corresponding frontend integration task consumes those endpoints. `MP-058` consolidates module Postman suites and runs comprehensive regression testing.
 > - **Activity-to-Intent Integration Gate (`MP-034` → `MP-037` → `MP-039`)**: `MP-034` implements activity persistence/validation only; automatic intent scoring (`REQ-M5-003`) must not be marked implemented until `MP-037` integrates the scoring service with `MP-034` ingestion and `MP-039` verifies it.
-> - Optional AI tasks (`MP-AI-001` through `MP-AI-006`) are tracked separately and do **not** count toward mandatory roadmap completion.
+> - Optional AI tasks (`MP-AI-001` through `MP-AI-005`) are tracked separately, remain optional (never official mandatory project features), and do **not** count toward mandatory roadmap completion. If any optional AI functionality is implemented after `MP-065` approval and explicit developer authorization (`DEC-008`), `MP-AI-006` (`REQ-AI-006` — security, privacy, validation, error handling, DB grounding, output labeling, and integration testing) becomes **mandatory** for that implemented functionality.
 
 ---
 
@@ -27,15 +27,15 @@ This file is the permanent development roadmap and task completion tracker for *
 | Metric | Value |
 |---|---:|
 | Total Mandatory Tasks | 65 |
-| Approved | 2 |
+| Approved | 3 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 63 |
-| Mandatory Task Completion | 3.08% (2/65) |
-| Next Planned Task | MP-003 |
+| Pending (Remaining Mandatory) | 62 |
+| Mandatory Task Completion | 4.62% (3/65) |
+| Next Planned Task | MP-004 — High-Level System Design (not started; MP-003-G01 checkpoint approved & Git push authorized per DEC-011) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ---
@@ -60,7 +60,7 @@ When an independent review or verification check identifies a defect, gap, or mi
 |---|---|---|---|---|---|---|---|---|
 | MP-001 | Repository Inspection and Verification | Phase 01 — Project Foundation and Documentation | Approved | None | [AUDIT.md#mp-001](AUDIT.md#6-mp-001-historical-audit-entry) | HYG-05 (assigned to MP-063); HYG-01..03 addressed in MP-002; HYG-04 closed by DEC-002 | Passed (ChatGPT reviewed supplied inspection report) | Approved |
 | MP-002 | Audit and Progress System | Phase 01 — Project Foundation and Documentation | Approved | MP-001 | [AUDIT.md#mp-002](AUDIT.md#7-mp-002-audit-entry), [MP-002-F01](AUDIT.md#mp-002-f01--documentation-consistency-corrections), [MP-002-F02](AUDIT.md#mp-002-f02--final-documentation-reconciliation), [MP-002-G01](AUDIT.md#mp-002-g01--approved-foundation-git-checkpoint) | MP-002-F01 & MP-002-F02 Approved; HYG-01 resolved/approved; HYG-03 closed (`DEC-001`); HYG-02 authorized for `MP-002-G01` Git checkpoint (post-push verification carried into `MP-003`); HYG-05 (`MP-063`); `VER-01`/`VER-02` pending `MP-013`/`014`/`015`; `UD-13` resolved (`DEC-008`); `UD-14` pending `MP-003`/`MP-007` | Passed (ChatGPT reviewed MP-002, MP-002-F01, and MP-002-F02) | Approved (MP-002, MP-002-F01, MP-002-F02, and MP-002-G01 checkpoint authorized) |
-| MP-003 | Requirement Validation | Phase 01 — Project Foundation and Documentation | Pending | MP-002 (Approved), MP-002-F01 (Approved), MP-002-F02 (Approved), MP-002-G01 | Pending | UD-12, UD-14 (external DB submission clarification); MP003-R01 (`PROJECT.md` §13 workflow ordering per `DEC-008`); MP003-R02 (`REQ-DB-001` official PDF requirement vs internal engineering gate separation); `MP-002-G01` checkpoint verification carry-forward (`HYG-02`); requirement mapping validation | Pending | Pending |
+| MP-003 | Requirement Validation | Phase 01 — Project Foundation and Documentation | Approved | MP-002 (Approved), MP-002-F01 (Approved), MP-002-F02 (Approved), MP-002-G01 | [AUDIT.md#mp-003](AUDIT.md#mp-003--requirement-validation), [MP-003-F01](AUDIT.md#mp-003-f01--requirement-validation-corrections), [MP-003-G01](AUDIT.md#mp-003-g01--approval-recording-and-git-checkpoint), [MP-003-G01-EXEC](AUDIT.md#mp-003-g01-exec--authorized-git-checkpoint-execution) | `HYG-02` closed (verified `2fb761d92cb8ca0029fcc80cd64e5388b96567a8`); `MP003-R01`–`MP003-R05` closed (independent review passed & developer approved per `DEC-010`); `UD-12` confirmed statements + inconsistency unresolved; `UD-14` unconfirmed (revisit in `MP-007`); `UD-01`–`UD-12`, `UD-14`, `CL-01`–`CL-07` documented in [requirements-validation.md](requirements-validation.md); Phase 01 completed (`MP-003-G01` checkpoint approved & Git commit/push authorized per `DEC-011`) | Passed (ChatGPT reviewed MP-003, MP-003-F01, and MP-003-G01 checkpoint preparation) | Approved (MP-003, MP-003-F01, and closure of MP003-R01–MP003-R05 per DEC-010; MP-003-G01 checkpoint & Git push authorized per DEC-011) |
 
 ### Phase 02 — System Design and Architecture
 
@@ -69,7 +69,7 @@ When an independent review or verification check identifies a defect, gap, or mi
 | MP-004 | High-Level System Design | Phase 02 — System Design and Architecture | Pending | MP-003 | Pending | UD-11 | Pending | Pending |
 | MP-005 | Low-Level System Design | Phase 02 — System Design and Architecture | Pending | MP-004 | Pending | UD-11 | Pending | Pending |
 | MP-006 | Role and Permission Matrix | Phase 02 — System Design and Architecture | Pending | MP-003 | Pending | UD-01, UD-02, UD-03, UD-04 | Pending | Pending |
-| MP-007 | Database Design and ER Diagram | Phase 02 — System Design and Architecture | Pending | MP-003, MP-006 | Pending | UD-04, UD-06, UD-07, UD-14 (external submission unconfirmed); **Internal DB Gate**: requires MongoDB/Mongoose schema/ERD prep, independent review, and developer approval before backend dev (external submission evidence only if UD-14 confirms) | Pending | Pending |
+| MP-007 | Database Design and ER Diagram | Phase 02 — System Design and Architecture | Pending | MP-003, MP-006 | Pending | UD-04, UD-06, UD-07, UD-14 (external submission unconfirmed — revisit during `MP-007` before gate closure), CL-02; **Internal DB Gate (`REQ-DB-012`)**: requires MongoDB/Mongoose schema/ERD prep, independent review, developer approval, and repo docs before backend dev; **Official DB Gate (`REQ-DB-001`)**: external submission evidence if UD-14 confirms | Pending | Pending |
 | MP-008 | REST API Design | Phase 02 — System Design and Architecture | Pending | MP-005, MP-006, MP-007 | Pending | UD-03 | Pending | Pending |
 | MP-009 | Business Logic Design | Phase 02 — System Design and Architecture | Pending | MP-006, MP-007, MP-008 | Pending | UD-05, UD-06, UD-07, UD-08, UD-09, UD-10 | Pending | Pending |
 
@@ -198,7 +198,7 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 ## 5. Optional Feature Backlog (Deferred)
 
-All optional tasks remain **Deferred** (`Pending`) until all mandatory modules are complete and verified, `MP-065` (`Final Submission Audit`) is **Approved** (`DEC-008` / `UD-13`), and explicit developer authorization is granted. They do **not** count toward mandatory completion.
+All optional AI features (`MP-AI-001` through `MP-AI-005`) remain **Optional** and **Deferred** (`Pending`) until all mandatory modules are complete and verified, `MP-065` (`Final Submission Audit`) is **Approved** (`DEC-008` / `UD-13`), and explicit developer authorization is granted; they are never classified as official mandatory project features and do **not** count toward mandatory completion. If any optional AI functionality is implemented, `MP-AI-006` (`REQ-AI-006` — `Conditional (Internal Engineering)`) becomes **mandatory** for that implemented functionality.
 
 | Task ID | Task Name | Category | Status | Prerequisites / Dependencies | Audit Reference | Notes |
 |---|---|---|---|---|---|---|
@@ -207,4 +207,4 @@ All optional tasks remain **Deferred** (`Pending`) until all mandatory modules a
 | MP-AI-003 | Natural Language Search | Optional AI Extension | Pending (Deferred) | All mandatory modules complete & verified + MP-065 Approved (`DEC-008` / `UD-13`) + explicit developer authorization | Pending | PDF §12.3 |
 | MP-AI-004 | Advanced Intent Scoring | Optional AI Extension | Pending (Deferred) | All mandatory modules complete & verified + MP-065 Approved (`DEC-008` / `UD-13`) + explicit developer authorization | Pending | PDF §12.4 |
 | MP-AI-005 | AI Campaign Generator | Optional AI Extension | Pending (Deferred) | All mandatory modules complete & verified + MP-065 Approved (`DEC-008` / `UD-13`) + explicit developer authorization | Pending | PDF §12.5 |
-| MP-AI-006 | AI Integration Testing and Security | Optional AI Extension | Pending (Deferred) | MP-AI-001..005 + MP-065 Approved (`DEC-008` / `UD-13`) + explicit developer authorization | Pending | Security, grounding, query validation |
+| MP-AI-006 | AI Integration Testing and Security | Conditional AI Security & Testing Gate (Internal Engineering) | Pending (Deferred; Conditional Mandatory if AI Implemented) | Any implemented `MP-AI-001`..`005` + MP-065 Approved (`DEC-008` / `UD-13`) + explicit developer authorization | Pending | Mandatory for any implemented optional AI functionality (`REQ-AI-006`): security, privacy, validation, error handling, DB grounding, output labeling, and integration testing |
