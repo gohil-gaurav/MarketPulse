@@ -10,6 +10,7 @@
     "start": "node server.js",
     "seed:admin": "node jobs/seed.js",
     "seed:demo": "node jobs/seedDemoUsers.js",
+    "seed:demo-companies": "node jobs/seedDemoCompanies.js",
     "test": "vitest run",
     "test:watch": "vitest"
   },

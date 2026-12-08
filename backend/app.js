@@ -10,6 +10,7 @@ export function createApp({
   getDbState,
   apiLimiterOptions,
   authLimiterOptions,
+  publicTrackingLimiterOptions,
   onSessionsRevoked,
 } = {}) {
   const app = express();
@@ -26,6 +27,7 @@ export function createApp({
       getDbState,
       apiLimiterOptions,
       authLimiterOptions,
+      publicTrackingLimiterOptions,
       onSessionsRevoked,
     }),
   );

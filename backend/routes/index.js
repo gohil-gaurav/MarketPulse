@@ -5,6 +5,7 @@ import { createUserRouter } from './user.routes.js';
 import { createCompanyRouter } from './company.routes.js';
 import { createContactRouter } from './contact.routes.js';
 import { createLeadRouter } from './lead.routes.js';
+import { createActivityRouter } from './activity.routes.js';
 import { createApiRateLimiter } from '../middleware/rateLimit.middleware.js';
 
 export function createRootRouter({
@@ -12,6 +13,7 @@ export function createRootRouter({
   getDbState,
   apiLimiterOptions,
   authLimiterOptions,
+  publicTrackingLimiterOptions,
   onSessionsRevoked,
 } = {}) {
   const router = Router();
@@ -23,6 +25,7 @@ export function createRootRouter({
   router.use('/api/companies', createCompanyRouter({ env }));
   router.use('/api/contacts', createContactRouter({ env }));
   router.use('/api/leads', createLeadRouter({ env }));
+  router.use('/api/activities', createActivityRouter({ env, publicTrackingLimiterOptions }));
 
   return router;
 }

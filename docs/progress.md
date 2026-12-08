@@ -33,17 +33,18 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 04 — Application Initialization | Completed and Approved (`DEC-039` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; `VER-04` open) |
 | Phase 05 — Authentication and User Management | Completed and Approved (`DEC-040` @ `0f599694c2d960b51a17b147a8fd83c2b4`; `VER-04` open) |
 | Phase 06 — Company and Account Management | Completed and Approved (`Batch 06-A`: `MP-023`–`MP-026` + `MP-023-F01` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`) |
-| Phase 07 — Contact and Lead Management | Completed and Approved (`Batch 07-A`: `MP-027`–`MP-031`; `REL-01`, `REL-02`, `UI-01`, `API-01` verified) |
+| Phase 07 — Contact and Lead Management | Completed and Approved (`Batch 07-A`: `MP-027`–`MP-031` @ `565f46af568728518a102d7c8eba763f425bfadf`) |
+| Phase 08 — ERP Demonstration Website and Activity Tracking | Completed and Approved (`Batch 08-A`: `MP-032`–`MP-036` + `MP-036-F01` @ `MP-036-G01`) |
 | Total Mandatory Tasks | 65 |
-| Approved | 31 |
+| Approved | 36 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 34 |
-| Mandatory Task Completion | 47.69% (31/65) |
-| Next Planned Batch | Phase 08 (`Batch 08-A`: `MP-032`–`MP-036`) |
+| Pending (Remaining Mandatory) | 29 |
+| Mandatory Task Completion | 55.38% (36/65) |
+| Next Planned Batch | Phase 09 (`Batch 09-A`: `MP-037`–`MP-039` Intent Scoring Engine) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -53,8 +54,8 @@ This file is the permanent development roadmap and task completion tracker for *
 
 | Safeguard ID | Requirement | Verification Tasks | Current Status |
 |---|---|---|---|
-| `SAFE-01` | Atomic visitor-to-company binding prevents simultaneous conflicting associations. | `MP-033`, `MP-034` | Open (Not Implemented / Not Tested) |
-| `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Open (Not Implemented / Not Tested) |
+| `SAFE-01` | Atomic visitor-to-company binding prevents simultaneous conflicting associations. | `MP-033`, `MP-034` | Verified & Approved (`MP-036-F01`: shared `visitor_binding` partial unique index in `Activities` + concurrent 0-activity & ingest-vs-link tests) |
+| `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Activity-Verified & Approved (`MP-036-F01` incl. `campaignId`/`publicCompanyKey` attribution inputs); scoring TX verification retained for `MP-039` |
 | `SAFE-03` | Failed transaction handlers cannot overwrite activities completed by another worker. | `MP-037`, `MP-039` | Open (Not Implemented / Not Tested) |
 | `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
 | `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Verified & Approved (`DEC-040` — `MP-014`, `MP-017`, `MP-020`, `MP-022`; future module regression obligation retained for `MP-055`) |
@@ -147,11 +148,11 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-032 | ERP Demonstration Website | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-012, MP-015 | Pending | None | Pending | Pending |
-| MP-033 | Visitor and Session Identification | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-009, MP-032 | Pending | `UD-05` (`DEC-022`); **`SAFE-01`** (atomic visitor-to-company binding) | Pending | Pending |
-| MP-034 | Activity Tracking Backend | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-009, MP-026, MP-033 | Pending | `UD-05`, `UD-06` (`DEC-023`, `DEC-036`); **`SAFE-01`**, **`SAFE-02`** (immutable event fingerprint); requires independent Postman API test before MP-035; **records activities only** (auto-scoring awaits MP-037 integration) | Pending | Pending |
-| MP-035 | Website Tracking Integration | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-032, MP-034 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-036 | Activity Timeline and Verification | Phase 08 — ERP Demonstration Website and Activity Tracking | Pending | MP-025, MP-034, MP-035 | Pending | Verifies activity ingestion & timeline only (intent scoring integration verified in MP-039) | Pending | Pending |
+| MP-032 | ERP Demonstration Website | Phase 08 — ERP Demonstration Website and Activity Tracking | Approved | MP-012, MP-015 | [AUDIT.md#mp-032](AUDIT.md#mp-032--erp-demonstration-website) | 5 responsive JewelERP pages + `jewellery-erp-brochure.pdf`; `demo-website` lint (`0` warnings after `ACT-04`) & Vite build passed; `VER-04` browser check open | Passed | Approved |
+| MP-033 | Visitor and Session Identification | Phase 08 — ERP Demonstration Website and Activity Tracking | Approved | MP-009, MP-032 | [AUDIT.md#mp-033](AUDIT.md#mp-033--visitor-and-session-identification), [MP-036-F01](AUDIT.md#mp-036-f01--phase-08-corrective-verification) | HMAC `visitorToken`, `demo-session`, `demo-companies`, `link-visitor`, `SAFE-01` (`ACT-01` `visitor_binding` partial unique index) verified | Passed | Approved |
+| MP-034 | Activity Tracking Backend | Phase 08 — ERP Demonstration Website and Activity Tracking | Approved | MP-009, MP-026, MP-033 | [AUDIT.md#mp-034](AUDIT.md#mp-034--activity-tracking-backend), [MP-036-F01](AUDIT.md#mp-036-f01--phase-08-corrective-verification) | All 6 events, `ACT-02` 30-min `Repeated Visit` server enforcement, `ACT-03`/`SAFE-02` attribution fingerprint, `GET /api/activities` RBAC verified; auto-scoring in `MP-037` | Passed | Approved |
+| MP-035 | Website Tracking Integration | Phase 08 — ERP Demonstration Website and Activity Tracking | Approved | MP-032, MP-034 (Postman-tested) | [AUDIT.md#mp-035](AUDIT.md#mp-035--website-tracking-integration) | StrictMode/double-submit guards, 30-min `Repeated Visit`, enquiry form + `POST /api/leads/from-enquiry/:activityId`, `ACT-04` Fast Refresh clean | Passed | Approved |
+| MP-036 | Activity Timeline and Verification | Phase 08 — ERP Demonstration Website and Activity Tracking | Approved | MP-025, MP-034, MP-035 | [AUDIT.md#mp-036](AUDIT.md#mp-036--activity-timeline-and-verification), [MP-036-G01](AUDIT.md#mp-036-g01--phase-08-approval-and-authorized-git-checkpoint) | `CompanyActivityTimeline`, `ConvertEnquiryModal`, `activities.test.js` (`4/4`), `activityValidatorAndToken.test.js` (`3/3`), `8/8` Postman, lint/builds passed; `VER-04` open | Passed | Approved |
 
 ### Phase 09 — Intent Scoring Engine
 

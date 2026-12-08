@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   addLeadNoteController,
   assignLeadController,
+  convertEnquiryToLeadController,
   createLeadController,
   deleteLeadController,
   getLeadByIdController,
@@ -14,6 +15,7 @@ import { validateObjectIdParam, validateRequest } from '../middleware/validate.m
 import {
   addLeadNoteBodySchema,
   assignLeadBodySchema,
+  convertEnquiryToLeadBodySchema,
   createLeadBodySchema,
   listLeadsQuerySchema,
   updateLeadBodySchema,
@@ -24,6 +26,14 @@ export function createLeadRouter({ env } = {}) {
   const authenticate = createAuthMiddleware({ env });
 
   router.use(authenticate);
+
+  router.post(
+    '/from-enquiry/:activityId',
+    requireRoles('Admin', 'Sales Manager', 'Sales Representative'),
+    validateObjectIdParam('activityId'),
+    validateRequest({ body: convertEnquiryToLeadBodySchema }),
+    convertEnquiryToLeadController,
+  );
 
   router.get(
     '/',
@@ -37,6 +47,14 @@ export function createLeadRouter({ env } = {}) {
     requireRoles('Admin', 'Sales Manager', 'Sales Representative'),
     validateRequest({ body: createLeadBodySchema }),
     createLeadController,
+  );
+
+  router.post(
+    '/from-enquiry/:activityId',
+    requireRoles('Admin', 'Sales Manager', 'Sales Representative'),
+    validateObjectIdParam('activityId'),
+    validateRequest({ body: convertEnquiryToLeadBodySchema }),
+    convertEnquiryToLeadController,
   );
 
   router.get(

@@ -2,7 +2,7 @@ import User, { SYSTEM_SETTINGS_FILTER, USER_RECORD_FILTER } from './User.js';
 import Company from './Company.js';
 import Contact from './Contact.js';
 import Lead from './Lead.js';
-import Activity from './Activity.js';
+import Activity, { ACTIVITY_RECORD_FILTER, VISITOR_BINDING_RECORD_FILTER } from './Activity.js';
 import Campaign from './Campaign.js';
 import CampaignAccount from './CampaignAccount.js';
 import Task from './Task.js';
@@ -28,6 +28,8 @@ export {
   Contact,
   Lead,
   Activity,
+  ACTIVITY_RECORD_FILTER,
+  VISITOR_BINDING_RECORD_FILTER,
   Campaign,
   CampaignAccount,
   Task,

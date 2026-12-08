@@ -20,6 +20,8 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorAlert } from '@/components/common/ErrorAlert';
 import { Skeleton } from '@/components/common/Skeleton';
 import { AssignRepDialog } from '@/features/companies/AssignRepDialog';
+import { CompanyActivityTimeline } from '@/features/activities/CompanyActivityTimeline';
+import { ConvertEnquiryModal } from '@/features/activities/ConvertEnquiryModal';
 import { CompanyStatusBadge, IntentScoreBadge } from '@/features/companies/CompanyBadges';
 import { CompanyFormModal } from '@/features/companies/CompanyFormModal';
 import { ContactFormModal } from '@/features/contacts/ContactFormModal';
@@ -28,6 +30,7 @@ import { LeadFormModal } from '@/features/leads/LeadFormModal';
 import { LeadStageBadge } from '@/features/leads/LeadStageBadge';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
+import { listActivities } from '@/services/activityService';
 import { archiveCompany, getCompanyById, getCompanyIntent } from '@/services/companyService';
 import { deleteContact, listContacts } from '@/services/contactService';
 import { listLeads } from '@/services/leadService';
@@ -51,13 +54,19 @@ export function CompanyDetailsPage() {
 
   const isAdmin = user?.role === 'Admin';
   const isSalesManager = user?.role === 'Sales Manager';
+  const isMarketingManager = user?.role === 'Marketing Manager';
   const canEditOrAssign = isAdmin || isSalesManager;
+  const canConvertEnquiry = !isMarketingManager;
 
   const [company, setCompany] = useState(null);
   const [intentBreakdown, setIntentBreakdown] = useState(null);
   const [contacts, setContacts] = useState([]);
   const [leads, setLeads] = useState([]);
   const [activities, setActivities] = useState([]);
+  const [activitiesMeta, setActivitiesMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1, hasNextPage: false });
+  const [activitiesError, setActivitiesError] = useState('');
+  const [loadingMoreActivities, setLoadingMoreActivities] = useState(false);
+  const [convertingActivity, setConvertingActivity] = useState(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [refreshingIntent, setRefreshingIntent] = useState(false);
@@ -78,23 +87,63 @@ export function CompanyDetailsPage() {
   const loadDetails = useCallback(async () => {
     setIsLoading(true);
     setError('');
+    setActivitiesError('');
     try {
-      const [data, contactsRes, leadsRes] = await Promise.all([
+      const [data, contactsRes, leadsRes, activitiesRes] = await Promise.all([
         getCompanyById(id),
         listContacts({ companyId: id, limit: 50 }).catch(() => ({ contacts: [] })),
         listLeads({ companyId: id, limit: 50 }).catch(() => ({ leads: [] })),
+        isMarketingManager
+          ? Promise.resolve({ activities: [], meta: { page: 1, limit: 10, total: 0, totalPages: 1, hasNextPage: false } })
+          : listActivities({ companyId: id, page: 1, limit: 10 }).catch((actErr) => ({
+              error: extractApiError(actErr, 'Unable to load activities.').message,
+              activities: [],
+              meta: { page: 1, limit: 10, total: 0, totalPages: 1, hasNextPage: false },
+            })),
       ]);
       setCompany(data.company);
       setIntentBreakdown(data.intentBreakdown || data.company?.intentBreakdown || null);
       setContacts(contactsRes.contacts || []);
       setLeads(leadsRes.leads || []);
-      setActivities(data.activities || []);
+      if (activitiesRes.error) {
+        setActivitiesError(activitiesRes.error);
+        setActivities([]);
+      } else {
+        setActivities(activitiesRes.activities || []);
+        setActivitiesMeta(activitiesRes.meta || { page: 1, limit: 10, total: 0, totalPages: 1, hasNextPage: false });
+      }
     } catch (err) {
       setError(extractApiError(err, 'Unable to load company details.').message);
     } finally {
       setIsLoading(false);
     }
-  }, [id]);
+  }, [id, isMarketingManager]);
+
+  async function handleLoadMoreActivities() {
+    if (loadingMoreActivities || !activitiesMeta.hasNextPage) return;
+    const nextPage = (activitiesMeta.page || 1) + 1;
+    setLoadingMoreActivities(true);
+    try {
+      const res = await listActivities({ companyId: id, page: nextPage, limit: 10 });
+      setActivities((prev) => {
+        const seen = new Set(prev.map((a) => a.id));
+        const next = [...prev];
+        for (const item of res.activities || []) {
+          if (!seen.has(item.id)) next.push(item);
+        }
+        return next;
+      });
+      if (res.meta) setActivitiesMeta(res.meta);
+    } catch (err) {
+      addToast({
+        title: 'Unable to load more activities',
+        description: extractApiError(err, 'Failed to fetch older activities.').message,
+        variant: 'error',
+      });
+    } finally {
+      setLoadingMoreActivities(false);
+    }
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -351,7 +400,7 @@ export function CompanyDetailsPage() {
             onClick={() => setActiveTab('timeline')}
           >
             <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Activity Timeline ({activities.length})</span>
+            <span>Activity Timeline ({activitiesMeta.total || activities.length})</span>
           </Button>
           <Button
             variant={activeTab === 'contacts' ? 'primary' : 'ghost'}
@@ -376,11 +425,25 @@ export function CompanyDetailsPage() {
         </div>
 
         {activeTab === 'timeline' && (
-          <EmptyState
-            icon={Activity}
-            title="No recorded website activities yet"
-            description="Public ERP demo website tracking and company activity timelines are scheduled for Phase 08 (MP-034–MP-036) and Phase 09 (MP-037)."
-          />
+          isMarketingManager ? (
+            <EmptyState
+              icon={Activity}
+              title="Activity timeline restricted"
+              description="Marketing Managers view account targeting summaries; detailed visitor timelines are scoped to Sales and Admin roles."
+            />
+          ) : (
+            <CompanyActivityTimeline
+              activities={activities}
+              meta={activitiesMeta}
+              isLoading={isLoading}
+              isLoadingMore={loadingMoreActivities}
+              error={activitiesError}
+              canConvert={canConvertEnquiry}
+              isArchived={company.isArchived}
+              onLoadMore={handleLoadMoreActivities}
+              onConvertEnquiry={(act) => setConvertingActivity(act)}
+            />
+          )
         )}
 
         {activeTab === 'contacts' && (
@@ -594,6 +657,25 @@ export function CompanyDetailsPage() {
         onUpdated={(updated) => {
           setDetailLead(updated);
           setLeads((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+        }}
+      />
+
+      <ConvertEnquiryModal
+        key={convertingActivity?.id || 'closed'}
+        open={Boolean(convertingActivity)}
+        onClose={() => setConvertingActivity(null)}
+        activity={convertingActivity}
+        company={company}
+        contacts={contacts}
+        onConverted={(lead, activityId) => {
+          setLeads((prev) => [lead, ...prev]);
+          setActivities((prev) =>
+            prev.map((a) =>
+              a.id === activityId
+                ? { ...a, metadata: { ...a.metadata, convertedLeadId: lead.id } }
+                : a,
+            ),
+          );
         }}
       />
     </div>

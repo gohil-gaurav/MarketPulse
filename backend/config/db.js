@@ -79,7 +79,7 @@ export async function disconnectDatabase() {
 export async function syncAllModelIndexes(models = []) {
   const results = [];
   for (const Model of models) {
-    await Model.createIndexes();
+    await Model.syncIndexes();
     const indexes = await Model.collection.indexes();
     results.push({
       modelName: Model.modelName,

@@ -1,0 +1,118 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1632 >>
+stream
+BT
+/F1 11 Tf
+54 756 Td
+16 TL
+/F2 14 Tf
+(JewelERP - Precision Jewellery Enterprise Software \(Educational Demo\)) Tj
+T*
+/F1 10 Tf
+(====================================================================) Tj
+T*
+/F1 10 Tf
+(Module Overview for Jewellery Manufacturers, Wholesalers & Retailers) Tj
+T*
+/F1 10 Tf
+() Tj
+T*
+/F1 10 Tf
+(1. Manufacturing & Karigar Bench Control) Tj
+T*
+/F1 10 Tf
+(   - Job-card metal issue and return weights in grams \(24K/22K/18K\)) Tj
+T*
+/F1 10 Tf
+(   - Melting loss, recoverable dust, and stone setting tolerances) Tj
+T*
+/F1 10 Tf
+(   - Casting batch traceability from CAD design to QC) Tj
+T*
+/F1 10 Tf
+() Tj
+T*
+/F1 10 Tf
+(2. Bullion, Diamond & Multi-Branch Inventory) Tj
+T*
+/F1 10 Tf
+(   - Lot-level carat, clarity, colour, and cut tracking) Tj
+T*
+/F1 10 Tf
+(   - Barcode and RFID tag ledger across vaults and showrooms) Tj
+T*
+/F1 10 Tf
+() Tj
+T*
+/F1 10 Tf
+(3. Wholesale & B2B Trade Operations) Tj
+T*
+/F1 10 Tf
+(   - Customer metal-rate locking and approval memos) Tj
+T*
+/F1 10 Tf
+(   - Agent commission and credit-limit workflows) Tj
+T*
+/F1 10 Tf
+() Tj
+T*
+/F1 10 Tf
+(4. Retail POS, GST & BIS HUID Compliance) Tj
+T*
+/F1 10 Tf
+(   - BIS HUID hallmark verification and old-gold exchange valuation) Tj
+T*
+/F1 10 Tf
+() Tj
+T*
+/F1 10 Tf
+(5. Illustrative INR Licensing \(Educational Demonstration Only\)) Tj
+T*
+/F1 10 Tf
+(   - Atelier \(Small\): INR 14,999 / month) Tj
+T*
+/F1 10 Tf
+(   - Bullion Pro \(Medium\): INR 34,999 / month) Tj
+T*
+/F1 10 Tf
+(   - Enterprise Foundry \(Large\): Custom INR Quote) Tj
+T*
+/F1 10 Tf
+() Tj
+T*
+/F1 10 Tf
+(EDUCATIONAL NOTICE: Fictional demonstration product for MarketPulse.) Tj
+T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000001934 00000 n 
+0000002004 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2079
+%%EOF

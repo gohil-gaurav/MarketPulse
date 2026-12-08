@@ -1,6 +1,7 @@
 import {
   addLeadNote,
   assignLead,
+  convertEnquiryToLead,
   createLead,
   deleteLead,
   getLeadById,
@@ -67,4 +68,13 @@ export const deleteLeadController = asyncHandler(async (req, res) => {
     leadId: req.params.id,
   });
   sendSuccess(res, result, 200);
+});
+
+export const convertEnquiryToLeadController = asyncHandler(async (req, res) => {
+  const result = await convertEnquiryToLead({
+    actor: req.user,
+    activityId: req.params.activityId,
+    payload: req.validatedBody || req.body,
+  });
+  sendSuccess(res, result, 201);
 });

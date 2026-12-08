@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
+import DemoIdentityBar from '@/components/DemoIdentityBar';
+import BrochureDownloadButton from '@/components/BrochureDownloadButton';
 import { cn } from '@/utils/cn';
 
 const NAV_LINKS = [
@@ -16,17 +18,8 @@ export function DemoLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--je-ivory)] text-[var(--je-obsidian)]">
-      {/* Persistent Educational Demonstration Notice Strip */}
-      <div className="bg-[var(--je-obsidian)] px-4 py-2 text-xs text-[var(--je-ivory)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--je-champagne)] px-2 py-0.5 text-[11px] font-medium tracking-wide text-[var(--je-champagne)]">
-            EDUCATIONAL DEMO · SIMULATED IDENTITY
-          </span>
-          <span className="text-[11px] text-[var(--je-stone)]">
-            Fictional Jewellery ERP showcase for MarketPulse intent-scoring evaluation (Phase 08 integrates tracking)
-          </span>
-        </div>
-      </div>
+      {/* Persistent Educational Demonstration Notice & Demo Company Selector */}
+      <DemoIdentityBar />
 
       {/* Editorial Header */}
       <header className="border-b border-[var(--je-stone)] bg-[var(--je-ivory)]">
@@ -126,12 +119,13 @@ export function DemoLayout() {
               IP enrichment is performed.
             </p>
           </div>
-          <div className="flex flex-wrap gap-4 font-medium text-[var(--je-obsidian)]">
+          <div className="flex flex-wrap items-center gap-4 font-medium text-[var(--je-obsidian)]">
             {NAV_LINKS.map((item) => (
               <Link key={item.to} to={item.to} className="hover:underline underline-offset-4">
                 {item.label}
               </Link>
             ))}
+            <BrochureDownloadButton visitedPage="/" label="Brochure (PDF)" className="px-3 py-1.5 text-xs" />
           </div>
         </div>
       </footer>

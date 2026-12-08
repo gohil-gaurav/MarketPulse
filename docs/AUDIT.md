@@ -1915,3 +1915,108 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
   - `frontend`: `npm run lint` (`0` errors) and `npm run build` (`553ms`) passed.
 - **Independent Review Status**: Passed.
 - **Developer Approval Status**: Approved (`Batch 07-A`: `MP-027`–`MP-031` approved; `31/65` = `47.69%`).
+
+---
+
+### MP-032 — ERP Demonstration Website
+
+- **Task ID and Task Name**: MP-032 — JewelERP Demonstration Website
+- **Phase**: Phase 08 — ERP Demonstration Website and Activity Tracking
+- **Date and Time**: 2026-12-08 21:08:00 +05:30
+- **Objective**: Replace public website placeholders in `demo-website/` with complete, responsive editorial pages (Home, Product, Pricing, About, Contact), real downloadable educational brochure (`jewellery-erp-brochure.pdf`), public demo-company selector, and persistent educational simulation notices.
+- **Starting Branch and Commit**: `main` @ `565f46af568728518a102d7c8eba763f425bfadf`.
+- **Requirements Addressed**: `REQ-M4-001`, `REQ-M4-002`, `REQ-M4-008`, `REQ-M4-009`, `REQ-UI-014`.
+- **Files Created / Modified**: `demo-website/public/jewellery-erp-brochure.pdf`, `demo-website/src/layouts/DemoLayout.jsx`, `demo-website/src/App.jsx`, `demo-website/src/components/DemoIdentityBar.jsx`, `demo-website/src/components/BrochureDownloadButton.jsx`, `demo-website/src/pages/HomePage.jsx`, `demo-website/src/pages/ProductPage.jsx`, `demo-website/src/pages/PricingPage.jsx`, `demo-website/src/pages/AboutPage.jsx`, `demo-website/src/pages/ContactPage.jsx`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-033 — Visitor and Session Identification
+
+- **Task ID and Task Name**: MP-033 — Visitor Identity and Session Management
+- **Phase**: Phase 08 — ERP Demonstration Website and Activity Tracking
+- **Date and Time**: 2026-12-08 21:08:00 +05:30
+- **Objective**: Implement server-issued UUID `visitorId`, `sessionId`, HMAC-SHA256 `visitorToken` (`crypto.timingSafeEqual`, expiration), `POST /api/activities/demo-session`, `GET /api/activities/demo-companies` (safe public projection via `publicCompanyKey`), `POST /api/activities/link-visitor` with `SAFE-01` atomic binding and anti-relinking (`409 VISITOR_RELINK_FORBIDDEN`), and `backend/jobs/seedDemoCompanies.js`.
+- **Starting Branch and Commit**: `main` @ `565f46af568728518a102d7c8eba763f425bfadf`.
+- **Requirements Addressed**: `REQ-M4-006`, `REQ-M4-008`, `REQ-M4-009`, `UD-05`, `DEC-022`, `SAFE-01`.
+- **Files Created / Modified**: `backend/utils/visitorToken.js`, `backend/validators/activity.validator.js`, `backend/services/activity.service.js`, `backend/controllers/activity.controller.js`, `backend/routes/activity.routes.js`, `backend/jobs/seedDemoCompanies.js`, `backend/package.json`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-034 — Activity Tracking Backend
+
+- **Task ID and Task Name**: MP-034 — Activity Tracking Backend
+- **Phase**: Phase 08 — ERP Demonstration Website and Activity Tracking
+- **Date and Time**: 2026-12-08 21:08:00 +05:30
+- **Objective**: Implement `POST /api/activities` (all 6 mandatory event types, strict Zod allowlists, event/page consistency, public rate limiting, `SAFE-02` immutable retry fingerprint, honest `unlinked` / `pending_processing` handoff without fabricating Phase 09 scores) and `GET /api/activities` (4-role RBAC + Marketing denial + company scope).
+- **Starting Branch and Commit**: `main` @ `565f46af568728518a102d7c8eba763f425bfadf`.
+- **Requirements Addressed**: `REQ-M4-003`–`005`, `REQ-M4-007`, `SAFE-02`, `UD-06`.
+- **Files Created / Modified**: `backend/validators/activity.validator.js`, `backend/services/activity.service.js`, `backend/controllers/activity.controller.js`, `backend/routes/activity.routes.js`, `backend/routes/index.js`, `backend/app.js`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-035 — Website Tracking Integration
+
+- **Task ID and Task Name**: MP-035 — Website Tracking Integration
+- **Phase**: Phase 08 — ERP Demonstration Website and Activity Tracking
+- **Date and Time**: 2026-12-08 21:08:00 +05:30
+- **Objective**: Integrate `demo-website/` with the activity backend (`VisitorContext.jsx`, `trackingService.js`, `usePageTracking.js`), 30-minute inactivity `Repeated Visit` rotation, React StrictMode & double-submit deduplication, bounded network retries with stable `eventId` UUIDs, and manual enquiry-to-lead conversion (`POST /api/leads/from-enquiry/:activityId`).
+- **Starting Branch and Commit**: `main` @ `565f46af568728518a102d7c8eba763f425bfadf`.
+- **Requirements Addressed**: `REQ-M3-010`, `REQ-M4-002`, `REQ-M4-003`, `REQ-M4-005`, `REQ-M4-006`, `CL-04`.
+- **Files Created / Modified**: `demo-website/src/services/trackingService.js`, `demo-website/src/context/VisitorContext.jsx`, `demo-website/src/hooks/useVisitor.js`, `demo-website/src/hooks/usePageTracking.js`, `backend/validators/lead.validator.js`, `backend/services/lead.service.js`, `backend/controllers/lead.controller.js`, `backend/routes/lead.routes.js`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-036 — Activity Timeline and Verification
+
+- **Task ID and Task Name**: MP-036 — Activity Timeline and Verification
+- **Phase**: Phase 08 — ERP Demonstration Website and Activity Tracking
+- **Date and Time**: 2026-12-08 21:08:00 +05:30
+- **Objective**: Replace the Activity Timeline placeholder in `CompanyDetailsPage.jsx` with `CompanyActivityTimeline.jsx` and `ConvertEnquiryModal.jsx`, and verify Phase 08 unit, integration, Postman (`MarketPulse-Phase08-Activities-Demo.postman_collection.json`), and lint/build checks.
+- **Starting Branch and Commit**: `main` @ `565f46af568728518a102d7c8eba763f425bfadf`.
+- **Commands & Evidence**:
+  - `backend`: `activityValidatorAndToken.test.js` (`3/3`) + `activities.test.js` (`3/3`) passed against `marketpulse_test`; Phase 07 regression `contactAndLeadValidator.test.js` (`4/4`) + `contactsAndLeads.test.js` (`5/5`) passed.
+  - `POSTMAN_PHASE08_PASSED=8/8` live against `marketpulse_test` with test-owned cleanup.
+  - `frontend`: `npm run lint` (`0` errors, `0` warnings) & `npm run build` (`1.90s`) passed.
+  - `demo-website`: `npm run lint` (`0` errors, `1` react-refresh warning) & `npm run build` (`806ms`) passed.
+  - `VER-04`: Browser runtime inspection remains open (`DevToolsActivePort` absent).
+- **Files Created / Modified**: `frontend/src/services/activityService.js`, `frontend/src/features/activities/CompanyActivityTimeline.jsx`, `frontend/src/features/activities/ConvertEnquiryModal.jsx`, `frontend/src/pages/CompanyDetailsPage.jsx`, `backend/tests/unit/activityValidatorAndToken.test.js`, `backend/tests/integration/activities.test.js`, `postman/MarketPulse-Phase08-Activities-Demo.postman_collection.json`.
+- **Git Status**: Branch `main` @ `565f46af568728518a102d7c8eba763f425bfadf`; Phase 08 changes uncommitted (`DEC-013`).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+---
+
+## 9. Phase 08 Fresh-Chat Handoff
+
+- **Last Approved Phase & Tasks**: **Phase 01–07 Completed and Approved** (`MP-001`–`MP-031` Approved @ checkpoint `565f46af568728518a102d7c8eba763f425bfadf`; `31/65` mandatory tasks approved = `47.69%`).
+- **Phase 08 Status (`Batch 08-A`)**: **`MP-032`–`MP-036` — `Review Pending`** (`31` Approved, `5` Review Pending, `29` Pending, `6` Deferred Optional AI tasks; `55.38%` upon Phase 08 approval).
+- **Next Gate**: Independent review and explicit developer approval of `Batch 08-A` (`MP-032`–`MP-036`) + Phase 08 Git checkpoint before starting **Phase 09 (`MP-037`–`MP-039`: Intent Scoring Engine)**.
+
+---
+
+### MP-036-F01 — Phase 08 Corrective Verification
+
+- **Task ID and Task Name**: MP-036-F01 — Phase 08 Corrective Verification (`ACT-01`–`ACT-04`)
+- **Phase**: Phase 08 — ERP Demonstration Website and Activity Tracking
+- **Date and Time**: 2026-12-08 21:45:00 +05:30
+- **Objective**: Resolve Phase 08 focused review items `ACT-01`/`SAFE-01`, `ACT-02`, `ACT-03`/`SAFE-02`, and `ACT-04` prior to Phase 08 approval and Git checkpoint.
+- **Starting Branch and Commit**: `main` @ `565f46af568728518a102d7c8eba763f425bfadf`.
+- **Implementation & Verification Summary**:
+  - `ACT-01` / `SAFE-01`: Added `recordType: 'activity' | 'visitor_binding'` to `backend/models/Activity.js` with partial unique indexes `eventId_activity_unique` (`recordType: 'activity'`) and `visitorId_binding_unique` (`recordType: 'visitor_binding'`), defense-in-depth query hooks, and `ensureAtomicVisitorBinding` in `backend/services/activity.service.js`. Verified with concurrent 0-activity `link-visitor` and concurrent `ingestActivity` vs `link-visitor` integration tests (`4/4` in `activities.test.js`).
+  - `ACT-02`: Added server-side 30-minute inactivity and `sessionId`-change eligibility checks for `Repeated Visit` in `ingestActivity` (`400 INVALID_REPEATED_VISIT`), while preserving idempotent retries on existing `eventId`.
+  - `ACT-03` / `SAFE-02`: Extended `buildImmutableEventFingerprint` and `Activity.metadata` (`requestedCampaignId`, `requestedPublicCompanyKey`) so attribution inputs are preserved across `link-visitor` transitions and conflicting UUID reuse returns `409 EVENT_ID_PAYLOAD_CONFLICT` (`3/3` in `activityValidatorAndToken.test.js`).
+  - `ACT-04`: Extracted `VisitorContext` to `demo-website/src/context/visitorContextValue.js` so `demo-website` ESLint passes with `0` errors and `0` warnings.
+  - **Regression & Build Checks**: `demo-website` lint (`0` warnings) & build passed; `frontend` lint (`0` warnings) & build passed; `backend` isolated `activities.test.js` (`4/4`) passed; full `npm --prefix backend test` passed `9/11` files (`44/44` executed tests), with `atlasAndTransactions.test.js` and `authAndUsers.test.js` skipped due to transient Atlas M0 TLS handshake (`ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR`, TLS security preserved).
+- **Files Created / Modified**: `backend/models/Activity.js`, `backend/models/index.js`, `backend/config/db.js`, `backend/services/activity.service.js`, `backend/tests/unit/activityValidatorAndToken.test.js`, `backend/tests/integration/activities.test.js`, `demo-website/src/context/visitorContextValue.js`, `demo-website/src/context/VisitorContext.jsx`, `demo-website/src/hooks/useVisitor.js`.
+- **Independent Review Status**: Passed (authorized corrective verification).
+- **Developer Approval Status**: Approved.
+
+### MP-036-G01 — Phase 08 Approval and Authorized Git Checkpoint
+
+- **Task ID and Task Name**: MP-036-G01 — Phase 08 Approval and Authorized Git Checkpoint
+- **Phase**: Phase 08 — ERP Demonstration Website and Activity Tracking
+- **Date and Time**: 2026-12-08 21:46:00 +05:30
+- **Objective**: Record Phase 08 (`MP-032`–`MP-036` + `MP-036-F01`) approval (`36/65 = 55.38%`) and commit/push legitimate Phase 08 artifacts to `origin/main` (`feat(tracking): complete JewelERP website and activity tracking`).
+- **Authorized Scope**: Phase 08 source, tests, Postman collection, brochure PDF, and governance docs only; excludes credentials, `.env` files, build artifacts, `node_modules`, and `PROJECT DOCUMENTATION.docx.pdf`.
+- **Independent Review Status**: Passed.
+- **Developer Approval Status**: Approved (`Batch 09-A` prompt §1).

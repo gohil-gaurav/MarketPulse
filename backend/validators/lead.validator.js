@@ -112,3 +112,23 @@ export const addLeadNoteBodySchema = z
       .max(2000, 'Note text must not exceed 2000 characters.'),
   })
   .strict();
+
+export const convertEnquiryToLeadBodySchema = z
+  .object({
+    title: z
+      .string()
+      .trim()
+      .min(3, 'Lead title must be at least 3 characters.')
+      .max(150, 'Lead title must not exceed 150 characters.')
+      .optional(),
+    contactId: objectIdSchema,
+    assignedTo: objectIdSchema.optional(),
+    estimatedValue: estimatedValueSchema.optional().default('0.00'),
+    note: z
+      .string()
+      .trim()
+      .min(1, 'Note cannot be empty.')
+      .max(2000, 'Note must not exceed 2000 characters.')
+      .optional(),
+  })
+  .strict();

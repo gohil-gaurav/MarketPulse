@@ -1,0 +1,133 @@
+{
+  "info": {
+    "_postman_id": "mp-phase08-activities-demo-collection",
+    "name": "MarketPulse — Phase 08 Activities & JewelERP Demo API",
+    "description": "Independent API verification for MP-033 (Visitor Identity & Sessions), MP-034 (Activity Tracking Backend), and MP-035 (Manual Enquiry-to-Lead Conversion).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Public — Bootstrap Demo Visitor Session",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": {
+          "raw": "{{baseUrl}}/api/activities/demo-session",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activities", "demo-session"]
+        }
+      }
+    },
+    {
+      "name": "02. Public — List Approved Demo Companies",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/activities/demo-companies",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activities", "demo-companies"]
+        }
+      }
+    },
+    {
+      "name": "03. Public — Ingest Unlinked Homepage Visit",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"eventType\": \"Homepage Visit\",\n  \"visitedPage\": \"/\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/activities",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activities"]
+        }
+      }
+    },
+    {
+      "name": "04. Public — Link Visitor to Demo Company (SAFE-01)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"publicCompanyKey\": \"{{publicCompanyKey}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/activities/link-visitor",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activities", "link-visitor"]
+        }
+      }
+    },
+    {
+      "name": "05. Public — Retry Unlinked Event After Linking (SAFE-02)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{eventId}}\",\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"eventType\": \"Homepage Visit\",\n  \"visitedPage\": \"/\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/activities",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activities"]
+        }
+      }
+    },
+    {
+      "name": "06. Public — Ingest Contact Form Submission",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{enquiryEventId}}\",\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"eventType\": \"Contact Form Submission\",\n  \"visitedPage\": \"/contact\",\n  \"publicCompanyKey\": \"{{publicCompanyKey}}\",\n  \"metadata\": {\n    \"enquiryName\": \"Kavya Zaveri\",\n    \"enquiryEmail\": \"kavya@aurum-demo.example\",\n    \"enquiryPhone\": \"+91 98201 44100\",\n    \"enquiryMessage\": \"Requesting JewelERP multi-branch Karigar & HUID demo.\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/activities",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activities"]
+        }
+      }
+    },
+    {
+      "name": "07. Staff — List Company Activities",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{staffToken}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/activities?companyId={{companyId}}&limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "activities"],
+          "query": [
+            { "key": "companyId", "value": "{{companyId}}" },
+            { "key": "limit", "value": "20" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08. Staff — Convert Enquiry Activity to Lead",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{staffToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contactId\": \"{{contactId}}\",\n  \"assignedTo\": \"{{repId}}\",\n  \"estimatedValue\": \"450000.00\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/leads/from-enquiry/{{enquiryActivityId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "leads", "from-enquiry", "{{enquiryActivityId}}"]
+        }
+      }
+    }
+  ]
+}

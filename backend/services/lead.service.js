@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Campaign, Company, Contact, Lead, Task, User, USER_RECORD_FILTER } from '../models/index.js';
+import { Activity, Campaign, Company, Contact, Lead, Task, User, USER_RECORD_FILTER } from '../models/index.js';
 import AppError from '../utils/AppError.js';
 import { decimal128ToFixedString, toDecimal128 } from '../utils/decimal.js';
 import {
@@ -733,4 +733,180 @@ export async function deleteLead({ actor, leadId }) {
 
   await Lead.deleteOne({ _id: lead._id });
   return { deleted: true };
+}
+
+/**
+ * CL-04 / MP007-R01:
+ * Converts a Contact Form Submission activity into a Lead inside a MongoDB transaction
+ * backed by the partial unique index on Leads.sourceActivityId.
+ */
+export async function convertEnquiryToLead({ actor, activityId, payload }) {
+  const { teamRepIds } = await resolveLeadActorScope(actor);
+
+  const estimatedValue = toDecimal128(payload.estimatedValue ?? '0.00', 'estimatedValue');
+
+  const session = await mongoose.startSession();
+  let createdLeadId = null;
+
+  try {
+    await session.withTransaction(async () => {
+      const activity = await Activity.findById(activityId).session(session);
+      if (!activity) {
+        throw new AppError('Activity not found.', 404, 'ACTIVITY_NOT_FOUND');
+      }
+
+      if (activity.eventType !== 'Contact Form Submission') {
+        throw new AppError(
+          'Only Contact Form Submission activities can be converted into leads.',
+          400,
+          'INVALID_ENQUIRY_ACTIVITY',
+        );
+      }
+
+      if (!activity.companyId) {
+        throw new AppError(
+          'Activity is not linked to a company yet. Link the visitor to a company before converting.',
+          400,
+          'UNLINKED_ACTIVITY',
+        );
+      }
+
+      const company = await Company.findById(activity.companyId)
+        .select('_id name isArchived assignedTo')
+        .session(session)
+        .lean();
+      if (!company || (company.isArchived && !isAdmin(actor))) {
+        throw new AppError('Company not found.', 404, 'COMPANY_NOT_FOUND');
+      }
+      if (company.isArchived) {
+        throw new AppError('Cannot convert enquiry for an archived company.', 409, 'COMPANY_ARCHIVED');
+      }
+      if (!isCompanyInScope(actor, company, teamRepIds)) {
+        throw new AppError(
+          'You do not have permission to convert enquiries for this company.',
+          403,
+          'FORBIDDEN_SCOPE',
+        );
+      }
+
+      const existingLead = await Lead.findOne({ sourceActivityId: activity._id })
+        .select('_id assignedTo')
+        .session(session)
+        .lean();
+
+      if (existingLead || activity.metadata?.convertedLeadId) {
+        const refLeadId = existingLead?._id || activity.metadata?.convertedLeadId;
+        const canSeeExisting = existingLead ? isLeadInScope(actor, existingLead, teamRepIds) : false;
+        throw new AppError(
+          'This enquiry has already been converted into a lead.',
+          409,
+          'ENQUIRY_ALREADY_CONVERTED',
+          canSeeExisting && refLeadId ? [{ existingLeadId: refLeadId.toString() }] : [],
+        );
+      }
+
+      const contact = await Contact.findOneAndUpdate(
+        { _id: payload.contactId },
+        { $inc: { __v: 1 } },
+        { session, new: true },
+      )
+        .select('_id companyId')
+        .lean();
+      if (!contact) {
+        throw new AppError('Contact not found.', 404, 'CONTACT_NOT_FOUND');
+      }
+      if (contact.companyId.toString() !== company._id.toString()) {
+        throw new AppError(
+          'Selected contact does not belong to the enquiry company.',
+          400,
+          'CONTACT_COMPANY_MISMATCH',
+        );
+      }
+
+      const assignedToId = await resolveValidAssignee({
+        actor,
+        requestedAssignedTo: payload.assignedTo,
+        teamRepIds,
+      });
+
+      let validCampaignId = null;
+      if (activity.campaignId) {
+        const campaign = await Campaign.findOne({ _id: activity.campaignId, isArchived: false })
+          .select('_id')
+          .session(session)
+          .lean();
+        if (campaign) {
+          validCampaignId = campaign._id;
+        }
+      }
+
+      const enquiryName = activity.metadata?.enquiryName || company.name;
+      const defaultTitle = `Website Enquiry — ${enquiryName}`.slice(0, 150);
+      const leadTitle = payload.title || defaultTitle;
+
+      const noteText =
+        payload.note ||
+        (activity.metadata?.enquiryMessage
+          ? `Converted from website enquiry (${activity.metadata?.enquiryEmail || 'email N/A'}): ${activity.metadata.enquiryMessage}`
+          : '');
+
+      const initialNotes = noteText
+        ? [{ text: noteText.slice(0, 2000), createdBy: actor._id, createdAt: new Date() }]
+        : [];
+
+      let created;
+      try {
+        [created] = await Lead.create(
+          [
+            {
+              title: leadTitle,
+              companyId: company._id,
+              contactId: contact._id,
+              assignedTo: assignedToId,
+              status: 'New',
+              estimatedValue,
+              campaignId: validCampaignId,
+              sourceActivityId: activity._id,
+              notes: initialNotes,
+              nextFollowUpAt: null,
+              createdBy: actor._id,
+            },
+          ],
+          { session },
+        );
+      } catch (err) {
+        if (err?.code === 11000) {
+          throw new AppError(
+            'This enquiry has already been converted into a lead.',
+            409,
+            'ENQUIRY_ALREADY_CONVERTED',
+          );
+        }
+        throw err;
+      }
+
+      const activityUpdate = await Activity.updateOne(
+        { _id: activity._id, 'metadata.convertedLeadId': null },
+        { $set: { 'metadata.convertedLeadId': created._id } },
+        { session },
+      );
+
+      if (activityUpdate.modifiedCount === 0) {
+        throw new AppError(
+          'This enquiry has already been converted into a lead.',
+          409,
+          'ENQUIRY_ALREADY_CONVERTED',
+        );
+      }
+
+      createdLeadId = created._id;
+    });
+  } finally {
+    await session.endSession();
+  }
+
+  const populated = await populateLeadQuery(Lead.findById(createdLeadId)).lean();
+  return {
+    lead: sanitizeLead(populated),
+  };
 }
