@@ -29,17 +29,18 @@ This file is the permanent development roadmap and task completion tracker for *
 |---|---:|
 | Phase 01 — Project Foundation & Documentation | Completed |
 | Phase 02 — System Design & Architecture | Completed and Approved (`Phase 02-G01`) |
-| Phase 03 — UI/UX Planning | Not Started |
+| Phase 03 — UI/UX Planning | Completed and Approved (`DEC-037`, `DEC-038`; `VER-04` deferred) |
+| Phase 04 — Application Initialization | Completed and Approved (`DEC-039`; `VER-04` acknowledged open) |
 | Total Mandatory Tasks | 65 |
-| Approved | 9 |
+| Approved | 16 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 56 |
-| Mandatory Task Completion | 13.85% (9/65) |
-| Next Planned Batch | Phase 03 (`Batch 03-A`) — `MP-010 + MP-011 + MP-012` (Not Started) |
+| Pending (Remaining Mandatory) | 49 |
+| Mandatory Task Completion | 24.62% (16/65) |
+| Next Planned Batch | Phase 05 (`Batch 05-A`) — `MP-017 + MP-018 + MP-019 + MP-020 + MP-021 + MP-022` (following Phase 03+04 Git checkpoint) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -53,7 +54,7 @@ This file is the permanent development roadmap and task completion tracker for *
 | `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Open (Not Implemented / Not Tested) |
 | `SAFE-03` | Failed transaction handlers cannot overwrite activities completed by another worker. | `MP-037`, `MP-039` | Open (Not Implemented / Not Tested) |
 | `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
-| `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Open (Not Implemented / Not Tested) |
+| `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Open (Model guards & `USER_RECORD_FILTER` verified in `MP-014`; service-layer enforcement pending `MP-017`, `MP-020`) |
 | `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Open (Not Implemented / Not Tested) |
 | `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Open (Not Implemented / Not Tested) |
 
@@ -96,18 +97,18 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-010 | Design System | Phase 03 — UI/UX Planning | Pending | MP-003 | Pending | None | Pending | Pending |
-| MP-011 | Dashboard and Application Wireframes | Phase 03 — UI/UX Planning | Pending | MP-006, MP-008, MP-010 | Pending | None | Pending | Pending |
-| MP-012 | ERP Demonstration Website Design | Phase 03 — UI/UX Planning | Pending | MP-009, MP-010 | Pending | UD-05 | Pending | Pending |
+| MP-010 | Design System | Phase 03 — UI/UX Planning | Approved | MP-003 | [AUDIT.md#mp-010](AUDIT.md#mp-010--design-system) | `DEC-037` approved (`#525252`/`#A3A3A3`, `#666666`, Inter, Light/Dark, customized `shadcn/ui`); `VER-04` browser inspection deferred & open | Visual inspection deferred per developer approval | Approved (`DEC-037`) |
+| MP-011 | Dashboard and Application Wireframes | Phase 03 — UI/UX Planning | Approved | MP-006, MP-008, MP-010 | [AUDIT.md#mp-011](AUDIT.md#mp-011--dashboard-and-application-wireframes) | `VER-04` browser visual inspection deferred & open | Visual inspection deferred per developer approval | Approved (`DEC-037`) |
+| MP-012 | ERP Demonstration Website Design | Phase 03 — UI/UX Planning | Approved | MP-009, MP-010 | [AUDIT.md#mp-012](AUDIT.md#mp-012--erp-demonstration-website-design) | `DEC-038` approved (`Cormorant Garamond` proposed, CSS-first/selective adoption); `VER-04` deferred & open | Visual inspection deferred per developer approval | Approved (`DEC-038`) |
 
 ### Phase 04 — Application Initialization
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-013 | Backend Initialization | Phase 04 — Application Initialization | Pending | MP-004, MP-005, MP-007 (Approved; + external evidence if UD-14 established), MP-008 | Pending | Node.js v24.12.0 dependency compatibility check (`VER-01`); `MP-007` internal approval (`REQ-DB-012`) satisfied (`DEC-032`); `UD-14` externally unconfirmed | Pending | Pending |
-| MP-014 | MongoDB Integration | Phase 04 — Application Initialization | Pending | MP-007 (Approved; + external evidence if UD-14 established), MP-013 | Pending | Mandatory `VER-02` MongoDB transaction verification (`DEC-036` — no silent unverified fallback; block if unavailable); **`SAFE-05`** (`recordType: 'user'` explicit filtering); `UD-14` externally unconfirmed | Pending | Pending |
-| MP-015 | Frontend Initialization | Phase 04 — Application Initialization | Pending | MP-004, MP-010 | Pending | Node.js v24.12.0 dependency compatibility check | Pending | Pending |
-| MP-016 | Application Layout and Shared Utilities | Phase 04 — Application Initialization | Pending | MP-011, MP-015 | Pending | None | Pending | Pending |
+| MP-013 | Backend Initialization | Phase 04 — Application Initialization | Approved | MP-004, MP-005, MP-007 (Approved; + external evidence if UD-14 established), MP-008 | [AUDIT.md#mp-013](AUDIT.md#mp-013--backend-initialization) | `VER-01` verified on Node `v24.12.0` / npm `11.2.0`; `UD-14` externally unconfirmed | Passed (ChatGPT Batch 04-A review) | Approved (`DEC-039`) |
+| MP-014 | MongoDB Integration | Phase 04 — Application Initialization | Approved | MP-007 (Approved; + external evidence if UD-14 established), MP-013 | [AUDIT.md#mp-014](AUDIT.md#mp-014--mongodb-integration) | `VER-02` live Atlas TX commit/rollback verified in `marketpulse_test`; **`SAFE-05`** model guards tested (service enforcement continues in `MP-017`/`MP-020`); `UD-14` externally unconfirmed | Passed (ChatGPT Batch 04-A review) | Approved (`DEC-039`) |
+| MP-015 | Frontend Initialization | Phase 04 — Application Initialization | Approved | MP-004, MP-010 | [AUDIT.md#mp-015](AUDIT.md#mp-015--frontend-initialization) | `VER-01` verified for `frontend/` and `demo-website/` | Passed (ChatGPT Batch 04-A review) | Approved (`DEC-039`) |
+| MP-016 | Application Layout and Shared Utilities | Phase 04 — Application Initialization | Approved | MP-011, MP-015 | [AUDIT.md#mp-016](AUDIT.md#mp-016--application-layout-and-shared-utilities) | `VER-04` browser visual inspection acknowledged open | Passed (ChatGPT Batch 04-A review) | Approved (`DEC-039`) |
 
 ### Phase 05 — Authentication and User Management
 

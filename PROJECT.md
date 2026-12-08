@@ -45,7 +45,7 @@ Per developer-approved `DEC-012` (resolving the topology, library, and provider 
 - **Testing & Development**: Postman, Vitest, Supertest, Git, GitHub.
 - **Deployment Targets**: Vercel (two separate projects for the two React applications), Render (shared Express backend), MongoDB Atlas (database hosting), with free-tier services preferred.
 
-Package compatibility with Node.js `v24.12.0` (`VER-01`), live MongoDB Atlas connectivity (`VER-02`), exact dependency versions, and live hosting feasibility/constraints (`VER-03` — e.g., Render free-tier 15-minute spin-down, cold starts, WebSocket reconnection, background reminder execution, and Atlas IP allowlisting) remain unverified until their assigned initialization and deployment tasks (`MP-013`–`MP-015`, `MP-060`–`MP-062`). See [docs/architecture/high-level-design.md](docs/architecture/high-level-design.md) for the complete High-Level System Design.
+Package compatibility with Node.js `v24.12.0` (`VER-01`) and live MongoDB Atlas connectivity plus multi-document transaction commit/rollback (`VER-02`) are **Verified** (`MP-013`–`MP-015` Approved), while live hosting feasibility/constraints (`VER-03` — e.g., Render free-tier 15-minute spin-down, cold starts, WebSocket reconnection, background reminder execution, and Atlas IP allowlisting) remain unverified until deployment tasks (`MP-060`–`MP-062`). See [docs/architecture/high-level-design.md](docs/architecture/high-level-design.md) for the complete High-Level System Design.
 
 ```mermaid
 flowchart TD
@@ -94,13 +94,18 @@ MarketPulse/
     requirements-traceability.md
     requirements-validation.md
     testing.md
+    design/                        # Phase 03 UI/UX planning (Approved: DEC-037, DEC-038; VER-04 deferred)
+      design-system.md
+      application-wireframes.md
+      erp-website-design.md
+      preview.html
   postman/
   screenshots/
   .gitignore
   README.md
 ```
 
-The three-tier modular monolith backend, two separate React frontend apps (`frontend/`, `demo-website/`), one shared Express backend (`backend/`), MongoDB Atlas, JavaScript, and single GitHub repository are approved under `DEC-012` (`MP-004` & `MP-004-F01` Approved). Top-level deliverable folders (`postman/`, `screenshots/`) reflect `PDF §15` deliverables, and the **single-business Jewellery ERP scope** is a project scope assumption grounded in `PDF §2` (and the absence of any multi-tenant requirement) rather than a separate explicit decision claimed under `DEC-012`. Detailed internal module/folder layouts (`MP-005`), role/resource permissions (`MP-006`), `database-design.md` (`MP-007`), `api-design.md` (`MP-008`), and `business-logic-design.md` (`MP-009`) are all **Approved** (`Phase 02-G01`, `DEC-032`–`DEC-036`; open implementation safeguards `SAFE-01`–`SAFE-07` tracked in `docs/AUDIT.md` and `docs/progress.md`); `frontend/`, `demo-website/`, and `backend/` remain uninitialized until `MP-013`/`MP-015`. Keep application setup separate from server startup for testability. Do not introduce multi-tenancy or expand project scope without approval.
+The three-tier modular monolith backend, two separate React frontend apps (`frontend/`, `demo-website/`), one shared Express backend (`backend/`), MongoDB Atlas, JavaScript, and single GitHub repository are approved under `DEC-012` (`MP-004` & `MP-004-F01` Approved). Top-level deliverable folders (`postman/`, `screenshots/`) reflect `PDF §15` deliverables, and the **single-business Jewellery ERP scope** is a project scope assumption grounded in `PDF §2` (and the absence of any multi-tenant requirement) rather than a separate explicit decision claimed under `DEC-012`. Detailed internal module/folder layouts (`MP-005`), role/resource permissions (`MP-006`), `database-design.md` (`MP-007`), `api-design.md` (`MP-008`), and `business-logic-design.md` (`MP-009`) are all **Approved** (`Phase 02-G01`, `DEC-032`–`DEC-036`), Phase 03 UI/UX planning (`MP-010`–`MP-012`) is **Approved** (`DEC-037`, `DEC-038`; `VER-04` browser inspection deferred), and Phase 04 (`MP-013`–`MP-016`) is **Approved** (`DEC-039`), having initialized `backend/` (Express foundation + 9 Mongoose models/indexes + `VER-02` Atlas TX verification), `frontend/` (MarketPulse layout, theme, primitives, utilities, and 13 route placeholders), and `demo-website/` (JewelERP layout and 5 route placeholders); Phase 05+ business APIs and authentication remain unimplemented (`SAFE-01`–`SAFE-07` open for full implementation/verification). Keep application setup separate from server startup for testability. Do not introduce multi-tenancy or expand project scope without approval.
 
 ## 5. Users and authorization
 
@@ -170,6 +175,8 @@ Create tasks, assign users, associate company or lead, set due dates, update sta
 Private application: Login, Register, Dashboard, Companies, Company Details, Contacts, Leads, Campaigns, Campaign Details, Tasks, Notifications, User Management, Profile. Role-aware navigation and protected routes. Public demo pages as in M4. Admin system settings are contained within the existing `User Management` page (`DEC-017` / `CL-01`).
 
 Use consistent, responsive B2B SaaS design; reusable components; accessible labels, keyboard navigation and readable contrast; validated forms; loading, empty, success and error states; paginated tables and debounced search where appropriate. UI wireframes must precede full implementation. Do not substitute attractive mockups for working features.
+
+Under the developer-approved Phase 03 monochrome direction (`DEC-037`, `DEC-038`, superseding earlier indigo, forest-green, and lime-accent proposals), the private MarketPulse workspace uses neutral monochrome surfaces with graphite (`#525252`) light-mode and silver (`#A3A3A3`) dark-mode accents, `#666666` accessibility-refined secondary canvas text, `Inter` tabular typography, and a customized `shadcn/ui` component foundation, while the public JewelERP demonstration site preserves its distinct luxury editorial palette (`#171815` Obsidian, `#C5A572` Champagne Gold, `#F7F4ED` Ivory, `#D8D2C6` Stone) with `Cormorant Garamond` proposed for display headings and CSS-first animations / selective external component adoption. Static browser visual inspection (`VER-04`) remains open and deferred.
 
 ## 8. Database design gate
 

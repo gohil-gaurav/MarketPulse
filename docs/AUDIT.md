@@ -54,7 +54,10 @@
 | DEC-033 | Finalized Campaign & Account Conversion Formulas (`UD-08` / `MP009-R01`) | Finalized campaign conversion formulas: `campaignConversionRate = converted attributed leads / total attributed leads × 100`, additional `accountConversionRate = distinct converted targeted companies / targeted companies × 100`, returning `0` for zero denominators, within `[startDate, endDate]` and snapshot `CampaignAccounts` membership. | Developer (`Phase 02-G01` prompt §2) | 2026-12-08 | `docs/architecture/business-logic-design.md`, `docs/architecture/api-design.md`, `PROJECT.md`, `docs/requirements-traceability.md`, `MP-009`, `MP-042` | Approved & Enforced | Replaces earlier mixed-unit formula proposal (`MP009-R01`) with consistent same-unit lead conversion and explicit account conversion metrics. |
 | DEC-034 | Nine-Collection Retention & `Users` Singleton `system_settings` (`CL-01` / `MP007-R02`) | Retain strictly nine database collections (`PDF §8`) and retain the `system_settings` singleton within `Users` with appropriate isolation and concurrency guards (conditional validation/defaults, `{ settingsKey: 1 }` partial unique index, explicit `recordType: 'user'` filtering per `SAFE-05`, and TX + `adminGuardVersion` last-Admin serialization). | Developer (`Phase 02-G01` prompt §2) | 2026-12-08 | `docs/architecture/database-design.md`, `docs/architecture/business-logic-design.md`, `PROJECT.md`, `AGENT.md`, `MP-007`, `MP-014`, `MP-017`, `MP-020` | Approved & Enforced (`SAFE-05` Open for Implementation/Verification) | Preserves the exact 9 official collections while protecting user queries and last-Admin invariants. |
 | DEC-035 | Finalized Lead Reopening & Terminal Stage Policy (`UD-07`) | `Admin` and authorized `Sales Manager`s (team-scoped) may reopen `Lost` leads to `Qualified` (clearing `closedAt`), while `Sales Representative`s cannot reopen `Lost` leads and `Converted` remains strictly terminal for all roles. | Developer (`Phase 02-G01` prompt §2) | 2026-12-08 | `docs/architecture/business-logic-design.md`, `PROJECT.md`, `docs/requirements-traceability.md`, `MP-009`, `MP-029`, `MP-030` | Approved & Enforced | Allows legitimate pipeline recovery by managers/admins while protecting `Converted` metrics integrity. |
-| DEC-036 | Mandatory `MP-014` Transaction Check & `UD-14` Non-External Claim (`VER-02`, `UD-14`) | MongoDB transaction capability must be verified during `MP-014` with **no silent unverified fallback** (block affected transactional processing and report alternatives if unavailable); `UD-14` remains externally unconfirmed and internal database design approval (`REQ-DB-012`) does not establish external submission (`REQ-DB-001`). | Developer (`Phase 02-G01` prompt §2) | 2026-12-08 | `docs/architecture/database-design.md`, `docs/architecture/business-logic-design.md`, `PROJECT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `MP-014`, `MP-034`, `MP-037` | Approved & Enforced (`VER-02` Pending `MP-014`; `UD-14` Externally Unconfirmed) | Prevents silent data-corruption fallbacks and maintains honest boundary between internal DB approval and unconfirmed external submission. |
+| DEC-036 | Mandatory `MP-014` Transaction Check & `UD-14` Non-External Claim (`VER-02`, `UD-14`) | MongoDB transaction capability must be verified during `MP-014` with **no silent unverified fallback** (block affected transactional processing and report alternatives if unavailable); `UD-14` remains externally unconfirmed and internal database design approval (`REQ-DB-012`) does not establish external submission (`REQ-DB-001`). | Developer (`Phase 02-G01` prompt §2) | 2026-12-08 | `docs/architecture/database-design.md`, `docs/architecture/business-logic-design.md`, `PROJECT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `MP-014`, `MP-034`, `MP-037` | Approved & Enforced (`VER-02` Verified in `MP-014`; `UD-14` Externally Unconfirmed) | Prevents silent data-corruption fallbacks and maintains honest boundary between internal DB approval and unconfirmed external submission. |
+| DEC-037 | Phase 03 Approval & MarketPulse Monochrome UI Direction (`MP-010`, `MP-011`, `MP-012`) | Developer explicitly approves `MP-010`, `MP-011`, and `MP-012` (`12/65` = `18.46%`) while deferring static browser visual inspection (`VER-04` remains Open). Approved MarketPulse design direction: reference-inspired premium monochrome CRM (`#141414` primary, `#525252` graphite accent light mode, `#A3A3A3` silver accent dark mode, light & dark themes, `#666666` accessibility-refined secondary canvas text, `Inter` typography, and customized `shadcn/ui` foundation). Preserves uncommitted Phase 03 changes without an intermediate Git checkpoint until combined Phase 04 review/approval. | Developer (`Batch 04-A` prompt §2) | 2026-12-08 | `docs/design/*`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `frontend/`, `MP-010`–`MP-016` | Approved & Enforced (`VER-04` Deferred/Open) | Finalizes Phase 03 UI/UX planning cleanly and authorizes monochrome token/layout implementation in `MP-015`/`MP-016`. |
+| DEC-038 | JewelERP Luxury Editorial Identity & Selective Component Adoption (`MP-012`) | Approved separate JewelERP public editorial identity (`#171815` Obsidian, `#C5A572` Champagne Gold, `#F7F4ED` Ivory, `#D8D2C6` Stone), with `Cormorant Garamond` proposed for display headings alongside `Inter`, CSS-first animations, and selective external component inspiration without heavy 3D/WebGL or paid Pro packages. | Developer (`Batch 04-A` prompt §2) | 2026-12-08 | `docs/design/erp-website-design.md`, `demo-website/`, `PROJECT.md`, `docs/AUDIT.md`, `MP-012`, `MP-015`, `MP-016`, `MP-032` | Approved & Enforced (`VER-04` Deferred/Open) | Keeps public demo website visually distinct from MarketPulse while avoiding heavy animation runtimes. |
+| DEC-039 | Phase 04 Approval & Combined Phase 03 + Phase 04 Git Checkpoint (`Phase 04-G01`) | Independent ChatGPT review of `Batch 04-A` passed; developer explicitly approved `MP-013`, `MP-014`, `MP-015`, and `MP-016`, Phase 04 completion (`16/65` = `24.62%`), and combined Phase 03 + Phase 04 Git staging, secret scanning, commit (`feat(foundation): complete UI design and MERN application initialization`), and push to `origin/main`, acknowledging `VER-04` browser verification remains open. | Developer (`Batch 05-A` prompt §1–§2) | 2026-12-08 | `.gitignore`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `docs/design/*`, `backend/`, `frontend/`, `demo-website/`, `MP-013`–`MP-016` | Approved & Enforced (`VER-04` Open) | Finalizes Phase 03 & Phase 04 initialization checkpoint cleanly prior to Phase 05 implementation. |
 
 ---
 
@@ -97,10 +100,10 @@ All 12 unresolved questions identified during MP-001 (`UD-01`–`UD-12`), plus `
 | HYG-03 | MP-001 | Filename casing inconsistency (`project.md` references vs uppercase `PROJECT.md` on disk). | Low | Closed (Approved — DEC-001) | MP-002 | `PROJECT.md` preserved uppercase; active references in `PROJECT.md` and `AGENT.md` standardized to `PROJECT.md`. | `DEC-001`; `MP-002`, `MP-002-F01`, `MP-002-F02` passed independent review and received explicit developer approval (`DEC-009`). | None unless new docs reintroduce lowercase `project.md`. |
 | HYG-04 | MP-001 | Missing `AGENTS.md` file referenced alongside `AGENT.md`. | Low | Closed (Accepted Developer Decision) | MP-002 | `AGENT.md` kept as sole instruction file; `AGENTS.md` references removed; future prompts must explicitly instruct reading `AGENT.md`. | `DEC-002` (Developer decision recorded in MP-002). | None. |
 | HYG-05 | MP-001 | Minimal `README.md` containing only `# MarketPulse` heading. | Low | Open (Deferred to Roadmap) | MP-063 | `README.md` inspected in MP-002 (1 line, 15 bytes); intentionally left unchanged per MP-002 scope. | Scheduled for MP-063 — Final Technical Documentation. | Verify full README in MP-063 / MP-065. |
-| SEC-01 | MP-001 | Limited secrets/credentials inspection only; ongoing secret protection required throughout development. | Medium (Preventive Control) | Open (Ongoing Control) | MP-002 (`.gitignore`), MP-002-G01 (pre-commit check), MP-013/015 (`.env.example`), MP-055 (Security Audit) | No secret files found in workspace in MP-001, MP-002, or MP-002-G01; `.env` and key patterns verified ignored in MP-002. | Preventative `.gitignore` approved; full security audit scheduled for MP-055. | Re-verify `.env` exclusion and run full secret scan in MP-055 / MP-065. |
+| SEC-01 | MP-001 | Limited secrets/credentials inspection only; ongoing secret protection required throughout development. | Medium (Preventive Control) | Open (Ongoing Control) | MP-002 (`.gitignore`), MP-013/014 (`*.env` fix & `.env.example`), MP-055 (Security Audit) | Root `.gitignore` updated with `*.env` (`MP-013`/`MP-014`) so `atlas-credentials.env`, `backend/.env`, `frontend/.env`, and `demo-website/.env` are ignored & untracked; sanitized `.env.example` created in `backend/`, `frontend/`, `demo-website/`; zero secret values printed in logs/audit. | Preventative `.gitignore` + `.env.example` active; full security audit scheduled for MP-055. | Re-verify `.env` exclusion and run full secret scan in MP-055 / MP-065. |
 | HYG-06 | MP-001 | Generated and unexpected files check; no application files or generated artifacts present. | Low | Closed / Monitored | Ongoing (every task) | Directory listing and `git status` confirm only approved documentation and `.gitignore` exist. | Verified clean in MP-001, MP-002, and MP-002-G01. | Re-check `git status` on every task. |
-| VER-01 | MP-001 / MP-002 | Node.js `v24.12.0` / npm `11.2.0` compatibility with planned MERN dependencies remains unverified (no packages installed). | Low (Pending Verification) | Open (Pending Future Task) | MP-013, MP-015 | `node --version` (`v24.12.0`) and `npm --version` (`11.2.0`) recorded; no `package.json` exists yet. | Not an implementation failure; scheduled for backend/frontend initialization. | Verify package installation & test runner compatibility in MP-013 and MP-015. |
-| VER-02 | MP-002 | MongoDB (Atlas or local) connectivity and replica-set/transaction support remain unverified. | Low (Pending Verification) | Open (Pending Future Task) | MP-014 | No backend code or DB configuration exists yet. | Not an implementation failure; scheduled for MongoDB integration task. | Verify connection, indexes, and error handling in MP-014. |
+| VER-01 | MP-001 / MP-002 | Node.js `v24.12.0` / npm `11.2.0` compatibility with planned MERN dependencies. | Low (Pending Verification) | Closed (Verified — `MP-013`, `MP-015`) | MP-013, MP-015 | Verified on Node `v24.12.0` & npm `11.2.0`: `backend/` (`express@5.3.0`, `mongoose@9.13.2`, `zod@4.6.7`, `helmet@8.3.0`, `cors@2.8.6`, `express-rate-limit@8.7.5`, `dotenv@18.0.10`, `vitest@5.1.2`, `supertest@7.3.2` — 0 vulnerabilities); `frontend/` (`react@19.3.1`, `vite@8.4.2`, `tailwindcss@4.3.5`, `recharts@3.11.3`, `axios@1.22.0`, `react-router-dom@7.18.7`, `lucide-react@1.89.0`, `@radix-ui/*` — 0 vulnerabilities); `demo-website/` (`react@19.3.1`, `vite@8.4.2`, `tailwindcss@4.3.5` — 0 vulnerabilities). | All Vitest suites, ESLint checks, dev servers, and Vite production builds succeeded on Node `v24.12.0`. | Re-verify when adding Phase 05+ packages (`bcrypt`, `jsonwebtoken`, `socket.io`). |
+| VER-02 | MP-002 | MongoDB Atlas connectivity, database isolation, and multi-document replica-set transaction support. | Low (Pending Verification) | Closed (Verified — `MP-014`) | MP-014 | Live Atlas cluster verified (`marketpulse_dev` ping `{ ok: 1 }`, 9 models, 45 indexes + `GET /health` `db: "connected"`; isolated `marketpulse_test` ping `{ ok: 1 }`, `SAFE-05`, unique index rejections, and controlled multi-document transaction commit + rollback verified with cleanup). | `VER-02` satisfied (`DEC-036`); transactional processing enabled for Phase 05–09. | Re-verify full business TX flows in `MP-020`, `MP-029`, `MP-037`, `MP-039`. |
 | VER-03 | MP-004 | Live hosting feasibility and free-tier constraints on Vercel (2 SPA projects + rewrites, Hobby personal/non-commercial eligibility), Render (15-min spin-down, ~1-min cold start, `wss://` Socket.IO drops on spin-down/deploy, stopped background timers with non-guaranteed on-time reminder generation during inactivity, shared regional outbound CIDRs, 512 MB RAM / 0.1 CPU, ephemeral FS), and MongoDB Atlas Free cluster (500 conns, 100 ops/sec, 512 MB, 10 GB/7d transfer, 30-day inactivity auto-pause, transaction runtime behavior) remain unverified at runtime; cross-origin auth impact (`UD-03`) and spin-down reminder catch-up (`UD-09`) must be checked during design. | Medium (Pending Verification) | Open (Pending Future Tasks) | MP-006 / MP-008 (`UD-03`), MP-009 (`UD-09`), MP-060–MP-062 | Official Render, Vercel, and MongoDB Atlas documentation verified `2026-12-08` with exact URLs and titles in `docs/architecture/high-level-design.md` §5.10 (`MP-004-F01`); live platform deployments and configurations not yet executed. | Scheduled for `MP-060`–`MP-062` (with earlier design dependency checks in `MP-006`/`MP-008`/`MP-009`). | Verify live HTTPS/CORS, SPA rewrites, `wss://` Socket.IO reconnect, Atlas CIDR allowlist, and reminder catch-up sweeps in `MP-060`–`MP-062`. |
 | MP004-R01 | MP-004 (Independent Review) | Public and Private API Routing Boundaries: HLD §5.3 diagram blurred public activity routing (`SEC -> VAL -> AUTH`) and omitted distinct public authentication vs. public ingestion vs. protected staff pipelines. | Medium | Closed (Reviewed & Approved) | MP-004-F01 | Updated HLD §5.2, §5.3 diagram & text, §5.6, and `PROJECT.md` §4 to represent three distinct API pipelines (public auth, public activity/enquiry ingestion without staff JWT/RBAC, protected staff endpoints enforcing AuthN, current role, resource ownership & validation) with common security middleware and centralized error handling. | Independent ChatGPT review passed `MP-004` & `MP-004-F01`; developer explicitly approved closure (recorded in Batch 02-A prompt §1). | Verify three-pipeline diagram/text consistency in `MP-005` (done), `MP-008`, and implementation tasks. |
 | MP004-R02 | MP-004 (Independent Review) | Activity and Intent Scoring Consistency: Workflow E did not address backend crash after activity persistence before scoring/alert completion, retry suppression of unfinished side effects, concurrent score corruption, or honest public API ack semantics. | High | Closed (Reviewed & Approved) | MP-004-F01 | Updated HLD §5.5 Workflow E (Mermaid success/retry/crash-recovery/sweep paths + all 8 architectural invariants + candidate approaches preserved under `UD-06`), §5.7, §5.8, §5.11, §5.13 (`ARCH-R06`), §5.14, `PROJECT.md` §6 M5, and `docs/progress.md` (`MP-037`, `MP-039`, `MP-053`). | Independent ChatGPT review passed `MP-004` & `MP-004-F01`; developer explicitly approved closure (recorded in Batch 02-A prompt §1). | Verify `UD-06` design in `MP-007`/`MP-009` and execute scenarios in `MP-037`, `MP-039`, and `MP-053`. |
@@ -123,11 +126,12 @@ All 12 unresolved questions identified during MP-001 (`UD-01`–`UD-12`), plus `
 | MP009-R01 | Batch 02-B (Independent Review) | Campaign Conversion Metrics: mixed-unit `convertedLeads / totalTargetedCompanies` formula, attribution/date boundaries, and snapshot consistency. | High | Closed (Reviewed & Approved) | Batch 02-B-F01 (`MP-009-F01`) | Finalized `campaignConversionRate = converted attributed leads / total attributed leads × 100` + `accountConversionRate = distinct converted targeted companies / targeted companies × 100` (`0` on zero denominator), `[startDate, endDate]` & snapshot attribution rules (`DEC-033`). | Independent ChatGPT design review passed; developer approved `MP-009-F01`, `DEC-033`, & finding closure (`DEC-032`). | Verify campaign metrics & boundary rules in `MP-042`, `MP-043`. |
 | MP009-R02 | Batch 02-B (Independent Review) | Transaction and Recovery Safety: unverified optimistic recomputation fallback, `VER-02` gating, TX boundaries, duplicate UUID payload conflicts, `202` honesty, and Socket.IO isolation. | High | Closed (Reviewed & Approved) | Batch 02-B-F01 (`MP-007-F01`–`MP-009-F01`) | Removed silent optimistic fallback (`DEC-036`); required `VER-02` TX verification in `MP-014` (block & report alternatives if unavailable); specified pre-TX insert + TX `$setOnInsert` + post-TX Socket.IO, `409 EVENT_ID_PAYLOAD_CONFLICT`, `202` rule, and `intentRecoveryJob`. | Independent ChatGPT design review passed; developer approved `MP-009-F01`, `DEC-036`, & finding closure (`DEC-032`). | Verify `VER-02` in `MP-014` and `SAFE-02`, `SAFE-03`, TX/recovery/conflict tests in `MP-034`, `MP-037`, `MP-039`, `MP-053`. |
 | MP009-R03 | Batch 02-B (Independent Review) | Missing Review Evidence: concise tables required for 8 KPIs, 6 charts, 5 notifications, campaign lifecycle/snapshot rules, lead transitions/terminal behavior, and reminder catch-up/overdue calculation. | Medium | Closed (Reviewed & Approved) | Batch 02-B-F01 (`MP-009-F01`) | Added/verified all six structured tables in `docs/architecture/business-logic-design.md` (§B.5, §C.5, §D.1, §D.2, §E.1–E.3) and aligned `dedupeKey` across `low-level-design.md`; `Lost` reopening policy finalized (`DEC-035`). | Independent ChatGPT design review passed; developer approved `MP-009-F01`, `DEC-035`, & finding closure (`DEC-032`). | Verify `SAFE-06`, `SAFE-07`, and all analytics, lifecycle, reminder, and notification tables in `MP-043`, `MP-048`, `MP-053`. |
+| VER-04 | Batch 03-A (`MP-010`–`MP-012`) | Browser visual inspection & responsive viewport screenshots of `docs/design/preview.html` and Phase 04 shells could not run because Chrome `DevToolsActivePort` (`%LOCALAPPDATA%\Google\Chrome\User Data\DevToolsActivePort`) is absent (`DevToolsActivePort exists: False`). | Low (Pending Visual Inspection) | Open (Deferred in Phase 03 Approval; Unavailable in Phase 04) | Batch 04-A / `MP-057` | Phase 03 developer approval deferred static visual inspection (`DEC-037`); Phase 04 re-checked `DevToolsActivePort` (`False`), keeping `VER-04` open honestly without claiming visual verification. | Recorded honestly per `AGENT.md` §10 & §14; no browser verification claimed. | Run live browser visual inspection during `MP-057` or once Chrome remote debugging is active. |
 | SAFE-01 | Phase 02-G01 (Mandatory Safeguard) | Atomic visitor-to-company binding prevents simultaneous conflicting associations. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-033, MP-034 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `database-design.md`, `api-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify atomic concurrent visitor-to-company binding in `MP-033` and `MP-034`. |
 | SAFE-02 | Phase 02-G01 (Mandatory Safeguard) | Immutable event fingerprint preserves valid retries after anonymous activity linking. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-034, MP-039 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `database-design.md`, `api-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify retry of initially unlinked `eventId` succeeds after `link-visitor` in `MP-034` and `MP-039`. |
 | SAFE-03 | Phase 02-G01 (Mandatory Safeguard) | Failed transaction handlers cannot overwrite activities completed by another worker. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-037, MP-039 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, `database-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify concurrent worker TX failure does not overwrite `'completed'` activity in `MP-037` and `MP-039`. |
 | SAFE-04 | Phase 02-G01 (Mandatory Safeguard) | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-052, MP-053 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, `role-permission-matrix.md`, `api-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify expired or revoked socket sessions receive zero notifications via shared user rooms in `MP-052` and `MP-053`. |
-| SAFE-05 | Phase 02-G01 (Mandatory Safeguard) | Explicit `recordType:user` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | High (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-014, MP-017, MP-020 | Registered in `Phase 02-G01` (`DEC-032`, `DEC-034`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, `database-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify explicit `recordType: 'user'` filters across queries, updates, and aggregations in `MP-014`, `MP-017`, and `MP-020`. |
+| SAFE-05 | Phase 02-G01 (Mandatory Safeguard) | Explicit `recordType:user` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | High (Mandatory Safeguard) | Open (Model Guards & `USER_RECORD_FILTER` Verified in `MP-014`; Service Enforcement Pending `MP-017`/`MP-020`) | MP-014, MP-017, MP-020 | Registered in `Phase 02-G01` (`DEC-032`, `DEC-034`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, `database-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify explicit `recordType: 'user'` filters across queries, updates, and aggregations in `MP-014`, `MP-017`, and `MP-020`. |
 | SAFE-06 | Phase 02-G01 (Mandatory Safeguard) | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | Medium (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-051, MP-053 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `low-level-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify inactivity due-date catch-up or explicit missed-reminder behavior in `MP-051` and `MP-053`. |
 | SAFE-07 | Phase 02-G01 (Mandatory Safeguard) | Preserve `Decimal128` monetary precision through aggregation and API serialization. | Medium (Mandatory Safeguard) | Open (Not Implemented / Not Verified) | MP-029, MP-045 | Registered in `Phase 02-G01` (`DEC-032`) across `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `high-level-design.md`, `database-design.md`, `api-design.md`, and `business-logic-design.md`. Not yet implemented or tested. | Required implementation & verification safeguard (`DEC-032`). | Verify `Decimal128` monetary precision across aggregations and JSON responses in `MP-029` and `MP-045`. |
 
@@ -1214,19 +1218,294 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
 
 ---
 
+## 7G. Batch 03-A Audit Entries (MP-010, MP-011, and MP-012)
+
+> **Verified Phase 02 Checkpoint Evidence**: `git rev-parse HEAD` verified clean at `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a` (`docs(architecture): complete Phase 02 system design and architecture`), matching the approved `Phase 02-G01` checkpoint (`9/65` = `13.85%` approved, `0` Review Pending, `56` Pending prior to Batch 03-A).
+
+### MP-010 — Design System
+
+- **Task ID and Task Name**: MP-010 — Design System (Batch 03-A, Task 1 of 3)
+- **Phase**: Phase 03 — UI/UX Planning
+- **Date and Time**: 2026-12-08 18:45:00 +05:30
+- **Objective**: Study the uploaded AI CRM Dashboard UX/UI reference (`media_1796735163006_4843230c.png`) and supporting design/component references (`jakubkrehel/skills`, `oso95/scroll-world`, `nutlope/hallmark`, `leonxlnx/taste-skill`, `nextlevelbuilder/ui-ux-pro-max-skill`, `shadcn/ui`, `Magic UI`, `Aceternity UI`, `React Bits`, `21st.dev`), and author the complete monochrome MarketPulse Design System (`docs/design/design-system.md`) plus reusable token/component gallery in `docs/design/preview.html`.
+- **Authorized Scope**:
+  - Create `docs/design/design-system.md` and contribute design tokens/components to `docs/design/preview.html`.
+  - Record the monochrome and neutral gray-accent direction in `PROJECT.md`, keeping AA contrast refinements and UI library adoption subject to final visual approval.
+  - Do **not** initialize applications, install npm packages, run external repo scripts, or stage/commit/push.
+- **Starting Branch and Commit**: `main` (clean working tree) @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a` (`Phase 02-G01` verified checkpoint).
+- **Files Inspected**: `AGENT.md`, `PROJECT.md`, `PROJECT DOCUMENTATION.docx.pdf` (all 27 pages), `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `docs/architecture/{high-level-design,low-level-design,role-permission-matrix,database-design,api-design,business-logic-design}.md`, uploaded image `media_1796735163006_4843230c.png`.
+- **Previous Audit Context**: Phase 01 & Phase 02 Approved (`9/65` = `13.85%`); `DEC-001`–`DEC-036` active; `SAFE-01`–`SAFE-07` open.
+- **Approved Decisions**: `DEC-001`–`DEC-036` preserved; developer-directed monochrome & graphite/silver accent baseline applied (exact AA contrast refinements and library additions remain subject to final visual approval).
+- **Requirements Addressed**: `REQ-USA-001`, `REQ-USA-003`, `REQ-USA-005`, `REQ-M5-002`, `REQ-FE-001`, `REQ-EVAL-001`.
+- **Acceptance Criteria**: Original reference-driven monochrome design; graphite (`#525252`) / silver (`#A3A3A3`) accent system; complete Light/Dark tokens with AA contrast check (`#666666` refined canvas-muted text flagged for approval); Inter + `tabular-nums`; 4–8px compact radii (`12px` concentric rail); responsive desktop/tablet/mobile rules; keyboard/focus/reduced-motion rules; customized `shadcn/ui` MIT JS/Vite foundation; all official intent bands (`0–39`, `40–69`, `70–100`) with non-color indicators; loading/empty/error/success/disabled state patterns.
+- **Implementation Summary**: Authored `docs/design/design-system.md` and token/component sections in `docs/design/preview.html`, incorporating web research on MIT/Commons-Clause licenses and JS/Vite compatibility.
+- **Files Created**: `docs/design/design-system.md`, `docs/design/preview.html` (shared Batch 03-A preview).
+- **Files Modified**: `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`.
+- **Files Deleted**: None.
+- **Dependencies Added or Removed**: None (package installation prohibited in Phase 03).
+- **Architecture / API / Database Changes**: None (`DEC-012`–`DEC-036` preserved).
+- **Security Checks**: Verified zero secrets, zero external CDN dependencies or script execution, and `PROJECT DOCUMENTATION.docx.pdf` ignored/unchanged.
+- **Commands Executed**: Baseline `git rev-parse HEAD` / `git status --short`, web research (`search_web`) on skill repos & component libraries, and post-edit PowerShell verification of `182` `REQ-*` IDs, `65+6` tasks, `preview.html` structure, and Git status.
+- **Tests Executed**: Static HTML/CSS/JS/SVG integrity and governance verification scripts (`0` runtime browser tests — Chrome DevTools `DevToolsActivePort` unavailable, tracked as `VER-04`).
+- **Tests Passed / Failed / Not Executed**: Static consistency checks passed; browser inspection (`VER-04`) not executed (`ENOENT` on Chrome `DevToolsActivePort`).
+- **Relevant Sanitized Evidence**: Checkpoint verified at `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; `182` unique `REQ-*` IDs; `9` Approved / `3` Review Pending / `53` Pending = `13.85%`.
+- **Missing Requirements**: None.
+- **Known Issues**: `VER-04` (live Chrome preview check not executed); `HYG-05`, `SEC-01`, `VER-01`–`03` open.
+- **Blockers**: None for `MP-010` review submission; Phase 04 awaits Phase 03 review & approval.
+- **Unverified Assumptions**: Exact AA-refined token `#666666` / `#A3A3A3` visual tuning and `shadcn/ui` Radix primitive installation compatibility (`VER-01` in `MP-015`).
+- **Corrective Actions**: None unless independent review identifies findings.
+- **Git Status**: Branch `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; uncommitted Batch 03-A docs/preview only; zero staged/committed/pushed changes.
+- **Independent Review Status**: Pending (Batch 03-A combined review).
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-011 — Dashboard and Application Wireframes
+
+- **Task ID and Task Name**: MP-011 — Dashboard and Application Wireframes (Batch 03-A, Task 2 of 3)
+- **Phase**: Phase 03 — UI/UX Planning
+- **Date and Time**: 2026-12-08 18:48:00 +05:30
+- **Objective**: Design complete monochrome wireframes, component hierarchies, actions, fields/columns, role visibility, interaction behaviors, responsive layouts, UI states, and approved API mappings for all 13 mandatory MarketPulse pages (`docs/design/application-wireframes.md`) plus interactive Light/Dark/Sidebar/Dashboard/Companies/Company Details/Leads Kanban/Leads Table/Login screens in `docs/design/preview.html`.
+- **Authorized Scope**: Create `docs/design/application-wireframes.md` and CRM views in `docs/design/preview.html`; update `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`; no code initialization or Git commits.
+- **Starting Branch and Commit**: `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`.
+- **Files Inspected**: `docs/design/design-system.md`, `docs/architecture/{low-level-design,role-permission-matrix,database-design,api-design,business-logic-design}.md`, `PROJECT DOCUMENTATION.docx.pdf` (§5–§9, §13).
+- **Previous Audit Context**: `MP-010` completed in Batch 03-A (`Review Pending`).
+- **Approved Decisions**: `DEC-012`–`DEC-036` enforced (`DEC-014` rep-only register, `DEC-015` `managerId` team scope, `DEC-016` `sessionStorage` JWT, `DEC-017` settings inside User Management, `DEC-018` profile `name`/`phone` only, `DEC-024`/`DEC-035` 7 lead stages & reopening, `DEC-026` computed `Overdue`, `DEC-027` INR/IST, `DEC-033` campaign conversion formulas).
+- **Requirements Addressed**: `REQ-UI-001`–`015`, `REQ-M7-001`–`005`, `REQ-M3-006`, `REQ-EVAL-001`.
+- **Acceptance Criteria**: All 13 pages covered with all 9 required subsections; all 8 KPIs and 6 monochrome charts; 4 role-specific dashboard variants; Leads Kanban + Table views with all 7 stages + keyboard stage selector; supported company-only top-header search (no unsupported global search); approved API mappings across every page.
+- **Implementation Summary**: Authored `docs/design/application-wireframes.md` and built interactive monochrome Light/Dark & Collapsed/Expanded rail preview screens in `docs/design/preview.html`.
+- **Files Created**: `docs/design/application-wireframes.md`, `docs/design/preview.html` (CRM screens).
+- **Files Modified**: `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`.
+- **Files Deleted / Dependencies Added**: None.
+- **Architecture / API / Database Changes**: None (strictly adheres to `MP-006`–`MP-009`).
+- **Security Checks**: Verified `Marketing Manager` exclusion from Company Details/Contacts/Leads/Tasks/Sales Rep Performance (`UNC-RBAC-02`), `Register` omitting role selector (`DEC-014`), `Profile` read-only `email`/`role`/`isActive` (`UNC-RBAC-05`), and `Simulated Demo Identity` labeling on activity timelines.
+- **Commands Executed / Tests**: Shared Batch 03-A static verification script (`13` pages, `8` KPIs, `6` charts, API path checks, Git status). Browser visual inspection (`VER-04`) blocked on Chrome `DevToolsActivePort`.
+- **Missing Requirements / Blockers**: None for `MP-011` review submission.
+- **Unverified Assumptions**: `VER-04` live browser rendering check; `VER-01`–`03`.
+- **Corrective Actions**: None unless independent review identifies findings.
+- **Git Status**: Branch `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; zero staged/committed/pushed changes.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-012 — ERP Demonstration Website Design
+
+- **Task ID and Task Name**: MP-012 — ERP Demonstration Website Design (Batch 03-A, Task 3 of 3)
+- **Phase**: Phase 03 — UI/UX Planning
+- **Date and Time**: 2026-12-08 18:50:00 +05:30
+- **Objective**: Design the visually distinct luxury-editorial **JewelERP** public demonstration website (`docs/design/erp-website-design.md`) and its homepage preview inside `docs/design/preview.html`, covering all 5 mandatory pages, functional brochure download, simulated demo-company selector, and Pipeline 2 tracking event contracts.
+- **Authorized Scope**: Create `docs/design/erp-website-design.md` and JewelERP homepage in `docs/design/preview.html`; update `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`; no code initialization or Git commits.
+- **Starting Branch and Commit**: `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`.
+- **Files Inspected**: `docs/design/design-system.md`, `docs/architecture/{high-level-design,low-level-design,api-design,business-logic-design}.md`, `PROJECT DOCUMENTATION.docx.pdf` (§2, §6 M4–M5, §7, §10).
+- **Previous Audit Context**: `MP-010` and `MP-011` completed sequentially in Batch 03-A (`Review Pending`).
+- **Approved Decisions**: `DEC-012`, `DEC-022` (`UD-05`), `DEC-023` (`UD-06`), `DEC-036`, `MP008-R01` (`publicCompanyKey`, HMAC `visitorToken`, anti-relinking, `isSimulatedIdentity`).
+- **Requirements Addressed**: `REQ-M4-001`–`009`, `REQ-UI-014`, `REQ-UI-015`, `REQ-ROLE-005`, `REQ-EVAL-001`.
+- **Acceptance Criteria**: Distinct JewelERP Obsidian/Champagne Gold/Ivory/Stone palette; Inter + proposed Cormorant Garamond serif display; Home/Product/Pricing/About/Contact + Brochure download + public demo selector; selective Magic UI / Aceternity UI / React Bits / Scroll-World light interaction references without 3D/WebGL; all 6 mandatory tracking events mapped to Pipeline 2 APIs; honest educational demo labeling with zero fabricated testimonials or commercial stats.
+- **Implementation Summary**: Authored `docs/design/erp-website-design.md` and JewelERP Homepage section in `docs/design/preview.html`.
+- **Files Created**: `docs/design/erp-website-design.md`, `docs/design/preview.html` (JewelERP homepage).
+- **Files Modified**: `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`.
+- **Files Deleted / Dependencies Added**: None.
+- **Architecture / API / Database Changes**: None (preserves Pipeline 2 public isolation `MP008-R01`).
+- **Security Checks**: Verified zero raw `companyId` or client `intentScore` fields, HMAC `visitorToken` flow, minimal PII in enquiry metadata (`REQ-M4-008`), and zero fabricated customer testimonials or IP-enrichment claims (`REQ-M4-009`).
+- **Commands Executed / Tests**: Shared Batch 03-A static verification script. Browser visual inspection (`VER-04`) blocked on Chrome `DevToolsActivePort`.
+- **Missing Requirements / Blockers**: None for `MP-012` review submission.
+- **Unverified Assumptions**: `VER-04` live browser rendering check; display serif font loading in `MP-032`.
+- **Corrective Actions**: None unless independent review identifies findings.
+- **Git Status**: Branch `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; zero staged/committed/pushed changes.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+---
+
+## 7H. Phase 03 Approval & Batch 04-A Audit Entries (`MP-013`, `MP-014`, `MP-015`, `MP-016`)
+
+> **Phase 03 Explicit Developer Approval (`DEC-037`, `DEC-038`)**: On `2026-12-08`, the developer explicitly approved `MP-010`, `MP-011`, and `MP-012` (`12/65` approved = `18.46%`) while deferring static browser visual inspection (`VER-04` remains Open). Recorded design decisions: `DEC-037` (reference-inspired monochrome MarketPulse UI, `#525252` graphite & `#A3A3A3` silver accents, Light & Dark themes, `#666666` accessibility-refined secondary canvas text, `Inter` typography, customized `shadcn/ui` foundation) and `DEC-038` (JewelERP luxury editorial identity with `Cormorant Garamond` proposed for display headings, CSS-first animations, and selective external component adoption). Uncommitted Phase 03 files preserved without an intermediate Git checkpoint.
+
+### MP-013 — Backend Initialization
+
+- **Task ID and Task Name**: MP-013 — Backend Initialization (Batch 04-A, Task 1 of 4)
+- **Phase**: Phase 04 — Application Initialization
+- **Date and Time**: 2026-12-08 19:08:00 +05:30
+- **Objective**: Normalize secret protection (`.gitignore` `*.env` + sanitized `backend/.env.example` + normalized `backend/.env` preserving `atlas-credentials.env` credentials), verify Node.js `v24.12.0` / npm `11.2.0` dependency compatibility (`VER-01`), and initialize the modular Express backend skeleton (`app.js` separated from `server.js`, Zod env validation, Helmet, CORS allowlist, rate limiters, body limits, centralized error handler, 404 handler, `/health` endpoint, graceful shutdown, sanitized logging, and Vitest + Supertest foundation).
+- **Authorized Scope**:
+  - Update root `.gitignore` (`*.env`) and create `backend/.env.example` + normalized `backend/.env` (never exposing secrets).
+  - Initialize `backend/` structure (`config/`, `models/`, `controllers/`, `routes/`, `middleware/`, `validators/`, `utils/`, `sockets/`, `jobs/`, `tests/`, `app.js`, `server.js`, `package.json`) without implementing Phase 05+ auth or business APIs.
+  - Do not stage, commit, or push.
+- **Starting Branch and Commit**: `main` (tracking `origin/main`) @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a` (with expected uncommitted Phase 03 files + untracked `atlas-credentials.env`).
+- **Files Inspected**: `AGENT.md`, `PROJECT.md`, `.gitignore`, `atlas-credentials.env` (keys & URI structure inspected via non-printing Node script), `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `docs/architecture/{high-level-design,low-level-design,api-design,database-design}.md`.
+- **Previous Audit Context**: Phase 01–03 Approved (`12/65` = `18.46%`); `VER-01`, `VER-02`, `UD-14`, `VER-04` open prior to Phase 04.
+- **Approved Decisions**: `DEC-012` (modular monolith Express/Mongoose/Zod/Helmet/rate-limit/Vitest/Supertest stack), `DEC-032`, `DEC-034`, `DEC-036`, `DEC-037`, `DEC-038`.
+- **Requirements Addressed**: `REQ-BE-001`–`004`, `REQ-API-003`, `REQ-API-004`, `REQ-SEC-005`, `REQ-SEC-006`, `REQ-REL-001`, `REQ-DEL-006`, `REQ-EVAL-002`.
+- **Acceptance Criteria**: All `MP-013` ACs satisfied (`backend/.env` normalized & ignored; `atlas-credentials.env` ignored via `*.env`; `backend/.env.example` sanitized; `VER-01` verified on Node `v24.12.0` / npm `11.2.0`; `app.js` / `server.js` cleanly separated; Helmet, CORS, rate limiters, 100kb JSON limit, 404, centralized error middleware, `/health`, graceful shutdown, redacted logger, and Vitest + Supertest tests passing).
+- **Implementation Summary**: Added `*.env` ignore protection in `.gitignore`, created sanitized `backend/.env.example`, normalized `backend/.env` with `marketpulse_dev` & `marketpulse_test` URIs, initialized `backend/package.json` (`"type": "module"`), `config/{constants,env,cors}.js`, `utils/{AppError,asyncHandler,logger,response,sanitize}.js`, `middleware/{security,rateLimit,notFound,error}.middleware.js`, `routes/{index,health.routes}.js`, `app.js`, `server.js`, `.gitkeep` markers for Phase 05+ folders, and Vitest unit/integration suites.
+- **Files Created**: `backend/package.json`, `backend/package-lock.json`, `backend/.env.example`, `backend/.env` (ignored/untracked), `backend/app.js`, `backend/server.js`, `backend/config/{constants,env,cors}.js`, `backend/middleware/{security,rateLimit,notFound,error}.middleware.js`, `backend/routes/{index,health.routes}.js`, `backend/utils/{AppError,asyncHandler,logger,response,sanitize}.js`, `backend/{controllers,services,validators,sockets,jobs}/.gitkeep`, `backend/tests/unit/appFoundation.test.js`, `backend/tests/integration/healthAndSecurity.test.js`.
+- **Files Modified**: `.gitignore` (`*.env`), `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`.
+- **Files Deleted**: None.
+- **Dependencies Added or Removed**: `backend`: `cors@2.8.6`, `dotenv@18.0.10`, `express@5.3.0`, `express-rate-limit@8.7.5`, `helmet@8.3.0`, `mongoose@9.13.2`, `zod@4.6.7`, devDependencies `supertest@7.3.2`, `vitest@5.1.2` (`0` vulnerabilities).
+- **Architecture Changes**: Express `app.js` factory cleanly decoupled from `server.js` lifecycle (`REQ-BE-004`).
+- **API Changes**: `GET /health` implemented (`{ success: true, data: { status: "ok", db, timestamp } }`); no business/auth APIs added.
+- **Database Changes**: See `MP-014`.
+- **Security Checks**: Verified `git check-ignore -v` matches `*.env` for `.env`, `backend/.env`, `atlas-credentials.env`; verified logger redacts MongoDB URIs, Bearer tokens, and sensitive keys; verified Supertest Helmet headers, CORS `403 CORS_ORIGIN_FORBIDDEN`, `413 PAYLOAD_TOO_LARGE`, `429 RATE_LIMIT_EXCEEDED`, `404 NOT_FOUND`, and zero stack trace leakage in production error mode.
+- **Commands Executed**: `cd backend; npm install`, `cd backend; npm test`, live `node server.js` + `GET http://localhost:5000/health`, `git check-ignore -v`.
+- **Tests Executed**: `backend/tests/unit/appFoundation.test.js` (`8` tests), `backend/tests/integration/healthAndSecurity.test.js` (`3` tests), live `server.js` `/health` check.
+- **Tests Passed**: `11/11` `MP-013` Vitest tests + live `/health` HTTP `200` (`db: "connected"`).
+- **Tests Failed**: `0` on final run (one earlier run hit a transient Atlas TLS handshake alert before re-running cleanly `14/14`).
+- **Tests Not Executed**: Auth/module API tests (Phase 05–12).
+- **Relevant Sanitized Evidence**: `Test Files 3 passed (3)`, `Tests 14 passed (14)` across `MP-013` + `MP-014`; live `GET http://localhost:5000/health` returned `200 {"success":true,"data":{"status":"ok","db":"connected",...}}`.
+- **Missing Requirements**: None for Phase 04 scope.
+- **Known Issues**: `SEC-01` ongoing audit (`MP-055`), `UD-14` externally unconfirmed.
+- **Blockers**: None.
+- **Unverified Assumptions**: `VER-03` live Render hosting constraints (`MP-060`–`MP-062`).
+- **Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; uncommitted Phase 03 & Phase 04 changes preserved; zero staged/committed/pushed changes.
+- **Independent Review Status**: Pending (Batch 04-A combined review).
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-014 — MongoDB Integration
+
+- **Task ID and Task Name**: MP-014 — MongoDB Integration (Batch 04-A, Task 2 of 4)
+- **Phase**: Phase 04 — Application Initialization
+- **Date and Time**: 2026-12-08 19:08:00 +05:30
+- **Objective**: Connect Express backend to existing MongoDB Atlas cluster via Mongoose (`marketpulse_dev` / `marketpulse_test` / `marketpulse_prod` isolation), implement all 9 approved Mongoose models and indexes from `docs/architecture/database-design.md`, verify `SAFE-05` `recordType: 'user'` filtering foundations, and satisfy the mandatory `VER-02` multi-document transaction commit/rollback gate in `marketpulse_test`.
+- **Authorized Scope**: Implement `backend/config/db.js`, `backend/utils/decimal.js`, all 9 models in `backend/models/`, `backend/tests/setup.js`, and live Atlas/transaction tests; preserve `UD-14` as externally unconfirmed; never modify or delete `marketpulse_dev` or `marketpulse_prod` data; no silent non-transactional fallback.
+- **Starting Branch and Commit**: `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`.
+- **Files Inspected**: `docs/architecture/database-design.md`, `docs/architecture/business-logic-design.md`, `docs/AUDIT.md`, `atlas-credentials.env` (keys/URI structure only).
+- **Previous Audit Context**: `MP-007` internal DB design approved (`Phase 02-G01`, `DEC-034`, `DEC-036`); `MP-013` initialized backend foundation.
+- **Approved Decisions**: `DEC-008`, `DEC-012`, `DEC-020`–`DEC-029`, `DEC-031`, `DEC-034`, `DEC-036`.
+- **Requirements Addressed**: `REQ-DB-002`–`012`, `REQ-M2-006`, `REQ-M3-002`, `REQ-M3-006`, `REQ-M3-009`, `REQ-M4-004`, `REQ-M6-002`, `REQ-PERF-003`, `REQ-TEST-005`, `REQ-EVAL-003`.
+- **Acceptance Criteria**: All `MP-014` ACs satisfied (Atlas connection & ping verified on `marketpulse_dev` & `marketpulse_test`; DB isolation enforced; all 9 approved models loaded with exact schemas/indexes; unique constraints enforced; `SAFE-05` `USER_RECORD_FILTER` + hooks tested; `VER-02` TX commit & rollback passed in `marketpulse_test` with full cleanup).
+- **Implementation Summary**: Implemented `backend/config/db.js` (connection/ping/disconnection/DB-name guard/index sync), `backend/utils/decimal.js` (`Decimal128` INR validator/converter), and all 9 models (`User`, `Company`, `Contact`, `Lead`, `Activity`, `Campaign`, `CampaignAccount`, `Task`, `Notification`) plus `models/index.js` and `tests/integration/atlasAndTransactions.test.js`.
+- **Files Created**: `backend/config/db.js`, `backend/utils/decimal.js`, `backend/models/{User,Company,Contact,Lead,Activity,Campaign,CampaignAccount,Task,Notification,index}.js`, `backend/tests/setup.js`, `backend/tests/integration/atlasAndTransactions.test.js`.
+- **Files Modified**: `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`.
+- **Files Deleted**: None.
+- **Dependencies Added or Removed**: `mongoose@9.13.2` (tracked under `backend/package.json`).
+- **Architecture Changes**: Database lifecycle isolated in `config/db.js` (`server.js` connects; `app.js` remains DB-independent).
+- **API Changes**: None (`GET /health` reads `mongoose.connection.readyState`).
+- **Database Changes**: 9 Mongoose models & 45 indexes initialized across `marketpulse_dev` and `marketpulse_test` (`Users`: 6, `Companies`: 7, `Contacts`: 4, `Leads`: 7, `Activities`: 6, `Campaigns`: 3, `CampaignAccounts`: 3, `Tasks`: 5, `Notifications`: 4).
+- **Security Checks**: Verified `Users.passwordHash` & `Users.sessions` use `select: false`; verified `SAFE-05` conditional defaults, `{ settingsKey: 1 }` partial unique singleton, `USER_RECORD_FILTER`, and `find`/`count`/`aggregate` hooks exclude `system_settings`; verified `Decimal128` monetary validation; verified test cleanup leaves `marketpulse_test` clean without touching `marketpulse_dev`.
+- **Commands Executed**: `node` index sync & ping verification on `marketpulse_dev`; `cd backend; npm test` (`atlasAndTransactions.test.js` on `marketpulse_test`).
+- **Tests Executed**: Live `marketpulse_dev` ping + 9-model index sync; Vitest `atlasAndTransactions.test.js` (`3` live Atlas tests) + schema validation unit tests in `appFoundation.test.js`.
+- **Tests Passed**: `marketpulse_dev` ping (`{ ok: 1 }`) & `45` indexes across `9` models; `3/3` live `marketpulse_test` tests (`ping`, `SAFE-05` + unique constraint rejections, and `VER-02` multi-document TX commit + rollback).
+- **Tests Failed**: `0` on final run (one earlier run encountered a transient Atlas TLS handshake alert `tlsv1 alert internal error`, succeeded immediately on retry).
+- **Tests Not Executed**: Full service-layer `SAFE-05` checks across auth/user CRUD (`MP-017`, `MP-020`), `SAFE-01`–`04`, `SAFE-06`–`07` (assigned to Phase 05–12).
+- **Relevant Sanitized Evidence**: `marketpulse_dev` ping `{ ok: 1 }`, `9` models / `45` indexes synced; `marketpulse_test` TX commit updated `Company.intentScore` `55 -> 75` (`High Intent`), persisted `Activity` & `Notification`, while simulated TX failure rolled back both `Activity` insert and `Company.intentScore = 100` leaving `75` intact.
+- **Missing Requirements**: None.
+- **Known Issues**: `VER-02` closed; `SAFE-05` remains open for `MP-017`/`MP-020` service-layer verification; `UD-14` remains externally unconfirmed.
+- **Blockers**: None.
+- **Unverified Assumptions**: `UD-14` external DB submission mechanism; `VER-03` Atlas M0 IP allowlist with Render.
+- **Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; uncommitted changes only.
+- **Independent Review Status**: Pending (Batch 04-A combined review).
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-015 — Frontend Initialization
+
+- **Task ID and Task Name**: MP-015 — Frontend Initialization (Batch 04-A, Task 3 of 4)
+- **Phase**: Phase 04 — Application Initialization
+- **Date and Time**: 2026-12-08 19:08:00 +05:30
+- **Objective**: Initialize both independent JavaScript + Vite + React + Tailwind CSS frontend applications (`frontend/` for private MarketPulse staff workspace and `demo-website/` for public JewelERP editorial showcase) with `@/*` path aliases, `.env.example`, Axios client foundations, semantic design tokens, light/dark theme infrastructure, ESLint config, and compatibility verification (`VER-01`).
+- **Authorized Scope**: Initialize `frontend/` and `demo-website/` using JavaScript (preserving `DEC-012`), approved dependencies only, and separate visual identities; do not implement Phase 05+ auth or business flows.
+- **Starting Branch and Commit**: `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`.
+- **Files Inspected**: `docs/design/design-system.md`, `docs/design/erp-website-design.md`, `docs/design/preview.html`, `docs/architecture/low-level-design.md` (§3–§4).
+- **Previous Audit Context**: Phase 03 approved (`DEC-037`, `DEC-038`); `VER-01` open for `frontend/` and `demo-website/`.
+- **Approved Decisions**: `DEC-012` (JavaScript + Vite + React + Tailwind + React Router + Axios + Recharts + Lucide), `DEC-037`, `DEC-038`.
+- **Requirements Addressed**: `REQ-FE-001`, `REQ-FE-002`, `REQ-SEC-005`, `REQ-SEC-007`, `REQ-DEL-006`, `REQ-EVAL-001`.
+- **Acceptance Criteria**: Both `frontend/` and `demo-website/` initialized in JS + Vite; `@/*` alias configured in `jsconfig.json` & `vite.config.js`; `.env.example` placeholders without secrets; Axios clients isolated (`apiClient` vs `publicApi`); Light/Dark tokens (`frontend/`) & Obsidian/Champagne/Ivory/Stone tokens (`demo-website/`) configured; ESLint & production builds pass (`VER-01` verified).
+- **Implementation Summary**: Created `frontend/` and `demo-website/` manifests, Vite/Tailwind v4 configs, `jsconfig.json` `@/*` aliases, `.env.example` files, ESLint 9 flat configs, `index.html` font & theme-init setups, `src/index.css` token stylesheets, `src/services/api.js` (`frontend/`) and `src/services/publicApi.js` (`demo-website/`).
+- **Files Created**: `frontend/{package.json,package-lock.json,.env.example,jsconfig.json,vite.config.js,eslint.config.js,index.html}`, `frontend/src/{index.css,main.jsx,App.jsx,services/api.js}`, `demo-website/{package.json,package-lock.json,.env.example,jsconfig.json,vite.config.js,eslint.config.js,index.html}`, `demo-website/src/{index.css,main.jsx,App.jsx,services/publicApi.js}`.
+- **Files Modified**: `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`.
+- **Files Deleted**: None.
+- **Dependencies Added or Removed**: `frontend`: `react@19.3.1`, `react-dom@19.3.1`, `react-router-dom@7.18.7`, `axios@1.22.0`, `lucide-react@1.89.0`, `recharts@3.11.3`, `clsx@2.1.1`, `tailwind-merge@3.7.3`, `class-variance-authority@0.7.1`, `@radix-ui/react-{dialog,dropdown-menu,select,slot,tooltip}`, devDependencies `vite@8.4.2`, `@vitejs/plugin-react@5.2.0`, `tailwindcss@4.3.5`, `@tailwindcss/vite@4.3.5`, `eslint@9.39.5`, `@eslint/js@9.39.5`, `eslint-plugin-react-hooks@7.1.1`, `eslint-plugin-react-refresh@0.5.8`, `globals@17.15.0`. `demo-website`: `react@19.3.1`, `react-dom@19.3.1`, `react-router-dom@7.18.7`, `axios@1.22.0`, `lucide-react@1.89.0`, `clsx@2.1.1`, `tailwind-merge@3.7.3`, plus matching Vite/Tailwind/ESLint devDependencies (`0` vulnerabilities in both).
+- **Architecture Changes**: Clean isolation between private `frontend/` SPA and public `demo-website/` SPA (`DEC-012`).
+- **API Changes**: Axios client foundations only; no module endpoints consumed yet.
+- **Database Changes**: None.
+- **Security Checks**: Verified `.env.example` files contain placeholders only (`VITE_API_URL`, `VITE_SOCKET_URL`) with zero secrets; `demo-website` has zero staff JWT or Socket.IO dependencies.
+- **Commands Executed**: `cd frontend; npm install; npm run lint; npm run build`, `cd demo-website; npm install; npm run lint; npm run build`, dev server startup checks on ports `5173` & `5174`.
+- **Tests Executed**: ESLint, Vite production builds, and Vite dev server HTTP 200 startup checks for both apps.
+- **Tests Passed**: `frontend` lint (`0` errors, `0` warnings), `frontend` build (`712ms`), `demo-website` lint (`0` errors, `0` warnings), `demo-website` build (`420ms`), dev servers `200 OK` on `5173` & `5174`.
+- **Tests Failed**: Initial `npm install` failed on non-existent `globals@^25.1.0` and initial `eslint` caught 2 errors + 2 warnings; all fixed and re-verified passing cleanly.
+- **Tests Not Executed**: Live browser visual inspection (`VER-04`, `DevToolsActivePort` unavailable).
+- **Relevant Sanitized Evidence**: Both Vite bundles built (`frontend`: `423.78 kB` JS / `23.61 kB` CSS; `demo-website`: `299.22 kB` JS / `11.43 kB` CSS) and served `HTTP 200`.
+- **Missing Requirements**: None.
+- **Known Issues**: `VER-04` open.
+- **Blockers**: None.
+- **Unverified Assumptions**: `VER-04` live browser rendering & Google Fonts loading offline/online.
+- **Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; uncommitted changes only.
+- **Independent Review Status**: Pending (Batch 04-A combined review).
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-016 — Application Layout and Shared Utilities
+
+- **Task ID and Task Name**: MP-016 — Application Layout and Shared Utilities (Batch 04-A, Task 4 of 4)
+- **Phase**: Phase 04 — Application Initialization
+- **Date and Time**: 2026-12-08 19:08:00 +05:30
+- **Objective**: Implement the MarketPulse application shell (floating collapsible icon rail, expanded sidebar, responsive mobile drawer, minimal top header, theme switch, notification/profile dropdown foundations, `AuthLayout`, `DashboardLayout`, `NotFoundPage`, accessible shared UI primitives, shared utilities, and placeholders for all 13 mandatory pages) and the separate JewelERP public layout, navigation, educational notice, and 5 route placeholders.
+- **Authorized Scope**: Implement layouts, shared components, utilities, and honest Phase 04 route placeholders without fabricating auth, role enforcement, dashboard metrics, or sensitive data.
+- **Starting Branch and Commit**: `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`.
+- **Files Inspected**: `docs/design/design-system.md`, `docs/design/application-wireframes.md`, `docs/design/erp-website-design.md`, `docs/design/preview.html`, `docs/architecture/low-level-design.md`.
+- **Previous Audit Context**: `MP-015` initialized both Vite/React/Tailwind applications cleanly.
+- **Approved Decisions**: `DEC-012`, `DEC-027` (INR/IST formatters), `DEC-037`, `DEC-038`.
+- **Requirements Addressed**: `REQ-UI-001`–`015`, `REQ-FE-002`, `REQ-FE-005`, `REQ-FE-006`, `REQ-M4-001`, `REQ-M4-002`, `REQ-M4-009`, `REQ-USA-001`–`005`, `REQ-EVAL-001`.
+- **Acceptance Criteria**: All `MP-016` ACs satisfied (MarketPulse monochrome light/dark layouts, collapsible floating rail, mobile drawer, top header, reusable accessible primitives, INR/IST/API-error/validation/debounce/pagination/theme utilities, all 13 mandatory page placeholders + 404; JewelERP `DemoLayout` with educational notice, responsive nav/footer, and 5 page placeholders + 404; zero fabricated stats or fake auth).
+- **Implementation Summary**: Implemented `frontend/src/{context,hooks,utils,components/common,components/data,layouts,pages,routes}/*` and `demo-website/src/{layouts,components,pages}/*`.
+- **Files Created**:
+  - `frontend/src/context/{themeContextValue.js,ThemeContext.jsx,toastContextValue.js,ToastContext.jsx}`
+  - `frontend/src/hooks/{useDebounce.js,usePagination.js,useTheme.js,useToast.js}`
+  - `frontend/src/utils/{cn.js,formatters.js,apiError.js,validators.js,theme.js,constants.js}`
+  - `frontend/src/components/common/{Button,Input,Textarea,Select,Dialog,ConfirmDialog,Card,Badge,Skeleton,EmptyState,ErrorAlert,ToastContainer,PagePlaceholder}.jsx`
+  - `frontend/src/components/data/{DataTable,Pagination,SearchInput}.jsx`
+  - `frontend/src/layouts/{navigation.config.js,AuthLayout.jsx,DashboardLayout.jsx}`
+  - `frontend/src/pages/{Login,Register,Dashboard,Companies,CompanyDetails,Contacts,Leads,Campaigns,CampaignDetails,Tasks,Notifications,UserManagement,Profile,NotFound}Page.jsx`
+  - `frontend/src/routes/AppRoutes.jsx`, `frontend/src/features/.gitkeep`
+  - `demo-website/src/utils/cn.js`, `demo-website/src/layouts/DemoLayout.jsx`, `demo-website/src/components/DemoPagePlaceholder.jsx`, `demo-website/src/pages/{Home,Product,Pricing,About,Contact,NotFound}Page.jsx`, `demo-website/src/{context,hooks}/.gitkeep`
+- **Files Modified**: `frontend/src/App.jsx`, `demo-website/src/App.jsx`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`.
+- **Files Deleted**: None.
+- **Dependencies Added or Removed**: None beyond `MP-015`.
+- **Architecture Changes**: Separated `AuthLayout`, `DashboardLayout`, and `DemoLayout` across the two SPAs.
+- **API Changes**: None.
+- **Database Changes**: None.
+- **Security Checks**: Verified zero fake authentication tokens, zero role-bypass claims, zero sensitive CRM data in placeholder pages, and explicit educational demo notice in JewelERP header/footer.
+- **Commands Executed**: `cd frontend; npm run lint; npm run build`, `cd demo-website; npm run lint; npm run build`, plus Vite dev server startup checks.
+- **Tests Executed**: ESLint, Vite builds, dev server startup checks, and utility/route verification.
+- **Tests Passed**: Zero ESLint errors/warnings and clean production builds across both apps.
+- **Tests Failed**: None.
+- **Tests Not Executed**: Live browser visual inspection (`VER-04` unavailable because Chrome `DevToolsActivePort` does not exist).
+- **Relevant Sanitized Evidence**: `frontend` & `demo-website` ESLint + Vite builds passed cleanly after final edits.
+- **Missing Requirements**: None for Phase 04.
+- **Known Issues**: `VER-04` remains open (`DevToolsActivePort` unavailable).
+- **Blockers**: None.
+- **Unverified Assumptions**: `VER-04` live browser rendering.
+- **Corrective Actions**: None.
+- **Git Status**: Branch `main` @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`; uncommitted Phase 03 & Phase 04 changes preserved; zero staged/committed/pushed changes.
+- **Independent Review Status**: Pending (Batch 04-A combined review).
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+---
+
+### Phase 04-G01 — Phase 04 Approval and Combined Phase 03 + Phase 04 Git Checkpoint
+
+- **Task ID and Task Name**: Phase 04-G01 — Phase 04 Approval and Combined Phase 03 + Phase 04 Git Checkpoint (`MP-013`–`MP-016`)
+- **Phase**: Phase 04 — Application Initialization (Approval & Authorized Git Checkpoint Gate)
+- **Date and Time**: 2026-12-08 19:20:00 +05:30
+- **Objective**: Record Phase 04 independent review pass, explicit developer approval of `MP-013` through `MP-016` (`16/65` = `24.62%`, acknowledging `VER-04` remains open), verify secret/PDF/node_modules/dist exclusions and isolated `marketpulse_test` test cleanup, and prepare the authorized combined Phase 03 + Phase 04 Git checkpoint (`feat(foundation): complete UI design and MERN application initialization`) to `origin/main` before starting Phase 05.
+- **Authorized Scope**: Update `PROJECT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, and `docs/AUDIT.md`; stage strictly `.gitignore`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, `docs/design/`, `backend/`, `frontend/`, and `demo-website/` (excluding `atlas-credentials.env`, all `.env`/secret files, `node_modules/`, `dist/`, logs/temp files, and `PROJECT DOCUMENTATION.docx.pdf`); inspect staged diff and secret scan; commit and push to `origin/main`; verify local/remote/tree integrity and carry resulting checkpoint hash into Phase 05 audit entries.
+- **Starting Branch and Commit**: `main` (tracking `origin/main`) @ `6bcf5c9eaeb4c724f595761ccd20477de7a3e52a`.
+- **Approved Decisions**: `DEC-039` (`MP-013`–`MP-016` Approved, `16/65` = `24.62%`, `VER-04` acknowledged open, Git checkpoint authorized).
+- **Independent Review Status**: Passed — Phase 04 independent report review passed.
+- **Developer Approval Status**: Approved (`DEC-039`).
+- **Git Status**: Ready for authorized staging, secret scan, commit (`feat(foundation): complete UI design and MERN application initialization`), and push to `origin/main`; verified hash carried into Phase 05 audit entries.
+
+---
+
 ## 8. Future Task Handoff
 
-- **Last Approved Phase & Tasks**: **Phase 01 Completed** (`MP-001`–`MP-003` Approved) and **Phase 02 Completed and Approved** (`MP-004` + `F01`, `MP-005`, `MP-006`, `MP-007` + `F01`, `MP-008` + `F01`, `MP-009` + `F01` Approved in `Phase 02-G01`; `9/65` mandatory tasks approved = `13.85%`; `0` Review Pending; `56` Pending; `6` Deferred Optional AI tasks).
-- **Phase 03 Status**: **Not Started**.
-- **Repository & Checkpoint State**:
-  - Pre-checkpoint baseline commit: `498ce619173e2e0d66b309b04b7130d47dcffd59`. Authorized Phase 02 Git checkpoint (`docs(architecture): complete Phase 02 system design and architecture`) commits strictly the 11 approved governance and architecture files to `origin/main` (carry the resulting verified commit hash and post-push evidence from the `Phase 02-G01` final report into `Batch 03-A`'s audit entry).
-  - Application development has **not started** (no `package.json`, no `frontend/`, `demo-website/`, or `backend/` directories, no dependencies installed).
-  - Approved decisions recorded: `DEC-001`–`DEC-036`. All Phase 02 review findings (`MP004-R01`–`MP009-R03`) are **Closed (Reviewed & Approved)**.
-- **Open Implementation Safeguards (Not Implemented / Not Verified)**: `SAFE-01` (`MP-033`, `MP-034`), `SAFE-02` (`MP-034`, `MP-039`), `SAFE-03` (`MP-037`, `MP-039`), `SAFE-04` (`MP-052`, `MP-053`), `SAFE-05` (`MP-014`, `MP-017`, `MP-020`), `SAFE-06` (`MP-051`, `MP-053`), `SAFE-07` (`MP-029`, `MP-045`).
-- **Open Verification & Hygiene Items**: `HYG-05` (`MP-063`), `SEC-01` (ongoing/`MP-055`), `VER-01` (`MP-013`/`MP-015`), `VER-02` (`MP-014` — mandatory TX check with no silent unverified fallback per `DEC-036`), `VER-03` (`MP-060`–`MP-062`).
-- **Remaining Unconfirmed / Unresolved Items**: `UD-12` (schedule inconsistency, prior to `MP-060`), `UD-14` (external DB submission remains externally unconfirmed; internal `MP-007` approval does not establish external submission).
-- **Next Planned Batch**: **`Batch 03-A` — `MP-010` (Design System) + `MP-011` (Dashboard and Application Wireframes) + `MP-012` (ERP Demonstration Website Design)** (Phase 03 — UI/UX Planning, `Not started`).
-- **Prerequisites for Batch 03-A**:
-  1. Read `AGENT.md`, `PROJECT.md`, `docs/AUDIT.md`, `docs/progress.md`, `docs/requirements-traceability.md`, and relevant architecture documents (`docs/architecture/*`).
-  2. Carry the verified `Phase 02-G01` commit hash and checkpoint state into `Batch 03-A`'s audit entries.
-  3. Keep Phase 03 strictly within UI/UX planning (`MP-010`, `MP-011`, `MP-012`) without initializing `frontend/`, `demo-website/`, or `backend/` code or altering approved `DEC-001`–`DEC-036` decisions.
+- **Last Approved Phase & Tasks**: **Phase 01–04 Completed and Approved** (`MP-001`–`MP-016` Approved, `16/65` mandatory tasks = `24.62%`, `0` Review Pending, `49` Pending, `6` Deferred Optional AI tasks).
+- **Checkpoint Status**: Authorized combined Phase 03 + Phase 04 Git checkpoint (`feat(foundation): complete UI design and MERN application initialization`) executed immediately following this entry; resulting commit hash carried into `MP-017`–`MP-022`.
+- **Closed Verification Gates**: `VER-01`, `VER-02`.
+- **Open Safeguards & Issues**: `SAFE-01`–`SAFE-07` open (`SAFE-05` continues into `MP-017`/`MP-020`); `VER-04` browser visual inspection acknowledged open; `HYG-05`, `SEC-01`, `VER-03`, `UD-12`, `UD-14` open.
+- **Next Gate**: Execute **Phase 05 (`Batch 05-A`: `MP-017`–`MP-022`)**.

@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketPulse &amp; JewelERP — Phase 03 Static Design Preview</title>
+  <style>
+    :root {
+      /* MarketPulse Light Tokens */
+      --mp-bg-canvas: #F5F5F5;
+      --mp-bg-surface: #FFFFFF;
+      --mp-bg-elevated: #FAFAFA;
+      --mp-bg-hover: #F0F0F0;
+      --mp-bg-selected: #E5E5E5;
+      --mp-primary: #141414;
+      --mp-primary-hover: #2E2E2E;
+      --mp-primary-fg: #FFFFFF;
+      --mp-accent: #525252;
+      --mp-text-primary: #141414;
+      --mp-text-secondary: #737373;
+      --mp-text-muted-canvas: #666666;
+      --mp-border: #E5E5E5;
+      --mp-border-strong: #A3A3A3;
+      --mp-chart-1: #141414;
+      --mp-chart-2: #525252;
+      --mp-chart-3: #737373;
+      --mp-chart-4: #A3A3A3;
+      --mp-chart-5: #E5E5E5;
+      --mp-shadow-rail: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --mp-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.08);
+      /* Semantic Status (Controlled) */
+      --mp-success-bg: #ECFDF5;
+      --mp-success-bd: #A7F3D0;
+      --mp-success-fg: #065F46;
+      --mp-warn-bg: #FFFBEB;
+      --mp-warn-bd: #FDE68A;
+      --mp-warn-fg: #92400E;
+      --mp-danger-bg: #FEF2F2;
+      --mp-danger-bd: #FECACA;
+      --mp-danger-fg: #991B1B;
+      /* JewelERP Tokens */
+      --je-obsidian: #171815;
+      --je-gold: #C5A572;
+      --je-ivory: #F7F4ED;
+      --je-stone: #D8D2C6;
+      --je-muted: #5C584F;
+      /* Radii & Motion */
+      --r-sm: 4px;
+      --r-md: 6px;
+      --r-lg: 8px;
+      --r-rail: 12px;
+      --t-fast: 150ms ease;
+      --t-med: 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    html[data-theme="dark"] {
+      --mp-bg-canvas: #101010;
+      --mp-bg-surface: #191919;
+      --mp-bg-elevated: #242424;
+      --mp-bg-hover: #262626;
+      --mp-bg-selected: #333333;
+      --mp-primary: #F5F5F5;
+      --mp-primary-hover: #E0E0E0;
+      --mp-primary-fg: #141414;
+      --mp-accent: #A3A3A3;
+      --mp-text-primary: #F5F5F5;
+      --mp-text-secondary: #A3A3A3;
+      --mp-text-muted-canvas: #A3A3A3;
+      --mp-border: #303030;
+      --mp-border-strong: #525252;
+      --mp-chart-1: #F5F5F5;
+      --mp-chart-2: #B8B8B8;
+      --mp-chart-3: #8A8A8A;
+      --mp-chart-4: #5C5C5C;
+      --mp-chart-5: #2E2E2E;
+      --mp-shadow-rail: none;
+      --mp-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --mp-success-bg: #052E16;
+      --mp-success-bd: #166534;
+      --mp-success-fg: #6EE7B7;
+      --mp-warn-bg: #291D05;
+      --mp-warn-bd: #854D0E;
+      --mp-danger-bg: #2D0A0A;
+      --mp-danger-bd: #7F1D1D;
+      --mp-danger-fg: #FCA5A5;
+      --mp-warn-fg: #FCD34D;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--mp-bg-canvas);
+      color: var(--mp-text-primary);
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums lining-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    :focus-visible { outline: 2px solid var(--mp-primary); outline-offset: 2px; }
+
+    /* Review Switcher Top Strip (Artifact Inspection Chrome) */
+    .review-bar {
+      position: sticky; top: 0; z-index: 60;
+      background: #141414; color: #F5F5F5;
+      border-bottom: 1px solid #303030;
+      padding: 8px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .review-brand { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: #D4D4D4; display: flex; align-items: center; gap: 8px; }
+    .review-pill { font-size: 11px; padding: 2px 6px; border: 1px solid #404040; border-radius: var(--r-sm); color: #A3A3A3; }
+    .review-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .review-tab {
+      background: transparent; color: #A3A3A3; border: 1px solid transparent;
+      padding: 5px 10px; border-radius: var(--r-md); font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .review-tab:hover { color: #FFFFFF; background: #242424; }
+    .review-tab.active { background: #F5F5F5; color: #141414; }
+    .review-controls { display: flex; align-items: center; gap: 6px; }
+    .ctrl-btn {
+      background: #242424; color: #F5F5F5; border: 1px solid #383838;
+      padding: 5px 10px; border-radius: var(--r-md); font-size: 12px; cursor: pointer;
+    }
+    .ctrl-btn:hover { background: #333333; }
+
+    /* Workspace Shell */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .app-shell {
+      display: flex; gap: 16px; padding: 16px; max-width: 1480px; margin: 0 auto; min-height: calc(100vh - 49px);
+    }
+
+    /* Floating Navigation Rail */
+    .rail {
+      width: 64px; flex-shrink: 0;
+      background: var(--mp-bg-surface); border: 1px solid var(--mp-border);
+      border-radius: var(--r-rail); box-shadow: var(--mp-shadow-rail);
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: width var(--t-med);
+      position: sticky; top: 65px; height: calc(100vh - 81px);
+    }
+    .rail.expanded { width: 224px; }
+    .rail-top { display: flex; flex-direction: column; gap: 16px; }
+    .rail-logo {
+      display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--mp-text-primary);
+    }
+    .logo-mark {
+      width: 38px; height: 38px; border-radius: var(--r-lg); flex-shrink: 0;
+      background: var(--mp-primary); color: var(--mp-primary-fg);
+      display: grid; place-items: center;
+    }
+    .logo-text { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; display: none; }
+    .rail.expanded .logo-text { display: inline; }
+
+    .rail-nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      height: 38px; padding: 0 10px; border-radius: var(--r-md);
+      border: 1px solid var(--mp-border); background: var(--mp-bg-surface); color: var(--mp-text-secondary);
+      display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 500;
+      transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+      position: relative; text-align: left; width: 100%;
+    }
+    .nav-btn:hover { background: var(--mp-bg-hover); color: var(--mp-text-primary); }
+    .nav-btn.active {
+      background: var(--mp-primary); color: var(--mp-primary-fg); border-color: var(--mp-primary);
+    }
+    .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-label { white-space: nowrap; display: none; }
+    .rail.expanded .nav-label { display: inline; }
+    .rail:not(.expanded) .nav-btn { justify-content: center; padding: 0; width: 38px; }
+    .rail-bottom { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+    .rail:not(.expanded) .rail-bottom { align-items: center; }
+
+    .avatar-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: var(--mp-bg-elevated); border: 1px solid var(--mp-border);
+      color: var(--mp-text-primary); font-weight: 600; font-size: 13px;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .rail-user { display: flex; align-items: center; gap: 10px; }
+    .rail-user-meta { display: none; font-size: 12px; line-height: 1.3; overflow: hidden; }
+    .rail.expanded .rail-user-meta { display: block; }
+
+    /* Main Workspace Column */
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+    .topbar {
+      height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid var(--mp-border); padding-bottom: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .mobile-menu-btn {
+      display: none; width: 36px; height: 36px; border-radius: var(--r-md);
+      background: var(--mp-bg-surface); border: 1px solid var(--mp-border); color: var(--mp-text-primary);
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .wordmark { font-weight: 700; font-size: 17px; letter-spacing: -0.03em; color: var(--mp-text-primary); }
+
+    .search-box {
+      flex: 1; max-width: 360px; position: relative;
+    }
+    .search-box svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--mp-text-secondary); width: 15px; height: 15px; pointer-events: none; }
+    .search-input {
+      width: 100%; height: 36px; padding: 0 12px 0 34px;
+      background: var(--mp-bg-surface); border: 1px solid var(--mp-border); border-radius: var(--r-md);
+      color: var(--mp-text-primary); font-size: 13px;
+    }
+    .search-input::placeholder { color: var(--mp-text-secondary); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: var(--r-md);
+      background: var(--mp-bg-surface); border: 1px solid var(--mp-border);
+      color: var(--mp-text-primary); display: grid; place-items: center; cursor: pointer; position: relative;
+    }
+    .icon-btn:hover { background: var(--mp-bg-hover); }
+    .bell-dot {
+      position: absolute; top: 6px; right: 7px; width: 7px; height: 7px;
+      border-radius: 999px; background: var(--mp-primary); border: 1.5px solid var(--mp-bg-surface);
+    }
+
+    /* Page Header */
+    .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .breadcrumb { font-size: 12px; color: var(--mp-text-muted-canvas); margin-bottom: 4px; }
+    .page-title { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+    .page-sub { font-size: 13px; color: var(--mp-text-muted-canvas); margin-top: 2px; }
+    .head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Buttons & Inputs */
+    .btn {
+      height: 36px; padding: 0 14px; border-radius: var(--r-md); font-size: 13px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 7px; cursor: pointer; border: 1px solid transparent;
+      transition: background var(--t-fast), border-color var(--t-fast);
+    }
+    .btn-primary { background: var(--mp-primary); color: var(--mp-primary-fg); }
+    .btn-primary:hover { background: var(--mp-primary-hover); }
+    .btn-secondary { background: var(--mp-bg-surface); color: var(--mp-text-primary); border-color: var(--mp-border); }
+    .btn-secondary:hover { background: var(--mp-bg-hover); }
+    .btn-ghost { background: transparent; color: var(--mp-text-secondary); }
+    .btn-ghost:hover { background: var(--mp-bg-hover); color: var(--mp-text-primary); }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+    .input, .select {
+      height: 36px; padding: 0 10px; border-radius: var(--r-md); font-size: 13px;
+      background: var(--mp-bg-surface); color: var(--mp-text-primary);
+      border: 1px solid var(--mp-border-strong);
+    }
+    .input-err { border-color: var(--mp-danger-fg); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--mp-bg-surface); border: 1px solid var(--mp-border);
+      border-radius: var(--r-lg); padding: 16px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .card-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+    .card-meta { font-size: 12px; color: var(--mp-text-secondary); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kpi-card {
+      background: var(--mp-bg-surface); border: 1px solid var(--mp-border);
+      border-radius: var(--r-lg); padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--mp-text-secondary); margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+    .kpi-sub { font-size: 11px; color: var(--mp-text-secondary); margin-top: 6px; }
+
+    .grid-asym { display: grid; grid-template-columns: 7fr 5fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    /* Progress Bars & Badges */
+    .track { width: 100%; height: 6px; background: var(--mp-bg-selected); border-radius: 3px; overflow: hidden; }
+    .fill { height: 100%; background: var(--mp-accent); border-radius: 3px; }
+    .fill-strong { background: var(--mp-primary); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 7px; border-radius: var(--r-sm); font-size: 11px; font-weight: 500;
+      border: 1px solid var(--mp-border); background: var(--mp-bg-elevated); color: var(--mp-text-primary);
+      white-space: nowrap;
+    }
+    .badge-high { background: var(--mp-primary); color: var(--mp-primary-fg); border-color: var(--mp-primary); }
+    .badge-med { background: var(--mp-warn-bg); color: var(--mp-warn-fg); border-color: var(--mp-warn-bd); }
+    .badge-low { background: var(--mp-bg-elevated); color: var(--mp-text-secondary); border-color: var(--mp-border); }
+    .badge-success { background: var(--mp-success-bg); color: var(--mp-success-fg); border-color: var(--mp-success-bd); }
+    .badge-danger { background: var(--mp-danger-bg); color: var(--mp-danger-fg); border-color: var(--mp-danger-bd); }
+
+    /* Tables */
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .table-wrap { border: 1px solid var(--mp-border); border-radius: var(--r-lg); background: var(--mp-bg-surface); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th {
+      background: var(--mp-bg-elevated); color: var(--mp-text-secondary); font-weight: 500; font-size: 12px;
+      padding: 10px 14px; border-bottom: 1px solid var(--mp-border); white-space: nowrap;
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--mp-border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--mp-bg-hover); }
+
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+      border-top: 1px solid var(--mp-border); font-size: 12px; color: var(--mp-text-secondary);
+    }
+    .page-btns { display: flex; gap: 4px; }
+
+    /* Kanban */
+    .kanban-board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+    .kanban-col {
+      min-width: 224px; flex: 1; background: var(--mp-bg-elevated); border: 1px solid var(--mp-border);
+      border-radius: var(--r-lg); padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .kanban-col-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--mp-border); }
+    .kanban-card {
+      background: var(--mp-bg-surface); border: 1px solid var(--mp-border); border-radius: var(--r-md);
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+
+    /* Timeline */
+    .timeline { display: flex; flex-direction: column; gap: 12px; border-left: 1px solid var(--mp-border); margin-left: 8px; padding-left: 16px; }
+    .tl-item { position: relative; }
+    .tl-dot {
+      position: absolute; left: -21px; top: 4px; width: 9px; height: 9px; border-radius: 999px;
+      background: var(--mp-primary); border: 2px solid var(--mp-bg-surface);
+    }
+
+    /* Login View */
+    .auth-wrap {
+      min-height: calc(100vh - 49px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%; max-width: 400px; background: var(--mp-bg-surface); border: 1px solid var(--mp-border);
+      border-radius: var(--r-lg); padding: 28px; box-shadow: var(--mp-shadow-pop);
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--mp-text-primary); }
+
+    /* JewelERP Distinct Editorial Styles */
+    .je-root { background: var(--je-ivory); color: var(--je-obsidian); min-height: calc(100vh - 49px); }
+    .je-demo-bar {
+      background: var(--je-obsidian); color: var(--je-ivory); padding: 9px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
+    }
+    .je-demo-tag { border: 1px solid var(--je-gold); color: var(--je-gold); padding: 2px 8px; border-radius: 3px; font-size: 11px; letter-spacing: 0.04em; }
+    .je-header {
+      border-bottom: 1px solid var(--je-stone); padding: 18px 32px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      max-width: 1280px; margin: 0 auto;
+    }
+    .je-serif { font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
+    .je-logo { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: var(--je-obsidian); }
+    .je-nav { display: flex; gap: 22px; font-size: 13px; color: var(--je-muted); }
+    .je-nav span { cursor: pointer; }
+    .je-nav span.active { color: var(--je-obsidian); font-weight: 600; border-bottom: 1px solid var(--je-gold); padding-bottom: 2px; }
+    .je-btn-dark { background: var(--je-obsidian); color: var(--je-ivory); border: 1px solid var(--je-obsidian); padding: 10px 18px; font-size: 13px; font-weight: 500; border-radius: 4px; cursor: pointer; }
+    .je-btn-gold { background: transparent; color: var(--je-obsidian); border: 1px solid var(--je-gold); padding: 10px 18px; font-size: 13px; font-weight: 500; border-radius: 4px; cursor: pointer; }
+    .je-hero { max-width: 1280px; margin: 0 auto; padding: 56px 32px; display: grid; grid-template-columns: 7fr 5fr; gap: 40px; align-items: center; }
+    .je-eyebrow { font-size: 11px; letter-spacing: 0.14em; color: var(--je-muted); text-transform: uppercase; margin-bottom: 14px; }
+    .je-h1 { font-size: 46px; line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 16px; }
+    .je-panel-dark { background: var(--je-obsidian); color: var(--je-ivory); padding: 28px; border-radius: 6px; border: 1px solid #2D2E28; }
+    .je-pillars { max-width: 1280px; margin: 0 auto; padding: 0 32px 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .je-card { border: 1px solid var(--je-stone); padding: 22px; border-radius: 4px; background: #FAF8F3; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-asym, .grid-3, .je-hero, .je-pillars { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      .app-shell { padding: 12px; gap: 0; }
+      .rail { display: none; }
+      .rail.mobile-open {
+        display: flex; position: fixed; left: 12px; top: 60px; bottom: 12px; z-index: 80;
+        width: 224px; height: auto; box-shadow: var(--mp-shadow-pop);
+      }
+      .rail.mobile-open .logo-text, .rail.mobile-open .nav-label, .rail.mobile-open .rail-user-meta { display: inline; }
+      .mobile-menu-btn { display: inline-flex; }
+      .kpi-grid, .grid-2 { grid-template-columns: 1fr; }
+      .search-box { max-width: none; }
+      .je-header, .je-hero, .je-pillars { padding-left: 16px; padding-right: 16px; }
+      .je-h1 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Design Review Switcher -->
+  <div class="review-bar">
+    <div class="review-brand">
+      <span>MarketPulse Phase 03 Preview</span>
+      <span class="review-pill">Illustrative Data Only</span>
+    </div>
+    <div class="review-tabs" role="tablist" aria-label="Preview Screens">
+      <button class="review-tab active" data-screen="dashboard" role="tab" aria-selected="true">Dashboard</button>
+      <button class="review-tab" data-screen="companies" role="tab">Companies</button>
+      <button class="review-tab" data-screen="company-details" role="tab">Company Details</button>
+      <button class="review-tab" data-screen="leads-kanban" role="tab">Leads Kanban</button>
+      <button class="review-tab" data-screen="leads-table" role="tab">Leads Table</button>
+      <button class="review-tab" data-screen="login" role="tab">Login</button>
+      <button class="review-tab" data-screen="jewelerp" role="tab">JewelERP Home</button>
+      <button class="review-tab" data-screen="tokens" role="tab">Tokens &amp; Components</button>
+    </div>
+    <div class="review-controls">
+      <button class="ctrl-btn" id="themeToggleBtn" type="button">Theme: Light</button>
+      <button class="ctrl-btn" id="railToggleBtn" type="button">Sidebar: Collapsed</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       WORKSPACE SCREENS (DASHBOARD / COMPANIES / DETAILS / LEADS)
+       ========================================================= -->
+  <div id="workspaceShell" class="app-shell">
+    <!-- Floating Monochrome Rail -->
+    <aside class="rail" id="sidebarRail" aria-label="Primary Workspace Navigation">
+      <div class="rail-top">
+        <a href="#dashboard" class="rail-logo" onclick="switchScreen('dashboard');return false;">
+          <div class="logo-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <span class="logo-text">marketpulse.</span>
+        </a>
+
+        <nav class="rail-nav">
+          <button class="nav-btn active" data-nav="dashboard" title="Dashboard" aria-label="Dashboard" aria-current="page" onclick="switchScreen('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-btn" data-nav="companies" title="Companies" aria-label="Companies" onclick="switchScreen('companies')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            <span class="nav-label">Companies</span>
+          </button>
+          <button class="nav-btn" data-nav="company-details" title="Company Details" aria-label="Company Details" onclick="switchScreen('company-details')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 13v.01"/><path d="M9 17v.01"/></svg>
+            <span class="nav-label">Company Details</span>
+          </button>
+          <button class="nav-btn" data-nav="leads-kanban" title="Leads (Kanban)" aria-label="Leads" onclick="switchScreen('leads-kanban')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span class="nav-label">Leads Pipeline</span>
+          </button>
+          <button class="nav-btn" title="Campaigns" aria-label="Campaigns" onclick="switchScreen('tokens')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <span class="nav-label">Campaigns</span>
+          </button>
+          <button class="nav-btn" title="Tasks" aria-label="Tasks" onclick="switchScreen('leads-table')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+            <span class="nav-label">Tasks &amp; Table</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rail-bottom">
+        <button class="nav-btn" title="Toggle Sidebar" aria-label="Expand or collapse sidebar" onclick="toggleRail()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          <span class="nav-label">Collapse Rail</span>
+        </button>
+        <div class="rail-user">
+          <button class="avatar-btn" type="button" title="Gaurav · Admin">G</button>
+          <div class="rail-user-meta">
+            <div style="font-weight:600;">Gaurav G.</div>
+            <div style="color:var(--mp-text-secondary);">Admin</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-col">
+      <!-- Minimal Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" type="button" aria-label="Open Navigation" onclick="toggleMobileRail()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <span class="wordmark">marketpulse.</span>
+        </div>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" type="search" placeholder="Search companies..." aria-label="Search companies" />
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-btn" type="button" aria-label="Notifications (3 unread)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-dot"></span>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Switch Light or Dark Theme" onclick="toggleTheme()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+          <button class="avatar-btn" type="button" aria-label="Profile Menu">G</button>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD SCREEN (All 8 KPIs + All 6 Monochrome Charts) -->
+      <section class="screen active" id="screen-dashboard">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <div class="breadcrumb">Workspace / Overview · Admin Scope</div>
+            <h1 class="page-title">Account overview</h1>
+            <p class="page-sub">Monitor buying signals, lead conversion, and INR revenue pipeline.</p>
+          </div>
+          <div class="head-actions">
+            <select class="select" aria-label="Analytics timeframe">
+              <option>Last 6 months (IST)</option>
+              <option>Last 12 months (IST)</option>
+            </select>
+            <button class="btn btn-primary" type="button">+ Add Company</button>
+          </div>
+        </div>
+
+        <!-- 8 Mandatory KPIs (2x4 Compact Grid) -->
+        <div class="kpi-grid" style="margin-bottom:12px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Total companies</div>
+            <div class="kpi-val tabular">128</div>
+            <div class="kpi-sub">Active jewellery accounts</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total contacts</div>
+            <div class="kpi-val tabular">342</div>
+            <div class="kpi-sub">Linked decision makers</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total leads</div>
+            <div class="kpi-val tabular">84</div>
+            <div class="kpi-sub">Across 7 pipeline stages</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">High intent accounts</div>
+            <div class="kpi-val tabular">18</div>
+            <div class="kpi-sub">Intent score 70–100</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active campaigns</div>
+            <div class="kpi-val tabular">4</div>
+            <div class="kpi-sub">Snapshot audiences locked</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Converted leads</div>
+            <div class="kpi-val tabular">21</div>
+            <div class="kpi-sub">Closed-won opportunities</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Conversion rate</div>
+            <div class="kpi-val tabular">25.0%</div>
+            <div class="kpi-sub">Converted / total leads</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Revenue pipeline</div>
+            <div class="kpi-val tabular">&#8377;18.50L</div>
+            <div class="kpi-sub">Open leads (INR Decimal128)</div>
+          </div>
+        </div>
+
+        <!-- Asymmetric Analytics Row 1: Monthly Lead Gen + Buying Intent Donut -->
+        <div class="grid-asym" style="margin-bottom:12px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Monthly lead generation</div>
+                <div class="card-meta">IST calendar months · Total vs Converted</div>
+              </div>
+              <div style="display:flex;gap:12px;font-size:11px;color:var(--mp-text-secondary);">
+                <span>&#9632; Total Leads</span>
+                <span style="opacity:0.6;">&#9632; Converted</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 540 165" width="100%" height="165" role="img" aria-label="Monthly lead generation bar chart Jul to Dec">
+              <line x1="20" y1="25" x2="520" y2="25" stroke="var(--mp-border)" stroke-width="1"/>
+              <line x1="20" y1="65" x2="520" y2="65" stroke="var(--mp-border)" stroke-width="1"/>
+              <line x1="20" y1="105" x2="520" y2="105" stroke="var(--mp-border)" stroke-width="1"/>
+              <line x1="20" y1="140" x2="520" y2="140" stroke="var(--mp-border)" stroke-width="1"/>
+              <!-- Jul -->
+              <rect x="42" y="92" width="22" height="48" rx="3" fill="var(--mp-chart-1)"/>
+              <rect x="68" y="118" width="14" height="22" rx="3" fill="var(--mp-chart-4)"/>
+              <text x="61" y="156" font-size="11" fill="var(--mp-text-secondary)" text-anchor="middle">Jul</text>
+              <!-- Aug -->
+              <rect x="122" y="64" width="22" height="76" rx="3" fill="var(--mp-chart-1)"/>
+              <rect x="148" y="102" width="14" height="38" rx="3" fill="var(--mp-chart-4)"/>
+              <text x="141" y="156" font-size="11" fill="var(--mp-text-secondary)" text-anchor="middle">Aug</text>
+              <!-- Sep -->
+              <rect x="202" y="84" width="22" height="56" rx="3" fill="var(--mp-chart-1)"/>
+              <rect x="228" y="114" width="14" height="26" rx="3" fill="var(--mp-chart-4)"/>
+              <text x="221" y="156" font-size="11" fill="var(--mp-text-secondary)" text-anchor="middle">Sep</text>
+              <!-- Oct -->
+              <rect x="282" y="48" width="22" height="92" rx="3" fill="var(--mp-chart-1)"/>
+              <rect x="308" y="92" width="14" height="48" rx="3" fill="var(--mp-chart-4)"/>
+              <text x="301" y="156" font-size="11" fill="var(--mp-text-secondary)" text-anchor="middle">Oct</text>
+              <!-- Nov -->
+              <rect x="362" y="68" width="22" height="72" rx="3" fill="var(--mp-chart-1)"/>
+              <rect x="388" y="104" width="14" height="36" rx="3" fill="var(--mp-chart-4)"/>
+              <text x="381" y="156" font-size="11" fill="var(--mp-text-secondary)" text-anchor="middle">Nov</text>
+              <!-- Dec -->
+              <rect x="442" y="34" width="22" height="106" rx="3" fill="var(--mp-chart-1)"/>
+              <rect x="468" y="82" width="14" height="58" rx="3" fill="var(--mp-chart-4)"/>
+              <text x="461" y="156" font-size="11" fill="var(--mp-text-secondary)" text-anchor="middle">Dec</text>
+            </svg>
+          </div>
+
+          <!-- Chart 2: Companies by Industry (Monochrome Segmented Ring) -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Companies by industry</div>
+                <div class="card-meta">128 active accounts</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-around;gap:14px;padding-top:6px;">
+              <svg viewBox="0 0 140 140" width="136" height="136" role="img" aria-label="Companies by industry donut chart">
+                <circle cx="70" cy="70" r="52" fill="none" stroke="var(--mp-chart-5)" stroke-width="18"/>
+                <circle cx="70" cy="70" r="52" fill="none" stroke="var(--mp-chart-1)" stroke-width="18" stroke-dasharray="190 327" transform="rotate(-90 70 70)"/>
+                <circle cx="70" cy="70" r="52" fill="none" stroke="var(--mp-chart-2)" stroke-width="18" stroke-dasharray="85 327" stroke-dashoffset="-190" transform="rotate(-90 70 70)"/>
+                <text x="70" y="75" text-anchor="middle" font-size="22" font-weight="700" fill="var(--mp-text-primary)" class="tabular">128</text>
+              </svg>
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--mp-chart-1);display:inline-block;"></span><span>Jewellery Mfg (74)</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--mp-chart-2);display:inline-block;"></span><span>Retail Chains (34)</span></div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:2px;background:var(--mp-chart-5);border:1px solid var(--mp-border-strong);display:inline-block;"></span><span>Bullion Wholesale (20)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Row 2: Leads by Status + Campaign Performance + Sales Rep Performance -->
+        <div class="grid-3" style="margin-bottom:12px;">
+          <!-- Chart 3: Leads by Status -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Leads by status</div>
+              <span class="card-meta">7 stages</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
+              <div style="display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:8px;"><span>New</span><div class="track"><div class="fill fill-strong" style="width:45%"></div></div><span class="tabular" style="text-align:right">14</span></div>
+              <div style="display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:8px;"><span>Contacted</span><div class="track"><div class="fill" style="width:38%"></div></div><span class="tabular" style="text-align:right">12</span></div>
+              <div style="display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:8px;"><span>Qualified</span><div class="track"><div class="fill fill-strong" style="width:52%"></div></div><span class="tabular" style="text-align:right">16</span></div>
+              <div style="display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:8px;"><span>Proposal</span><div class="track"><div class="fill" style="width:30%"></div></div><span class="tabular" style="text-align:right">9</span></div>
+              <div style="display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:8px;"><span>Negotiation</span><div class="track"><div class="fill" style="width:22%"></div></div><span class="tabular" style="text-align:right">7</span></div>
+              <div style="display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:8px;"><span>Converted</span><div class="track"><div class="fill fill-strong" style="width:68%"></div></div><span class="tabular" style="text-align:right">21</span></div>
+              <div style="display:grid;grid-template-columns:86px 1fr 28px;align-items:center;gap:8px;"><span>Lost</span><div class="track"><div class="fill" style="width:16%;opacity:0.45;"></div></div><span class="tabular" style="text-align:right">5</span></div>
+            </div>
+          </div>
+
+          <!-- Chart 4: Campaign Performance -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Campaign performance</div>
+              <span class="card-meta">Enquiries vs Conv.</span>
+            </div>
+            <svg viewBox="0 0 280 145" width="100%" height="145" role="img" aria-label="Campaign performance grouped bar chart">
+              <line x1="10" y1="115" x2="270" y2="115" stroke="var(--mp-border)"/>
+              <rect x="28" y="36" width="18" height="79" rx="2" fill="var(--mp-chart-2)"/>
+              <rect x="50" y="68" width="18" height="47" rx="2" fill="var(--mp-chart-1)"/>
+              <text x="48" y="132" font-size="10" fill="var(--mp-text-secondary)" text-anchor="middle">Q4 India</text>
+
+              <rect x="115" y="54" width="18" height="61" rx="2" fill="var(--mp-chart-2)"/>
+              <rect x="137" y="84" width="18" height="31" rx="2" fill="var(--mp-chart-1)"/>
+              <text x="135" y="132" font-size="10" fill="var(--mp-text-secondary)" text-anchor="middle">Bullion</text>
+
+              <rect x="202" y="62" width="18" height="53" rx="2" fill="var(--mp-chart-2)"/>
+              <rect x="224" y="91" width="18" height="24" rx="2" fill="var(--mp-chart-1)"/>
+              <text x="222" y="132" font-size="10" fill="var(--mp-text-secondary)" text-anchor="middle">Retail</text>
+            </svg>
+          </div>
+
+          <!-- Chart 5: Sales Representative Performance -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Sales rep performance</div>
+              <span class="card-meta">Conv. &amp; Pipeline</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:11px;font-size:12px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Asha Mehta</span><span class="tabular">9 conv · &#8377;7.20L</span></div>
+                <div class="track"><div class="fill fill-strong" style="width:82%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Rohan Kulkarni</span><span class="tabular">7 conv · &#8377;6.10L</span></div>
+                <div class="track"><div class="fill" style="width:66%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Neha Nair</span><span class="tabular">5 conv · &#8377;5.20L</span></div>
+                <div class="track"><div class="fill" style="width:52%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 6: High-Intent Companies (Priority Accounts) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">High-intent companies</div>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="switchScreen('companies')">View all &rarr;</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div style="display:grid;grid-template-columns:220px 1fr 42px 110px;align-items:center;gap:14px;">
+              <a href="#details" style="color:var(--mp-text-primary);font-weight:500;text-decoration:none;" onclick="switchScreen('company-details');return false;">Aurora Jewels</a>
+              <div class="track"><div class="fill fill-strong" style="width:94%"></div></div>
+              <span class="tabular" style="font-weight:600;text-align:right;">94</span>
+              <span class="badge badge-high">High intent</span>
+            </div>
+            <div style="display:grid;grid-template-columns:220px 1fr 42px 110px;align-items:center;gap:14px;">
+              <span style="font-weight:500;">Royal Gold Manufacturing</span>
+              <div class="track"><div class="fill fill-strong" style="width:85%"></div></div>
+              <span class="tabular" style="font-weight:600;text-align:right;">85</span>
+              <span class="badge badge-high">High intent</span>
+            </div>
+            <div style="display:grid;grid-template-columns:220px 1fr 42px 110px;align-items:center;gap:14px;">
+              <span style="font-weight:500;">ABC Jewellery Pvt Ltd</span>
+              <div class="track"><div class="fill fill-strong" style="width:80%"></div></div>
+              <span class="tabular" style="font-weight:600;text-align:right;">80</span>
+              <span class="badge badge-high">High intent</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. COMPANIES SCREEN -->
+      <section class="screen" id="screen-companies">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <div class="breadcrumb">Workspace / Companies</div>
+            <h1 class="page-title">Companies</h1>
+            <p class="page-sub">Search, filter, and sort target jewellery accounts by buying intent and INR revenue.</p>
+          </div>
+          <button class="btn btn-primary" type="button">+ Add Company</button>
+        </div>
+
+        <div class="card" style="padding:12px 14px;margin-bottom:12px;">
+          <div class="filter-bar" style="margin-bottom:0;">
+            <input class="input" style="min-width:200px;flex:1;" type="search" placeholder="Filter by company name..." aria-label="Filter companies by name" />
+            <select class="select" aria-label="Industry filter"><option>Industry: All</option><option>Jewellery</option><option>Bullion</option></select>
+            <select class="select" aria-label="Location filter"><option>Location: All</option><option>Mumbai</option><option>Surat</option><option>Jaipur</option></select>
+            <select class="select" aria-label="Size filter"><option>Size: All</option><option>Small</option><option>Medium</option><option>Large</option></select>
+            <select class="select" aria-label="Status filter"><option>Status: All</option><option>Prospect</option><option>Customer</option><option>Inactive</option></select>
+            <select class="select" aria-label="Sort companies"><option>Sort: Intent Score (Desc)</option><option>Annual Revenue (Desc)</option></select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Company Name</th><th>Industry</th><th>Location</th><th>Size</th><th>Annual Revenue</th><th>Status</th><th>Intent Score</th><th>Assigned Rep</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Aurora Jewels</strong><div class="card-meta">aurorajewels.example</div></td>
+                <td>Jewellery</td><td>Mumbai</td><td>Large</td><td class="tabular">&#8377;45,00,000</td>
+                <td><span class="badge badge-success">Customer</span></td>
+                <td><span class="badge badge-high tabular">94 · High Intent</span></td>
+                <td>Asha Mehta</td>
+                <td><button class="btn btn-secondary btn-sm" type="button" onclick="switchScreen('company-details')">Details</button></td>
+              </tr>
+              <tr>
+                <td><strong>Royal Gold Manufacturing</strong><div class="card-meta">royalgold.example</div></td>
+                <td>Jewellery</td><td>Surat</td><td>Medium</td><td class="tabular">&#8377;28,50,000</td>
+                <td><span class="badge">Prospect</span></td>
+                <td><span class="badge badge-high tabular">85 · High Intent</span></td>
+                <td>Rohan Kulkarni</td>
+                <td><button class="btn btn-secondary btn-sm" type="button" onclick="switchScreen('company-details')">Details</button></td>
+              </tr>
+              <tr>
+                <td><strong>Kundan Heritage Crafts</strong><div class="card-meta">kundancrafts.example</div></td>
+                <td>Jewellery</td><td>Jaipur</td><td>Medium</td><td class="tabular">&#8377;19,00,000</td>
+                <td><span class="badge">Prospect</span></td>
+                <td><span class="badge badge-med tabular">55 · Medium Intent</span></td>
+                <td>Neha Nair</td>
+                <td><button class="btn btn-secondary btn-sm" type="button">Details</button></td>
+              </tr>
+              <tr>
+                <td><strong>Mehta Silver House</strong><div class="card-meta">mehtasilver.example</div></td>
+                <td>Bullion</td><td>Rajkot</td><td>Small</td><td class="tabular">&#8377;9,20,000</td>
+                <td><span class="badge">Prospect</span></td>
+                <td><span class="badge badge-low tabular">25 · Low Intent</span></td>
+                <td>Unassigned</td>
+                <td><button class="btn btn-secondary btn-sm" type="button">Assign</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <span class="tabular">Showing 1–4 of 128 companies</span>
+            <div class="page-btns">
+              <button class="btn btn-secondary btn-sm" type="button" disabled>Prev</button>
+              <button class="btn btn-primary btn-sm" type="button">1</button>
+              <button class="btn btn-secondary btn-sm" type="button">2</button>
+              <button class="btn btn-secondary btn-sm" type="button">Next</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. COMPANY DETAILS SCREEN -->
+      <section class="screen" id="screen-company-details">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <div class="breadcrumb"><a href="#companies" style="color:inherit;text-decoration:none;" onclick="switchScreen('companies');return false;">&larr; Companies</a> / Aurora Jewels</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px;">
+              <h1 class="page-title">Aurora Jewels</h1>
+              <span class="badge badge-success">Customer</span>
+              <span class="badge badge-high tabular">94 · High Intent</span>
+            </div>
+            <p class="page-sub">Assigned Rep: Asha Mehta · Mumbai, India · Created 01 Dec 2026 IST</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-secondary" type="button">Edit</button>
+            <button class="btn btn-secondary" type="button">Assign Rep</button>
+            <button class="btn btn-secondary" type="button">Archive</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Account summary</div></div>
+            <div style="display:grid;grid-template-columns:130px 1fr;row-gap:8px;font-size:13px;">
+              <span class="card-meta">Website</span><span>https://aurorajewels.example</span>
+              <span class="card-meta">Industry</span><span>Jewellery Manufacturing</span>
+              <span class="card-meta">Company Size</span><span>Large (240 employees)</span>
+              <span class="card-meta">Annual Revenue</span><span class="tabular">&#8377;45,00,000 (INR)</span>
+              <span class="card-meta">Demo Key</span><span class="mono" style="font-size:12px;">demo-aurora-jewels</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Buying intent breakdown</div>
+              <span class="badge badge-high tabular">94 / 100</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;padding:6px 8px;background:var(--mp-bg-elevated);border-radius:4px;"><span>Homepage (+5)</span><strong class="tabular">2 &times; = 10</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 8px;background:var(--mp-bg-elevated);border-radius:4px;"><span>Product (+10)</span><strong class="tabular">2 &times; = 20</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 8px;background:var(--mp-bg-elevated);border-radius:4px;"><span>Pricing (+20)</span><strong class="tabular">1 &times; = 20</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 8px;background:var(--mp-bg-elevated);border-radius:4px;"><span>Brochure (+15)</span><strong class="tabular">1 &times; = 15</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 8px;background:var(--mp-bg-elevated);border-radius:4px;"><span>Enquiry (+30)</span><strong class="tabular">1 &times; = 30</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 8px;background:var(--mp-bg-elevated);border-radius:4px;"><span>Repeated (+10)</span><strong class="tabular">0 &times; = 0</strong></div>
+            </div>
+            <div class="card-meta tabular" style="margin-top:10px;">Raw total: 95 · Capped max: 100 · Classification: High Intent (70–100)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Website activity timeline (5 events)</div>
+            <span class="badge">Simulated Demo Identity</span>
+          </div>
+          <div class="timeline">
+            <div class="tl-item">
+              <span class="tl-dot"></span>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+                <div><strong>Contact Form Submission (+30)</strong> · <span class="mono" style="font-size:12px;">/contact</span></div>
+                <span class="card-meta tabular">08 Dec 2026, 17:40 IST</span>
+              </div>
+              <div class="card-meta" style="margin-top:4px;">Enquiry from Rahul Sharma · <button class="btn btn-primary btn-sm" type="button" style="margin-left:6px;">Convert to Lead</button></div>
+            </div>
+            <div class="tl-item">
+              <span class="tl-dot"></span>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+                <div><strong>Pricing Page Visit (+20)</strong> · <span class="mono" style="font-size:12px;">/pricing</span></div>
+                <span class="card-meta tabular">08 Dec 2026, 17:36 IST</span>
+              </div>
+            </div>
+            <div class="tl-item">
+              <span class="tl-dot"></span>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+                <div><strong>Brochure Download (+15)</strong> · <span class="mono" style="font-size:12px;">jewellery-erp-brochure.pdf</span></div>
+                <span class="card-meta tabular">08 Dec 2026, 17:33 IST</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LEADS KANBAN SCREEN -->
+      <section class="screen" id="screen-leads-kanban">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <div class="breadcrumb">Workspace / Leads</div>
+            <h1 class="page-title">Leads pipeline</h1>
+            <p class="page-sub">All 7 official stages with keyboard-accessible stage transitions.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary btn-sm" type="button" onclick="switchScreen('leads-kanban')">Kanban</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="switchScreen('leads-table')">Table</button>
+            <button class="btn btn-primary" type="button">+ New Lead</button>
+          </div>
+        </div>
+
+        <div class="kanban-board">
+          <div class="kanban-col">
+            <div class="kanban-col-head"><strong>New</strong><span class="badge tabular">2 · &#8377;5.5L</span></div>
+            <div class="kanban-card">
+              <strong style="font-size:13px;">Factory ERP Rollout</strong>
+              <span class="card-meta">Aurora Jewels · Asha M.</span>
+              <span class="tabular" style="font-weight:600;">&#8377;3,50,000</span>
+              <select class="select" style="height:28px;font-size:11px;" aria-label="Move Factory ERP Rollout stage"><option>Move stage...</option><option>Contacted</option><option>Qualified</option><option>Lost</option></select>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><strong>Contacted</strong><span class="badge tabular">1 · &#8377;2.2L</span></div>
+            <div class="kanban-card">
+              <strong style="font-size:13px;">Multi-Store Billing</strong>
+              <span class="card-meta">Royal Gold · Rohan K.</span>
+              <span class="tabular" style="font-weight:600;">&#8377;2,20,000</span>
+              <select class="select" style="height:28px;font-size:11px;" aria-label="Move Multi-Store Billing stage"><option>Move stage...</option><option>Qualified</option><option>Proposal</option><option>Lost</option></select>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><strong>Qualified</strong><span class="badge tabular">1 · &#8377;4.8L</span></div>
+            <div class="kanban-card">
+              <strong style="font-size:13px;">Hallmark Ledger Sync</strong>
+              <span class="card-meta">Kundan Crafts · Neha N.</span>
+              <span class="tabular" style="font-weight:600;">&#8377;4,80,000</span>
+              <select class="select" style="height:28px;font-size:11px;" aria-label="Move Hallmark Ledger Sync stage"><option>Move stage...</option><option>Proposal</option><option>Negotiation</option><option>Lost</option></select>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><strong>Proposal</strong><span class="badge tabular">1 · &#8377;6.0L</span></div>
+            <div class="kanban-card">
+              <strong style="font-size:13px;">Bullion Vault Suite</strong>
+              <span class="card-meta">ABC Jewellery · Asha M.</span>
+              <span class="tabular" style="font-weight:600;">&#8377;6,00,000</span>
+              <select class="select" style="height:28px;font-size:11px;" aria-label="Move Bullion Vault Suite stage"><option>Move stage...</option><option>Negotiation</option><option>Converted</option><option>Lost</option></select>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><strong>Negotiation</strong><span class="badge tabular">0</span></div>
+            <div class="card-meta" style="padding:12px 4px;">No active deals</div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><strong>Converted</strong><span class="badge badge-success tabular">1</span></div>
+            <div class="kanban-card">
+              <strong style="font-size:13px;">Showroom POS Pro</strong>
+              <span class="card-meta">Shree Gems · Asha M.</span>
+              <span class="badge badge-success">Terminal Stage</span>
+            </div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-col-head"><strong>Lost</strong><span class="badge badge-danger tabular">1</span></div>
+            <div class="kanban-card">
+              <strong style="font-size:13px;">Legacy Export Addon</strong>
+              <span class="card-meta">Surya Gold · Rohan K.</span>
+              <button class="btn btn-secondary btn-sm" type="button">Reopen &rarr; Qualified</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. LEADS TABLE SCREEN -->
+      <section class="screen" id="screen-leads-table">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <div class="breadcrumb">Workspace / Leads</div>
+            <h1 class="page-title">Leads table</h1>
+            <p class="page-sub">Server-paginated sales opportunities with INR Decimal128 pipeline values.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-secondary btn-sm" type="button" onclick="switchScreen('leads-kanban')">Kanban</button>
+            <button class="btn btn-primary btn-sm" type="button" onclick="switchScreen('leads-table')">Table</button>
+            <button class="btn btn-primary" type="button">+ New Lead</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Lead Title</th><th>Company</th><th>Contact</th><th>Stage</th><th>Est. Value (INR)</th><th>Assignee</th><th>Next Follow-Up (IST)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Factory ERP Rollout</strong></td><td>Aurora Jewels</td><td>Rahul Sharma</td><td><span class="badge">New</span></td><td class="tabular">&#8377;3,50,000.00</td><td>Asha Mehta</td><td class="tabular">10 Dec 2026, 11:00</td></tr>
+              <tr><td><strong>Bullion Vault Suite</strong></td><td>ABC Jewellery</td><td>Priya Patel</td><td><span class="badge badge-med">Proposal</span></td><td class="tabular">&#8377;6,00,000.00</td><td>Asha Mehta</td><td class="tabular">09 Dec 2026, 16:30</td></tr>
+              <tr><td><strong>Showroom POS Pro</strong></td><td>Shree Gems</td><td>Karan Desai</td><td><span class="badge badge-success">Converted</span></td><td class="tabular">&#8377;4,10,000.00</td><td>Asha Mehta</td><td class="card-meta">Closed 04 Dec 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. TOKENS & REUSABLE COMPONENTS GALLERY -->
+      <section class="screen" id="screen-tokens">
+        <div class="page-head" style="margin-bottom:14px;">
+          <div>
+            <div class="breadcrumb">Design System / Reference</div>
+            <h1 class="page-title">Monochrome tokens &amp; components</h1>
+            <p class="page-sub">Graphite (Light) and Silver (Dark) baseline tokens, intent bands, buttons, and validation states.</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Active theme color tokens</div></div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;">
+              <div style="border:1px solid var(--mp-border);border-radius:6px;padding:8px;"><div style="height:26px;background:var(--mp-bg-canvas);border:1px solid var(--mp-border);border-radius:4px;margin-bottom:6px;"></div>Canvas</div>
+              <div style="border:1px solid var(--mp-border);border-radius:6px;padding:8px;"><div style="height:26px;background:var(--mp-bg-surface);border:1px solid var(--mp-border);border-radius:4px;margin-bottom:6px;"></div>Surface</div>
+              <div style="border:1px solid var(--mp-border);border-radius:6px;padding:8px;"><div style="height:26px;background:var(--mp-primary);border-radius:4px;margin-bottom:6px;"></div>Primary Action</div>
+              <div style="border:1px solid var(--mp-border);border-radius:6px;padding:8px;"><div style="height:26px;background:var(--mp-accent);border-radius:4px;margin-bottom:6px;"></div>Brand Accent</div>
+              <div style="border:1px solid var(--mp-border);border-radius:6px;padding:8px;"><div style="height:26px;background:var(--mp-bg-hover);border-radius:4px;margin-bottom:6px;"></div>Hover</div>
+              <div style="border:1px solid var(--mp-border);border-radius:6px;padding:8px;"><div style="height:26px;background:var(--mp-bg-selected);border-radius:4px;margin-bottom:6px;"></div>Selected</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Buttons, inputs &amp; intent badges</div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <button class="btn btn-primary" type="button">Primary</button>
+              <button class="btn btn-secondary" type="button">Secondary</button>
+              <button class="btn btn-ghost" type="button">Ghost</button>
+              <button class="btn btn-primary" type="button" disabled>Saving...</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <span class="badge badge-low">18 · Low Intent (0–39)</span>
+              <span class="badge badge-med">55 · Medium Intent (40–69)</span>
+              <span class="badge badge-high">94 · High Intent (70–100)</span>
+              <span class="badge badge-danger">Overdue</span>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="errInput">Email validation state</label>
+              <input id="errInput" class="input input-err" value="invalid-email" />
+              <span style="font-size:11px;color:var(--mp-danger-fg);">Please enter a valid work email address.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       LOGIN SCREEN (PUBLIC AUTH)
+       ========================================================= -->
+  <section class="screen" id="screen-login">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+          <div class="logo-mark" style="width:34px;height:34px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <span class="wordmark">marketpulse.</span>
+        </div>
+        <h1 style="font-size:20px;font-weight:600;letter-spacing:-0.02em;margin-bottom:4px;">Sign in to workspace</h1>
+        <p class="card-meta" style="margin-bottom:18px;">30-minute Bearer JWT stored in tab sessionStorage.</p>
+        <div class="field">
+          <label for="loginEmail">Work email</label>
+          <input id="loginEmail" class="input" type="email" value="asha@marketpulse.example" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" class="input" type="password" value="••••••••••••" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" type="button" onclick="switchScreen('dashboard')">Sign in</button>
+        <p class="card-meta" style="text-align:center;margin-top:14px;">New Sales Representative? <span style="color:var(--mp-text-primary);font-weight:500;">Register account</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       JEWELERP PUBLIC DEMO HOMEPAGE (DISTINCT LUXURY EDITORIAL)
+       ========================================================= -->
+  <section class="screen" id="screen-jewelerp">
+    <div class="je-root">
+      <div class="je-demo-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="je-demo-tag">EDUCATIONAL DEMO · SIMULATED IDENTITY</span>
+          <span style="color:#D8D2C6;">Public tracking preview — zero real IP deanonymization</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="jeCompany" style="color:#D8D2C6;">Simulated Company:</label>
+          <select id="jeCompany" style="background:#242520;color:#F7F4ED;border:1px solid #4A483F;border-radius:4px;padding:4px 8px;font-size:12px;">
+            <option>Aurora Jewels Demo (Jewellery)</option>
+            <option>Royal Gold Manufacturing Demo</option>
+            <option>Unlinked Anonymous Visitor</option>
+          </select>
+        </div>
+      </div>
+
+      <header class="je-header">
+        <div class="je-logo je-serif">JewelERP</div>
+        <nav class="je-nav" aria-label="JewelERP Navigation">
+          <span class="active">Home</span><span>Product</span><span>Pricing</span><span>About</span><span>Contact</span>
+        </nav>
+        <div style="display:flex;gap:10px;">
+          <button class="je-btn-gold" type="button">Download Brochure</button>
+          <button class="je-btn-dark" type="button">Request Demo</button>
+        </div>
+      </header>
+
+      <div class="je-hero">
+        <div>
+          <div class="je-eyebrow">Jewellery Manufacturing &amp; Retail ERP</div>
+          <h1 class="je-h1 je-serif">Precision control from bullion vault to retail showcase.</h1>
+          <p style="font-size:15px;color:var(--je-muted);max-width:540px;margin-bottom:24px;">
+            Built for Indian jewellery manufacturers, wholesalers, and multi-store retailers tracking karigar job-work tolerances, HUID hallmarking, and GST billing in INR.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <button class="je-btn-dark" type="button">Explore Product Modules</button>
+            <button class="je-btn-gold" type="button">Download ERP Brochure (PDF +15 pts)</button>
+          </div>
+        </div>
+        <div class="je-panel-dark">
+          <div style="font-size:11px;letter-spacing:0.12em;color:var(--je-gold);margin-bottom:14px;">WORKSHOP TELEMETRY SNAPSHOT</div>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #2D2E28;padding-bottom:8px;"><span>22K / 18K Purity Ledger</span><span class="tabular" style="color:var(--je-gold);">91.6% / 75.0%</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #2D2E28;padding-bottom:8px;"><span>Karigar Melting Tolerance</span><span class="tabular" style="color:var(--je-gold);">0.42% tracked</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>BIS HUID Compliance</span><span class="tabular" style="color:var(--je-gold);">Batch verified</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="je-pillars">
+        <div class="je-card"><div class="je-serif" style="font-size:21px;font-weight:600;margin-bottom:6px;">01. Karigar &amp; Casting Ledger</div><p style="font-size:13px;color:var(--je-muted);">Track issue weights, diamond setting loss, and dust recovery across every bench job-card.</p></div>
+        <div class="je-card"><div class="je-serif" style="font-size:21px;font-weight:600;margin-bottom:6px;">02. Bullion &amp; Branch Stock</div><p style="font-size:13px;color:var(--je-muted);">Real-time valuation across gold, silver, and certified solitaire lots with branch transfer logs.</p></div>
+        <div class="je-card"><div class="je-serif" style="font-size:21px;font-weight:600;margin-bottom:6px;">03. Wholesale &amp; HUID POS</div><p style="font-size:13px;color:var(--je-muted);">Generate GST-ready INR invoices, rate-lock memos, and HUID-linked showroom receipts.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const workspaceScreens = ['dashboard', 'companies', 'company-details', 'leads-kanban', 'leads-table', 'tokens'];
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.review-tab').forEach(b => {
+        const isMatch = b.dataset.screen === id;
+        b.classList.toggle('active', isMatch);
+        b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+      document.querySelectorAll('.nav-btn[data-nav]').forEach(n => {
+        n.classList.toggle('active', n.dataset.nav === id);
+      });
+      const shell = document.getElementById('workspaceShell');
+      if (workspaceScreens.includes(id)) {
+        shell.style.display = 'flex';
+        document.getElementById('screen-' + id).classList.add('active');
+      } else {
+        shell.style.display = 'none';
+        document.getElementById('screen-' + id).classList.add('active');
+      }
+      document.getElementById('sidebarRail').classList.remove('mobile-open');
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      document.getElementById('themeToggleBtn').textContent = 'Theme: ' + (next === 'light' ? 'Light' : 'Dark');
+    }
+
+    function toggleRail() {
+      const rail = document.getElementById('sidebarRail');
+      const expanded = rail.classList.toggle('expanded');
+      document.getElementById('railToggleBtn').textContent = 'Sidebar: ' + (expanded ? 'Expanded' : 'Collapsed');
+    }
+
+    function toggleMobileRail() {
+      document.getElementById('sidebarRail').classList.toggle('mobile-open');
+    }
+
+    document.querySelectorAll('.review-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchScreen(btn.dataset.screen));
+    });
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+    document.getElementById('railToggleBtn').addEventListener('click', toggleRail);
+  </script>
+</body>
+</html>
