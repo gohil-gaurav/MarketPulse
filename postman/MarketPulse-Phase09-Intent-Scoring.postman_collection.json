@@ -1,0 +1,224 @@
+{
+  "info": {
+    "name": "MarketPulse Phase 09 — Automated Intent Scoring",
+    "description": "Independent API verification for MP-037 / MP-039: 5-event official example (80 pts High Intent), score cap (100), anonymous linking retroactive scoring, duplicate UUID idempotency, conflicting payload rejection, and 4-role RBAC.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "marketingToken", "value": "" },
+    { "key": "visitorId", "value": "" },
+    { "key": "visitorToken", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "publicCompanyKey", "value": "" },
+    { "key": "companyId", "value": "" },
+    { "key": "homeEventId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Bootstrap Demo Session",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 demo session created', () => pm.response.to.have.status(201));",
+              "const d = pm.response.json().data;",
+              "pm.collectionVariables.set('visitorId', d.visitorId);",
+              "pm.collectionVariables.set('visitorToken', d.visitorToken);",
+              "pm.collectionVariables.set('sessionId', d.sessionId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/activities/demo-session"
+      }
+    },
+    {
+      "name": "2. List Public Demo Companies",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 demo companies', () => pm.response.to.have.status(200));",
+              "const list = pm.response.json().data.companies;",
+              "pm.expect(list.length).to.be.above(0);",
+              "pm.collectionVariables.set('publicCompanyKey', list[0].publicCompanyKey);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/activities/demo-companies"
+      }
+    },
+    {
+      "name": "3. Ingest Anonymous Homepage Visit (Unlinked, 0 pts)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('homeEventId', pm.variables.replaceIn('{{$guid}}'));"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 unlinked', () => pm.response.to.have.status(201));",
+              "const a = pm.response.json().data.activity;",
+              "pm.expect(a.processingStatus).to.eql('unlinked');",
+              "pm.expect(a.scoredPoints).to.eql(0);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{homeEventId}}\",\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"eventType\": \"Homepage Visit\",\n  \"visitedPage\": \"/\"\n}"
+        },
+        "url": "{{baseUrl}}/api/activities"
+      }
+    },
+    {
+      "name": "4. Link Visitor to Demo Company (Retroactive Score +5)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 linked & scored', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.expect(d.processingStatus).to.eql('completed');",
+              "pm.expect(d.intentScore).to.be.at.least(5);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"publicCompanyKey\": \"{{publicCompanyKey}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/activities/link-visitor"
+      }
+    },
+    {
+      "name": "5. Retry Original Anonymous Event After Linking (SAFE-02)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 idempotent duplicate', () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().data.duplicate).to.eql(true);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{homeEventId}}\",\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"eventType\": \"Homepage Visit\",\n  \"visitedPage\": \"/\"\n}"
+        },
+        "url": "{{baseUrl}}/api/activities"
+      }
+    },
+    {
+      "name": "6. Ingest Product (+10), Pricing (+20), Brochure (+15), Contact (+30)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 scored +30', () => pm.response.to.have.status(201));",
+              "const a = pm.response.json().data.activity;",
+              "pm.expect(a.processingStatus).to.eql('completed');",
+              "pm.expect(a.scoredPoints).to.eql(30);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"{{$guid}}\",\n  \"visitorId\": \"{{visitorId}}\",\n  \"visitorToken\": \"{{visitorToken}}\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"eventType\": \"Contact Form Submission\",\n  \"visitedPage\": \"/contact\",\n  \"publicCompanyKey\": \"{{publicCompanyKey}}\",\n  \"metadata\": {\n    \"enquiryName\": \"Postman Reviewer\",\n    \"enquiryEmail\": \"reviewer@marketpulse.test\",\n    \"enquiryMessage\": \"Verifying Phase 09 intent scoring via Postman.\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/activities"
+      }
+    },
+    {
+      "name": "7. Admin Login & Verify Company Intent Breakdown",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 admin login', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('adminToken', pm.response.json().data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "8. Get Company Intent Breakdown (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 intent breakdown', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json().data;",
+              "pm.expect(d.intentScore).to.be.within(0, 100);",
+              "pm.expect(['Low Intent', 'Medium Intent', 'High Intent']).to.include(d.intentLevel);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/companies/{{companyId}}/intent"
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Company, User, USER_RECORD_FILTER } from '../models/index.js';
+import { Activity, ACTIVITY_RECORD_FILTER, Company, User, USER_RECORD_FILTER } from '../models/index.js';
 import AppError from '../utils/AppError.js';
 import { decimal128ToFixedString, toDecimal128 } from '../utils/decimal.js';
 import { buildPaginationMeta, parsePagination } from '../utils/pagination.js';
@@ -236,6 +236,26 @@ export async function createCompany({ actor, payload }) {
   };
 }
 
+async function getCompanyProcessingSummary(companyId) {
+  const rows = await Activity.aggregate([
+    { $match: { ...ACTIVITY_RECORD_FILTER, companyId } },
+    { $group: { _id: '$processingStatus', count: { $sum: 1 } } },
+  ]);
+  const summary = {
+    completedCount: 0,
+    pendingCount: 0,
+    failedCount: 0,
+    unlinkedCount: 0,
+  };
+  for (const row of rows) {
+    if (row._id === 'completed') summary.completedCount = row.count;
+    else if (row._id === 'pending_processing') summary.pendingCount = row.count;
+    else if (row._id === 'failed_retryable') summary.failedCount = row.count;
+    else if (row._id === 'unlinked') summary.unlinkedCount = row.count;
+  }
+  return summary;
+}
+
 export async function getCompanyById({ actor, companyId }) {
   if (isMarketingManager(actor)) {
     throw new AppError('Marketing Managers do not have access to private company CRM details.', 403, 'FORBIDDEN_ROLE');
@@ -248,6 +268,7 @@ export async function getCompanyById({ actor, companyId }) {
     .lean();
 
   await assertCompanyInScope({ actor, company });
+  const processingSummary = await getCompanyProcessingSummary(company._id);
 
   return {
     company: sanitizeCompany(company),
@@ -255,6 +276,7 @@ export async function getCompanyById({ actor, companyId }) {
     leads: [],
     activities: [],
     intentBreakdown: company.intentBreakdown,
+    processingSummary,
   };
 }
 
@@ -268,11 +290,13 @@ export async function getCompanyIntent({ actor, companyId }) {
     .lean();
 
   await assertCompanyInScope({ actor, company });
+  const processingSummary = await getCompanyProcessingSummary(company._id);
 
   return {
     intentScore: company.intentScore ?? 0,
     intentLevel: company.intentLevel ?? 'Low Intent',
     intentBreakdown: company.intentBreakdown,
+    processingSummary,
   };
 }
 

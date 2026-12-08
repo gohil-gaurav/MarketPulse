@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase, syncAllModelIndexes } from '../config/db.js';
 import { getEnv } from '../config/env.js';
-import { Company, Contact, User, USER_RECORD_FILTER } from '../models/index.js';
+import { ALL_MODELS, Company, Contact, User, USER_RECORD_FILTER } from '../models/index.js';
 
 export const DEMO_COMPANIES_FIXTURE = Object.freeze([
   {
@@ -116,8 +116,8 @@ async function runCli() {
   if (env.isProduction) {
     throw new Error('Refusing to run demo company seeder in production.');
   }
-  await connectDatabase(env.mongoUri);
-  await syncAllModelIndexes();
+  await connectDatabase({ uri: env.mongoUri, expectedDbName: env.expectedDbName });
+  await syncAllModelIndexes(ALL_MODELS);
   try {
     const summary = await seedDemoCompanies();
     console.log('Demo companies seed complete:', JSON.stringify(summary));

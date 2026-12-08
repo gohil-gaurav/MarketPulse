@@ -12,6 +12,12 @@ import {
 import AppError from '../utils/AppError.js';
 import { issueVisitorToken, verifyVisitorToken } from '../utils/visitorToken.js';
 import {
+  computeIntentBreakdown,
+  getPointsForEventType,
+  persistHighIntentNotificationsInTx,
+  scoreActivityInTransaction,
+} from './intent.service.js';
+import {
   buildCompanyReadScope,
   getManagerTeamRepIds,
   isAdmin,
@@ -142,6 +148,9 @@ export function sanitizeActivity(activity) {
     isSimulatedIdentity: Boolean(activity.isSimulatedIdentity),
     processingStatus: activity.processingStatus,
     scoredPoints: activity.scoredPoints ?? 0,
+    processedAt: activity.processedAt ?? null,
+    processingAttempts: activity.processingAttempts ?? 0,
+    lastProcessingError: activity.lastProcessingError || '',
     metadata: {
       enquiryName: meta.enquiryName || undefined,
       enquiryEmail: meta.enquiryEmail || undefined,
@@ -328,8 +337,22 @@ export async function ingestActivity({ payload, env }) {
       );
     }
 
+    if (
+      preExisting.companyId &&
+      (preExisting.processingStatus === 'pending_processing' ||
+        preExisting.processingStatus === 'failed_retryable')
+    ) {
+      const recoveryResult = await scoreActivityInTransaction(preExisting._id);
+      return {
+        duplicate: true,
+        pendingRecovery: Boolean(recoveryResult?.pendingRecovery),
+        activity: sanitizeActivity(recoveryResult?.activity || preExisting),
+      };
+    }
+
     return {
       duplicate: true,
+      pendingRecovery: false,
       activity: sanitizeActivity(preExisting),
     };
   }
@@ -395,7 +418,6 @@ export async function ingestActivity({ payload, env }) {
       identitySource: demoCompany ? 'simulated_demo_selector' : 'unlinked_anonymous',
       isSimulatedIdentity: Boolean(demoCompany),
       metadata: cleanMetadata,
-      // Phase 08 records activities honestly without fabricating Phase 09 scoring outcomes.
       processingStatus: demoCompany ? 'pending_processing' : 'unlinked',
       scoredPoints: 0,
       processedAt: null,
@@ -431,16 +453,40 @@ export async function ingestActivity({ payload, env }) {
         );
       }
 
+      if (
+        existing.companyId &&
+        (existing.processingStatus === 'pending_processing' ||
+          existing.processingStatus === 'failed_retryable')
+      ) {
+        const recoveryResult = await scoreActivityInTransaction(existing._id);
+        return {
+          duplicate: true,
+          pendingRecovery: Boolean(recoveryResult?.pendingRecovery),
+          activity: sanitizeActivity(recoveryResult?.activity || existing),
+        };
+      }
+
       return {
         duplicate: true,
+        pendingRecovery: false,
         activity: sanitizeActivity(existing),
       };
     }
     throw err;
   }
 
+  if (demoCompany) {
+    const scoreResult = await scoreActivityInTransaction(created._id);
+    return {
+      duplicate: false,
+      pendingRecovery: Boolean(scoreResult?.pendingRecovery),
+      activity: sanitizeActivity(scoreResult?.activity || created),
+    };
+  }
+
   return {
     duplicate: false,
+    pendingRecovery: false,
     activity: sanitizeActivity(created),
   };
 }
@@ -478,6 +524,7 @@ export async function linkVisitorToDemoCompany({ payload, env }) {
       }).session(session);
 
       let linkedCount = 0;
+      const linkedActivityDocs = [];
 
       for (const act of unlinkedActivities) {
         let nextCampaignId = act.campaignId;
@@ -512,19 +559,85 @@ export async function linkVisitorToDemoCompany({ payload, env }) {
         }
 
         const updated = await Activity.updateOne(
-          { _id: act._id, companyId: null, processingStatus: 'unlinked' },
+          { _id: act._id, ...ACTIVITY_RECORD_FILTER, companyId: null, processingStatus: 'unlinked' },
           { $set: updateFields },
           { session },
         );
-        linkedCount += updated.modifiedCount || 0;
+        if ((updated.modifiedCount || 0) > 0) {
+          linkedCount += 1;
+          linkedActivityDocs.push(act);
+        }
+      }
+
+      let nextIntentScore = null;
+      let nextIntentLevel = null;
+
+      if (linkedCount > 0) {
+        const comp = await Company.findOne({ _id: demoCompany._id, isArchived: false }).session(session);
+        if (comp) {
+          const now = new Date();
+          const completedBefore = await Activity.find({
+            ...ACTIVITY_RECORD_FILTER,
+            companyId: comp._id,
+            processingStatus: 'completed',
+          })
+            .select('_id eventType')
+            .session(session)
+            .lean();
+
+          const { intentScore, intentLevel, intentBreakdown } = computeIntentBreakdown(
+            [...completedBefore, ...linkedActivityDocs],
+            now,
+          );
+          const prevScore = comp.intentScore ?? 0;
+
+          await Company.updateOne(
+            { _id: comp._id, isArchived: false },
+            { $set: { intentScore, intentLevel, intentBreakdown } },
+            { session },
+          );
+
+          await persistHighIntentNotificationsInTx({
+            company: comp,
+            prevScore,
+            nextScore: intentScore,
+            nextLevel: intentLevel,
+            session,
+          });
+
+          for (const act of linkedActivityDocs) {
+            const pts = getPointsForEventType(act.eventType);
+            await Activity.updateOne(
+              {
+                _id: act._id,
+                ...ACTIVITY_RECORD_FILTER,
+                processingStatus: 'pending_processing',
+              },
+              {
+                $set: {
+                  processingStatus: 'completed',
+                  scoredPoints: pts,
+                  processedAt: now,
+                  lastProcessingError: '',
+                },
+                $inc: { processingAttempts: 1 },
+              },
+              { session },
+            );
+          }
+
+          nextIntentScore = intentScore;
+          nextIntentLevel = intentLevel;
+        }
       }
 
       result = {
         linkedCount,
-        processingStatus: linkedCount > 0 ? 'pending_processing' : 'unlinked',
+        processingStatus: linkedCount > 0 ? 'completed' : 'unlinked',
         publicCompanyKey: demoCompany.demoPublicKey,
         displayName: demoCompany.name,
         isSimulatedIdentity: true,
+        ...(nextIntentScore !== null ? { intentScore: nextIntentScore, intentLevel: nextIntentLevel } : {}),
       };
     });
   } finally {

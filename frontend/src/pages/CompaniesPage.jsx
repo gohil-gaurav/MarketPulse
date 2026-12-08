@@ -224,7 +224,9 @@ export function CompaniesPage() {
       key: 'intentScore',
       label: 'Intent',
       sortable: true,
-      render: (row) => <IntentScoreBadge score={row.intentScore} level={row.intentLevel} />,
+      render: (row) => (
+        <IntentScoreBadge score={row.intentScore} level={row.intentLevel} showBar />
+      ),
     },
   ];
 
@@ -318,17 +320,36 @@ export function CompaniesPage() {
           </p>
         </div>
 
-        {canCreateEditAssign && (
+        <div className="flex flex-wrap items-center gap-2">
           <Button
+            variant={sortBy === 'intentScore' && sortOrder === 'desc' ? 'primary' : 'secondary'}
+            size="sm"
             onClick={() => {
-              setEditingCompany(null);
-              setFormOpen(true);
+              setPage(1);
+              if (sortBy === 'intentScore' && sortOrder === 'desc') {
+                setSortBy('createdAt');
+                setSortOrder('desc');
+              } else {
+                setSortBy('intentScore');
+                setSortOrder('desc');
+              }
             }}
+            aria-pressed={sortBy === 'intentScore' && sortOrder === 'desc'}
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Add Company</span>
+            <span>Prioritize High Intent</span>
           </Button>
-        )}
+          {canCreateEditAssign && (
+            <Button
+              onClick={() => {
+                setEditingCompany(null);
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Add Company</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="rounded-[10px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] p-4">

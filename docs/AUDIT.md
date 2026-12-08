@@ -2020,3 +2020,102 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
 - **Authorized Scope**: Phase 08 source, tests, Postman collection, brochure PDF, and governance docs only; excludes credentials, `.env` files, build artifacts, `node_modules`, and `PROJECT DOCUMENTATION.docx.pdf`.
 - **Independent Review Status**: Passed.
 - **Developer Approval Status**: Approved (`Batch 09-A` prompt §1).
+
+---
+
+## 10. Phase 09 (`Batch 09-A`: `MP-037`–`MP-039`) Audit Entries
+
+### MP-037 — Intent Scoring Service
+
+- **Task ID and Task Name**: MP-037 — Intent Scoring Service
+- **Phase**: Phase 09 — Intent Scoring Engine
+- **Date and Time**: 2026-12-08 21:55:00 +05:30
+- **Objective**: Implement reusable backend intent-scoring engine (`backend/services/intent.service.js`), integrate transactional scoring with `ingestActivity` and `linkVisitorToDemoCompany` (`backend/services/activity.service.js`), implement `202 Accepted` pending-recovery semantics (`backend/controllers/activity.controller.js`), `SAFE-03` completion-safe failure guard, `HIGH_INTENT_COMPANY` notification persistence (`$setOnInsert` on `dedupeKey`), and startup + 5-minute recovery job (`backend/jobs/intentRecovery.job.js`, `backend/server.js`).
+- **Starting Branch and Commit**: `main` @ `5b683770210766772b12218fc5ab8d5b112e04ae`.
+- **Requirements Addressed**: `REQ-M5-001`–`008`, `REQ-REL-005`, `UD-06`, `DEC-023`, `DEC-036`, `SAFE-03`.
+- **Files Created / Modified**: `backend/services/intent.service.js`, `backend/jobs/intentRecovery.job.js`, `backend/services/activity.service.js`, `backend/controllers/activity.controller.js`, `backend/services/company.service.js`, `backend/server.js`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-038 — Intent Intelligence Frontend
+
+- **Task ID and Task Name**: MP-038 — Intent Intelligence Frontend
+- **Phase**: Phase 09 — Intent Scoring Engine
+- **Date and Time**: 2026-12-08 21:55:00 +05:30
+- **Objective**: Integrate database-derived backend intent scores, classification, progress indicators, breakdown, processing queue summary, and activity-level `scoredPoints` into `CompaniesPage.jsx`, `CompanyBadges.jsx`, `CompanyDetailsPage.jsx`, and `CompanyActivityTimeline.jsx`.
+- **Starting Branch and Commit**: `main` @ `5b683770210766772b12218fc5ab8d5b112e04ae`.
+- **Requirements Addressed**: `REQ-M2-008`, `REQ-M5-004`, `REQ-M5-005`, `REQ-UI-004`, `REQ-UI-005`.
+- **Commands & Evidence**: `npm --prefix frontend run lint` (`0` errors, `0` warnings) and `npm --prefix frontend run build` (`1.19s`) passed; `VER-04` browser runtime check remains open.
+- **Files Created / Modified**: `frontend/src/features/companies/CompanyBadges.jsx`, `frontend/src/pages/CompaniesPage.jsx`, `frontend/src/pages/CompanyDetailsPage.jsx`, `frontend/src/features/activities/CompanyActivityTimeline.jsx`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-039 — Scoring and Deduplication Verification
+
+- **Task ID and Task Name**: MP-039 — Scoring and Deduplication Verification
+- **Phase**: Phase 09 — Intent Scoring Engine
+- **Date and Time**: 2026-12-08 21:55:00 +05:30
+- **Objective**: Verify scoring rules, boundary classifications (`0, 39, 40, 69, 70, 100`), cap (`100`), deduplication, concurrency, TX rollback/recovery, `SAFE-02`, `SAFE-03`, `HIGH_INTENT_COMPANY` notifications, 4-role RBAC, and Postman collection.
+- **Starting Branch and Commit**: `main` @ `5b683770210766772b12218fc5ab8d5b112e04ae`.
+- **Commands & Evidence**:
+  - `npm --prefix backend test -- tests/unit/ tests/integration/healthAndSecurity.test.js`: `7/7` files passed (`32/32` tests, including `intentScoring.test.js` unit `3/3`).
+  - `npm --prefix backend test -- tests/integration/intentScoring.test.js`: `3/3` integration tests **skipped/blocked** by Atlas M0 TLS handshake error (`ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` / SSL alert 80; TLS security preserved).
+  - Live Postman execution of `postman/MarketPulse-Phase09-Intent-Scoring.postman_collection.json`: **not run / blocked** by the same Atlas M0 TLS connectivity issue.
+  - `frontend` lint & Vite build passed (`1.19s`).
+- **Files Created / Modified**: `backend/tests/unit/intentScoring.test.js`, `backend/tests/integration/intentScoring.test.js`, `backend/tests/integration/activities.test.js`, `postman/MarketPulse-Phase09-Intent-Scoring.postman_collection.json`.
+- **Git Status**: Branch `main` @ `5b683770210766772b12218fc5ab8d5b112e04ae`; Phase 09 changes uncommitted (`DEC-013`).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-039-F01 — Phase 09 Corrective Verification (Blocked by Atlas TLS / IP Access)
+
+- **Task ID and Task Name**: MP-039-F01 — Phase 09 Corrective Verification (`SCORE-01`–`SCORE-05`)
+- **Phase**: Phase 09 — Intent Scoring Engine
+- **Date and Time**: 2026-12-08 22:15:00 +05:30
+- **Objective**: Resolve `SCORE-01`–`SCORE-05`, verify `SAFE-02`/`SAFE-03` with live transaction evidence, and execute the Phase 09 checkpoint before starting Batch 10-A (`MP-040`–`MP-043`).
+- **Starting Branch and Commit**: `main` @ `5b683770210766772b12218fc5ab8d5b112e04ae` (with uncommitted Phase 09 changes).
+- **Code & Test Improvements Applied**:
+  - `SCORE-03`: Confirmed `ACTIVITY_RECORD_FILTER` (`recordType: 'activity'`) across `intent.service.js`, `activity.service.js`, `company.service.js`, and `intentRecovery.job.js`; added explicit `ACTIVITY_RECORD_FILTER` to `Activity.findOne` in `backend/services/lead.service.js` (`convertEnquiryToLead`).
+  - `SCORE-04`: Verified `resolveHighIntentRecipients` in `backend/services/intent.service.js` matches `UNC-RBAC-06` (assigned active rep + active `managerId` Sales Manager, or active Admins + Sales Managers when unassigned/inactive assignee); added unassigned `>= 70` recipient assertions in `backend/tests/integration/intentScoring.test.js`.
+  - `SCORE-05`: Updated `runIntentRecoverySweep` in `backend/jobs/intentRecovery.job.js` to use `Activity.aggregate` with `$lookup` against `companies` (`isArchived: false`) before `$limit` and sort by `{ processingAttempts: 1, createdAt: 1, _id: 1 }` so permanently ineligible (archived/missing company) activities never block eligible activities; added bounded `limit: 1` fairness test in `backend/tests/integration/intentScoring.test.js`.
+- **Atlas Connectivity Diagnosis (TLS Preserved)**:
+  - DNS SRV `_mongodb._tcp.marketpulsecluster.n9zjpww.mongodb.net` resolved cleanly to `ac-2cyrgho-shard-00-{00,01,02}.n9zjpww.mongodb.net:27017` (`159.41.181.6`).
+  - Current public IPv4 is `104.28.255.170` (Cloudflare WARP / proxy egress).
+  - Direct TLS handshakes (`tls.connect` with full cert/hostname verification) failed `0/3` on all three shards with `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` (SSL alert 80), and `mongoose.connect(..., { maxPoolSize: 5 })` failed with `MongooseServerSelectionError: Could not connect to any servers in your MongoDB Atlas cluster. One common reason is that you're trying to access the database from an IP that isn't whitelisted.`
+- **Verification Results**:
+  - `npx --prefix backend vitest run tests/unit/ tests/integration/healthAndSecurity.test.js`: `7/7` files passed (`32/32` tests).
+  - `npx --prefix backend vitest run tests/integration/intentScoring.test.js`: **BLOCKED** (`3/3` skipped due to Atlas TLS / IP allowlist error).
+  - Phase 09 Postman collection (`8` requests): **NOT EXECUTED / BLOCKED** by the same Atlas connectivity blocker.
+  - `frontend` lint & build: executed.
+- **Gate Decision**: Per explicit developer instructions, Phase 09 is **NOT** approved, **NOT** committed/pushed to `origin/main`, and Phase 10 (`MP-040`–`MP-043`) is **NOT** started until live Atlas connectivity is restored and `SCORE-01`/`SCORE-02` pass.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending (Blocked on Atlas Network Access / TLS connectivity).
+
+---
+
+### MP-039-F02 — Stable Local MongoDB Development Environment
+
+- **Task ID and Task Name**: MP-039-F02 — Stable Local MongoDB Development Environment & Phase 09 Checkpoint (`MP-039-G01`)
+- **Phase**: Phase 09 — Intent Scoring Engine (Environment Decision + Checkpoint)
+- **Date and Time**: 2026-12-08 23:16:00 +05:30
+- **Developer Decision**:
+  - Developer authorized using a local single-member MongoDB replica set (`rs0` on `127.0.0.1:27018`, databases `marketpulse_dev` and `marketpulse_test`) for development and integration testing while retaining MongoDB Atlas for future cloud deployment.
+  - This is an environment strategy change only, not a change to the approved MERN architecture.
+  - Existing cloud Atlas records and newly seeded local records are strictly separate; no Atlas data was copied, modified, or deleted.
+- **Environment & Replica Set Setup**:
+  - Inspected `C:\Program Files\MongoDB\Server\8.2\bin\mongod.exe` (`v8.2.4`), existing `MongoDB` Windows service on `127.0.0.1:27017` (left untouched), and confirmed `mongosh` CLI is not installed (initialized and verified via `mongodb` Node driver).
+  - Configured isolated `rs0` on `127.0.0.1:27018` with dedicated local data/log directory outside the Git repository (`%LOCALAPPDATA%\MarketPulse\mongodb-rs0`).
+  - Verified `ping: 1`, `rs0` `PRIMARY` status, multi-document TX commit (`2` docs), and multi-document TX rollback (`2` docs preserved after forced abort).
+  - Preserved original Atlas configuration in ignored `backend/.env.atlas.backup` and updated `backend/.env` to `mongodb://localhost:27018/marketpulse_dev?replicaSet=rs0` and `mongodb://localhost:27018/marketpulse_test?replicaSet=rs0` without weakening Atlas TLS validation.
+  - Fixed `backend/jobs/seedDemoCompanies.js` (`connectDatabase({ uri, expectedDbName })` and `syncAllModelIndexes(ALL_MODELS)`) and ran `npm run seed:demo` + `npm run seed:demo-companies` to provision 4 demo accounts, singleton `system_settings`, 3 demo companies + contacts, and all 9 model index sets (including `eventId_activity_unique` and `visitorId_binding_unique`).
+- **Complete Phase 09 Verification (Local Replica Set `rs0`)**:
+  - `intent.service.js` hook review: `beforeCommitHook` and `beforeFailureMarkHook` are internal parameters only (never exposed via HTTP routes/controllers) and now explicitly guarded with `process.env.NODE_ENV === 'test'`.
+  - `npm --prefix backend test`: `13/13` test files passed, `57/57` tests passed (including `intentScoring.test.js` unit `3/3` and integration `3/3` covering official 80-pt example, 100-pt cap, `SAFE-02` deduplication, `SAFE-03` concurrency/rollback, `HIGH_INTENT_COMPANY` notifications, `SCORE-01`–`SCORE-05`, and recovery sweep).
+  - Live Phase 09 API verification (`MarketPulse-Phase09-Intent-Scoring.postman_collection.json`, 8/8 requests) passed against local Express + `rs0` (`marketpulse_dev`).
+  - `frontend` (`eslint .` + `vite build`) and `demo-website` (`eslint .` + `vite build`) passed with 0 errors.
+  - *Note*: All Phase 09 live database/transaction results above are **local replica-set (`rs0`) verification**, not MongoDB Atlas verification.
+- **Open Atlas Deployment Obligation (`MP-060`–`MP-062`)**:
+  - Production MongoDB Atlas connectivity and transaction compatibility remain an **open verification item** targeted for `MP-060`–`MP-062`.
+  - Previous Atlas M0 TLS handshake failure evidence (`ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` / SSL alert 80 across all 3 shards from egress `104.28.255.170`) is preserved; the Atlas connectivity issue is **not** claimed resolved.
+- **Phase 09 Checkpoint (`MP-039-G01`)**:
+  - Authorized after local replica-set verification; Phase 09 (`MP-037`–`MP-039`) marked **Approved** (`39/65` = `60.00%`).

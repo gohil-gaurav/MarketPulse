@@ -25,6 +25,13 @@ const EVENT_ICON_MAP = {
   'Repeated Visit': RefreshCw,
 };
 
+const PROCESSING_STATUS_LABELS = {
+  completed: 'Completed',
+  pending_processing: 'Pending Processing',
+  failed_retryable: 'Retryable Failure',
+  unlinked: 'Unlinked',
+};
+
 export function CompanyActivityTimeline({
   activities = [],
   meta = { total: 0, page: 1, totalPages: 1 },
@@ -66,7 +73,7 @@ export function CompanyActivityTimeline({
   return (
     <Card
       title={`Activity Timeline (${meta.total || activities.length})`}
-      description="Chronological JewelERP demonstration interactions (IST). Automated intent scoring completes in Phase 09."
+      description="Chronological JewelERP demonstration interactions (IST) with backend-verified intent points."
     >
       <div className="space-y-4">
         <div className="divide-y divide-[var(--mp-border)]">
@@ -91,18 +98,35 @@ export function CompanyActivityTimeline({
                         {item.isSimulatedIdentity && (
                           <Badge tone="warning">Simulated Demo Identity</Badge>
                         )}
-                        <Badge tone={item.processingStatus === 'completed' ? 'success' : 'neutral'}>
-                          {item.processingStatus === 'pending_processing'
-                            ? 'Pending Scoring (Phase 09)'
-                            : item.processingStatus}
+                        <Badge
+                          variant={
+                            item.processingStatus === 'completed'
+                              ? 'primary'
+                              : item.processingStatus === 'failed_retryable'
+                                ? 'neutral'
+                                : 'muted'
+                          }
+                        >
+                          {PROCESSING_STATUS_LABELS[item.processingStatus] || item.processingStatus}
                         </Badge>
+                        {item.processingStatus === 'completed' ? (
+                          <Badge variant="neutral" className="tabular-nums">
+                            +{item.scoredPoints ?? 0} pts
+                          </Badge>
+                        ) : null}
                       </div>
                       <p className="mt-1 text-xs text-[var(--mp-text-secondary)] tabular-nums">
-                        {formatISTDateTime(item.timestamp)} · Session{' '}
+                        {formatISTDateTime(item.timestamp)}
+                        {item.processedAt ? ` · Scored ${formatISTDateTime(item.processedAt)}` : ''} · Session{' '}
                         <code className="rounded bg-[var(--mp-bg-elevated)] px-1 py-0.5 text-[11px]">
                           {String(item.sessionId || '').slice(0, 8)}
                         </code>
                       </p>
+                      {item.processingStatus === 'failed_retryable' && item.lastProcessingError ? (
+                        <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+                          Recovery pending: {item.lastProcessingError}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
 

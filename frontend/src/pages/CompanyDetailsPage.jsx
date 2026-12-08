@@ -22,7 +22,7 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { AssignRepDialog } from '@/features/companies/AssignRepDialog';
 import { CompanyActivityTimeline } from '@/features/activities/CompanyActivityTimeline';
 import { ConvertEnquiryModal } from '@/features/activities/ConvertEnquiryModal';
-import { CompanyStatusBadge, IntentScoreBadge } from '@/features/companies/CompanyBadges';
+import { CompanyStatusBadge, IntentProgressBar, IntentScoreBadge } from '@/features/companies/CompanyBadges';
 import { CompanyFormModal } from '@/features/companies/CompanyFormModal';
 import { ContactFormModal } from '@/features/contacts/ContactFormModal';
 import { LeadDetailsModal } from '@/features/leads/LeadDetailsModal';
@@ -60,6 +60,7 @@ export function CompanyDetailsPage() {
 
   const [company, setCompany] = useState(null);
   const [intentBreakdown, setIntentBreakdown] = useState(null);
+  const [processingSummary, setProcessingSummary] = useState(null);
   const [contacts, setContacts] = useState([]);
   const [leads, setLeads] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -103,6 +104,7 @@ export function CompanyDetailsPage() {
       ]);
       setCompany(data.company);
       setIntentBreakdown(data.intentBreakdown || data.company?.intentBreakdown || null);
+      setProcessingSummary(data.processingSummary || null);
       setContacts(contactsRes.contacts || []);
       setLeads(leadsRes.leads || []);
       if (activitiesRes.error) {
@@ -157,6 +159,7 @@ export function CompanyDetailsPage() {
     try {
       const data = await getCompanyIntent(id);
       setIntentBreakdown(data.intentBreakdown);
+      if (data.processingSummary) setProcessingSummary(data.processingSummary);
       setCompany((prev) =>
         prev
           ? { ...prev, intentScore: data.intentScore, intentLevel: data.intentLevel }
@@ -345,8 +348,8 @@ export function CompanyDetailsPage() {
         </Card>
 
         <Card
-          title={`Buying Intent Breakdown (${company.intentScore ?? 0}/100)`}
-          description="Rule-based scoring summary computed exclusively by the backend."
+          title={`Buying Intent Score (${company.intentScore ?? 0}/100)`}
+          description={`Classification: ${company.intentLevel || 'Low Intent'} · Database-derived from completed activities.`}
           action={
             <Button
               variant="ghost"
@@ -359,33 +362,75 @@ export function CompanyDetailsPage() {
             </Button>
           }
         >
-          <div className="space-y-2 text-sm">
-            {INTENT_RULES.map((rule) => {
-              const count = Number(breakdown[rule.key] || 0);
-              const pts = count * rule.weight;
-              return (
-                <div
-                  key={rule.key}
-                  className="flex items-center justify-between border-b border-[var(--mp-border)] py-1.5 last:border-none"
-                >
-                  <span className="text-[var(--mp-text-secondary)]">
-                    {rule.label} (+{rule.weight})
-                  </span>
-                  <span className="tabular-nums font-medium text-[var(--mp-text-primary)]">
-                    ×{count} = {pts} pts
-                  </span>
-                </div>
-              );
-            })}
-            <div className="mt-3 flex items-center justify-between rounded-[6px] bg-[var(--mp-bg-elevated)] px-3 py-2 text-xs">
+          <div className="space-y-3 text-sm">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-[var(--mp-text-primary)]">
+                  {company.intentLevel || 'Low Intent'}
+                </span>
+                <span className="tabular-nums font-semibold text-[var(--mp-text-primary)]">
+                  {company.intentScore ?? 0} / 100
+                </span>
+              </div>
+              <IntentProgressBar
+                score={company.intentScore ?? 0}
+                level={company.intentLevel || 'Low Intent'}
+              />
+            </div>
+
+            <div>
+              {INTENT_RULES.map((rule) => {
+                const count = Number(breakdown[rule.key] || 0);
+                const pts = count * rule.weight;
+                return (
+                  <div
+                    key={rule.key}
+                    className="flex items-center justify-between border-b border-[var(--mp-border)] py-1.5 last:border-none"
+                  >
+                    <span className="text-[var(--mp-text-secondary)]">
+                      {rule.label} (+{rule.weight})
+                    </span>
+                    <span className="tabular-nums font-medium text-[var(--mp-text-primary)]">
+                      ×{count} = {pts} pts
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] bg-[var(--mp-bg-elevated)] px-3 py-2 text-xs">
               <span className="text-[var(--mp-text-secondary)]">
                 Raw: <strong className="text-[var(--mp-text-primary)] tabular-nums">{breakdown.rawPoints ?? 0}</strong> ·
                 Capped: <strong className="text-[var(--mp-text-primary)] tabular-nums">{breakdown.cappedPoints ?? company.intentScore ?? 0}/100</strong>
               </span>
               <span className="text-[var(--mp-text-secondary)] tabular-nums">
-                {breakdown.lastCalculatedAt ? formatISTDateTime(breakdown.lastCalculatedAt) : 'Awaiting activity'}
+                {breakdown.lastCalculatedAt
+                  ? `Last processed: ${formatISTDateTime(breakdown.lastCalculatedAt)}`
+                  : 'No completed activities yet'}
               </span>
             </div>
+
+            {processingSummary &&
+              (processingSummary.pendingCount > 0 ||
+                processingSummary.failedCount > 0 ||
+                processingSummary.unlinkedCount > 0) && (
+                <div className="rounded-[6px] border border-[var(--mp-border)] px-3 py-2 text-xs text-[var(--mp-text-secondary)]">
+                  Processing queue:{' '}
+                  {processingSummary.pendingCount > 0 && (
+                    <span className="mr-2 font-medium text-[var(--mp-text-primary)]">
+                      {processingSummary.pendingCount} pending
+                    </span>
+                  )}
+                  {processingSummary.failedCount > 0 && (
+                    <span className="mr-2 font-medium text-amber-600 dark:text-amber-400">
+                      {processingSummary.failedCount} failed (retryable)
+                    </span>
+                  )}
+                  {processingSummary.unlinkedCount > 0 && (
+                    <span>{processingSummary.unlinkedCount} unlinked</span>
+                  )}
+                </div>
+              )}
           </div>
         </Card>
       </div>

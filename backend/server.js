@@ -2,9 +2,11 @@ import http from 'node:http';
 import { getEnv } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { createApp } from './app.js';
+import { startIntentRecoveryJob } from './jobs/intentRecovery.job.js';
 import { logger } from './utils/logger.js';
 
 let server = null;
+let intentRecoveryHandle = null;
 let isShuttingDown = false;
 
 async function shutdown(signal) {
@@ -13,6 +15,7 @@ async function shutdown(signal) {
   logger.info('Graceful shutdown initiated', { signal });
 
   try {
+    intentRecoveryHandle?.stop();
     if (server) {
       await new Promise((resolve, reject) => {
         server.close((err) => (err ? reject(err) : resolve()));
@@ -44,6 +47,7 @@ async function startServer() {
         port: env.port,
         database: env.expectedDbName,
       });
+      intentRecoveryHandle = startIntentRecoveryJob();
     });
 
     process.on('SIGINT', () => shutdown('SIGINT'));

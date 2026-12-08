@@ -34,17 +34,18 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 05 — Authentication and User Management | Completed and Approved (`DEC-040` @ `0f599694c2d960b51a17b147a8fd83c2b4`; `VER-04` open) |
 | Phase 06 — Company and Account Management | Completed and Approved (`Batch 06-A`: `MP-023`–`MP-026` + `MP-023-F01` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`) |
 | Phase 07 — Contact and Lead Management | Completed and Approved (`Batch 07-A`: `MP-027`–`MP-031` @ `565f46af568728518a102d7c8eba763f425bfadf`) |
-| Phase 08 — ERP Demonstration Website and Activity Tracking | Completed and Approved (`Batch 08-A`: `MP-032`–`MP-036` + `MP-036-F01` @ `MP-036-G01`) |
+| Phase 08 — ERP Demonstration Website and Activity Tracking | Completed and Approved (`Batch 08-A`: `MP-032`–`MP-036` + `MP-036-F01` @ `5b683770210766772b12218fc5ab8d5b112e04ae`) |
+| Phase 09 — Intent Scoring Engine | Completed and Approved (`Batch 09-A`: `MP-037`–`MP-039` + `MP-039-F02` local `rs0` verification) |
 | Total Mandatory Tasks | 65 |
-| Approved | 36 |
+| Approved | 39 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 29 |
-| Mandatory Task Completion | 55.38% (36/65) |
-| Next Planned Batch | Phase 09 (`Batch 09-A`: `MP-037`–`MP-039` Intent Scoring Engine) |
+| Pending (Remaining Mandatory) | 26 |
+| Mandatory Task Completion | 60.00% (39/65) |
+| Next Planned Batch | Phase 10 (`Batch 10-A`: `MP-040`–`MP-043`) — Campaign Management |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -55,8 +56,8 @@ This file is the permanent development roadmap and task completion tracker for *
 | Safeguard ID | Requirement | Verification Tasks | Current Status |
 |---|---|---|---|
 | `SAFE-01` | Atomic visitor-to-company binding prevents simultaneous conflicting associations. | `MP-033`, `MP-034` | Verified & Approved (`MP-036-F01`: shared `visitor_binding` partial unique index in `Activities` + concurrent 0-activity & ingest-vs-link tests) |
-| `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Activity-Verified & Approved (`MP-036-F01` incl. `campaignId`/`publicCompanyKey` attribution inputs); scoring TX verification retained for `MP-039` |
-| `SAFE-03` | Failed transaction handlers cannot overwrite activities completed by another worker. | `MP-037`, `MP-039` | Open (Not Implemented / Not Tested) |
+| `SAFE-02` | Immutable event fingerprint preserves valid retries after anonymous activity linking. | `MP-034`, `MP-039` | Verified & Approved (`MP-036-F01` + `MP-039-F02` local `rs0` scoring TX verification) |
+| `SAFE-03` | Failed transaction handlers cannot overwrite activities completed by another worker. | `MP-037`, `MP-039` | Verified & Approved (`MP-037` guarded conditional update + `MP-039-F02` local `rs0` concurrency/rollback TX verification) |
 | `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
 | `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Verified & Approved (`DEC-040` — `MP-014`, `MP-017`, `MP-020`, `MP-022`; future module regression obligation retained for `MP-055`) |
 | `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Open (Not Implemented / Not Tested) |
@@ -158,9 +159,9 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-037 | Intent Scoring Service | Phase 09 — Intent Scoring Engine | Pending | MP-009, MP-034, MP-036 | Pending | `UD-06` (`DEC-023`, `DEC-036`); **`SAFE-03`** (failed TX handler cannot overwrite completed activity); integrates scoring engine with MP-034 ingestion (`REQ-M5-003` implemented only after MP-034+MP-037 integration) | Pending | Pending |
-| MP-038 | Intent Intelligence Frontend | Phase 09 — Intent Scoring Engine | Pending | MP-024, MP-025, MP-037 | Pending | None | Pending | Pending |
-| MP-039 | Scoring and Deduplication Verification | Phase 09 — Intent Scoring Engine | Pending | MP-037, MP-038 | Pending | Verifies MP-034+MP-037 auto-scoring, **`SAFE-02`**, **`SAFE-03`**, deduplication, crash/retry recovery, non-suppression of unfinished processing & concurrent scoring | Pending | Pending |
+| MP-037 | Intent Scoring Service | Phase 09 — Intent Scoring Engine | Approved | MP-009, MP-034, MP-036 | [AUDIT.md#mp-037](AUDIT.md#mp-037--intent-scoring-service), [MP-039-F02](AUDIT.md#mp-039-f02--stable-local-mongodb-development-environment) | `intent.service.js`, TX scoring + `SAFE-03` guard, `intentRecovery.job.js` (startup + 5-min interval), `HIGH_INTENT_COMPANY` notification persistence, `202` recovery semantics, `NODE_ENV=test` hook guard | Passed | Approved (`MP-039-F02` / `MP-039-G01`) |
+| MP-038 | Intent Intelligence Frontend | Phase 09 — Intent Scoring Engine | Approved | MP-024, MP-025, MP-037 | [AUDIT.md#mp-038](AUDIT.md#mp-038--intent-intelligence-frontend), [MP-039-F02](AUDIT.md#mp-039-f02--stable-local-mongodb-development-environment) | `CompaniesPage` progress bar + `Prioritize High Intent`, `CompanyDetailsPage` DB-derived breakdown + queue summary, `CompanyActivityTimeline` `scoredPoints` & status badges; `frontend` lint/build passed; `VER-04` open | Passed | Approved (`MP-039-F02` / `MP-039-G01`) |
+| MP-039 | Scoring and Deduplication Verification | Phase 09 — Intent Scoring Engine | Approved | MP-037, MP-038 | [AUDIT.md#mp-039](AUDIT.md#mp-039--scoring-and-deduplication-verification), [MP-039-F02](AUDIT.md#mp-039-f02--stable-local-mongodb-development-environment) | `13/13` Vitest (`57/57` tests incl. `intentScoring` unit `3/3` & integration `3/3`), `8/8` Phase 09 API requests, `frontend` & `demo-website` lint/builds verified on local `rs0`; Atlas production verification open in `MP-060`–`MP-062` | Passed | Approved (`MP-039-F02` / `MP-039-G01`) |
 
 ### Phase 10 — Campaign Management
 
@@ -206,9 +207,9 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-060 | Deployment Preparation | Phase 14 — Deployment and Production Verification | Pending | MP-059 | Pending | `UD-11` unverified live hosting feasibility (`VER-03`: Render spin-down/cold starts/WSS, Vercel SPA rewrites, Atlas M0 IP allowlist & limits) | Pending | Pending |
-| MP-061 | Application Deployment | Phase 14 — Deployment and Production Verification | Pending | MP-060 | Pending | None | Pending | Pending |
-| MP-062 | Production Verification | Phase 14 — Deployment and Production Verification | Pending | MP-061 | Pending | None | Pending | Pending |
+| MP-060 | Deployment Preparation | Phase 14 — Deployment and Production Verification | Pending | MP-059 | Pending | `UD-11` unverified live hosting feasibility (`VER-03`: Render spin-down/cold starts/WSS, Vercel SPA rewrites, Atlas M0 IP allowlist & limits); **Open Atlas Deployment Obligation (`MP-039-F02`)**: verify production Atlas connectivity & TX compatibility (preserving prior Atlas TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` alert 80 evidence) | Pending | Pending |
+| MP-061 | Application Deployment | Phase 14 — Deployment and Production Verification | Pending | MP-060 | Pending | Atlas production connectivity & TX compatibility gate (`MP-039-F02`) | Pending | Pending |
+| MP-062 | Production Verification | Phase 14 — Deployment and Production Verification | Pending | MP-061 | Pending | Atlas production connectivity & TX compatibility verification (`MP-039-F02`) | Pending | Pending |
 
 ### Phase 15 — Final Documentation and Submission
 

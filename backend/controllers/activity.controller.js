@@ -26,7 +26,8 @@ export function createActivityController({ env }) {
       payload: req.validatedBody || req.body,
       env,
     });
-    sendSuccess(res, result, result.duplicate ? 200 : 201);
+    const statusCode = result.pendingRecovery ? 202 : result.duplicate ? 200 : 201;
+    sendSuccess(res, result, statusCode);
   });
 }
 

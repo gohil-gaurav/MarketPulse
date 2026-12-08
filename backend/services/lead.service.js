@@ -1,5 +1,15 @@
 import mongoose from 'mongoose';
-import { Activity, Campaign, Company, Contact, Lead, Task, User, USER_RECORD_FILTER } from '../models/index.js';
+import {
+  Activity,
+  ACTIVITY_RECORD_FILTER,
+  Campaign,
+  Company,
+  Contact,
+  Lead,
+  Task,
+  User,
+  USER_RECORD_FILTER,
+} from '../models/index.js';
 import AppError from '../utils/AppError.js';
 import { decimal128ToFixedString, toDecimal128 } from '../utils/decimal.js';
 import {
@@ -750,7 +760,10 @@ export async function convertEnquiryToLead({ actor, activityId, payload }) {
 
   try {
     await session.withTransaction(async () => {
-      const activity = await Activity.findById(activityId).session(session);
+      const activity = await Activity.findOne({
+        _id: activityId,
+        ...ACTIVITY_RECORD_FILTER,
+      }).session(session);
       if (!activity) {
         throw new AppError('Activity not found.', 404, 'ACTIVITY_NOT_FOUND');
       }

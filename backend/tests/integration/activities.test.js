@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { syncAllModelIndexes } from '../../config/db.js';
 import { getEnv } from '../../config/env.js';
-import { Activity, Company, Contact, Lead, User } from '../../models/index.js';
+import { Activity, Company, Contact, Lead, Notification, User } from '../../models/index.js';
 import { hashPassword } from '../../utils/password.js';
 import { issueVisitorToken } from '../../utils/visitorToken.js';
 import { connectTestDatabase, disconnectTestDatabase } from '../setup.js';
@@ -62,6 +62,9 @@ describe('MP-036 Activity Tracking, Visitor Identity & Enquiry Conversion Integr
       ownedContactIds.clear();
     }
     if (ownedCompanyIds.size > 0) {
+      await Notification.deleteMany({
+        entityId: { $in: Array.from(ownedCompanyIds).map((id) => new mongoose.Types.ObjectId(id)) },
+      });
       await Company.deleteMany({ _id: { $in: Array.from(ownedCompanyIds) } });
       ownedCompanyIds.clear();
     }
@@ -369,8 +372,8 @@ describe('MP-036 Activity Tracking, Visitor Identity & Enquiry Conversion Integr
         metadata: item.metadata || {},
       });
       expect(r.status).toBe(201);
-      expect(r.body.data.activity.processingStatus).toBe('pending_processing');
-      expect(r.body.data.activity.scoredPoints).toBe(0);
+      expect(r.body.data.activity.processingStatus).toBe('completed');
+      expect(r.body.data.activity.scoredPoints).toBeGreaterThan(0);
     }
 
     // ACT-02: Arbitrary client sessionId change within < 30 min must NOT qualify as Repeated Visit
