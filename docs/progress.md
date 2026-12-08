@@ -31,17 +31,18 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 02 — System Design & Architecture | Completed and Approved (`Phase 02-G01`) |
 | Phase 03 — UI/UX Planning | Completed and Approved (`DEC-037`, `DEC-038`; `VER-04` deferred) |
 | Phase 04 — Application Initialization | Completed and Approved (`DEC-039` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; `VER-04` open) |
-| Phase 05 — Authentication and User Management | Completed and Approved (`DEC-040`, `Batch 05-A`: `MP-017`–`MP-022`; `VER-04` open) |
+| Phase 05 — Authentication and User Management | Completed and Approved (`DEC-040` @ `0f599694c2d960b51a17b147a8fd83c2b4`; `VER-04` open) |
+| Phase 06 — Company and Account Management | Completed and Approved (`Batch 06-A`: `MP-023`–`MP-026` + `MP-023-F01`) |
 | Total Mandatory Tasks | 65 |
-| Approved | 22 |
+| Approved | 26 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 43 |
-| Mandatory Task Completion | 33.85% (22/65) |
-| Next Planned Batch | Phase 06 (`Batch 06-A`: `MP-023`–`MP-026` — Company and Account Management) |
+| Pending (Remaining Mandatory) | 39 |
+| Mandatory Task Completion | 40.00% (26/65) |
+| Next Planned Batch | Phase 07 (`Batch 07-A`: `MP-027`–`MP-031`) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -126,10 +127,10 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-023 | Company Management Backend | Phase 06 — Company and Account Management | Pending | MP-007, MP-008, MP-018, MP-022 | Pending | UD-04; requires independent Postman API test before MP-024 | Pending | Pending |
-| MP-024 | Companies Frontend | Phase 06 — Company and Account Management | Pending | MP-016, MP-023 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-025 | Company Details and Account Assignment | Phase 06 — Company and Account Management | Pending | MP-023, MP-024 | Pending | UD-04 | Pending | Pending |
-| MP-026 | Company Module Verification | Phase 06 — Company and Account Management | Pending | MP-023, MP-024, MP-025 | Pending | None | Pending | Pending |
+| MP-023 | Company Management Backend | Phase 06 — Company and Account Management | Approved | MP-007, MP-008, MP-018, MP-022 | [AUDIT.md#mp-023](AUDIT.md#mp-023--company-management-backend), [MP-023-F01](AUDIT.md#mp-023-f01--development-demo-accounts-and-quick-login) | `AUTH-01` TX assignment guard; Postman `16/16` & Vitest passed; `MP-023-F01` dev demo seeder & quick-login approved | Passed | Approved |
+| MP-024 | Companies Frontend | Phase 06 — Company and Account Management | Approved | MP-016, MP-023 (Postman-tested) | [AUDIT.md#mp-024](AUDIT.md#mp-024--companies-frontend) | `frontend` lint & Vite build passed; `VER-04` browser check open | Passed | Approved |
+| MP-025 | Company Details and Account Assignment | Phase 06 — Company and Account Management | Approved | MP-023, MP-024 | [AUDIT.md#mp-025](AUDIT.md#mp-025--company-details-and-account-assignment) | Deferred Phase 07/08 tabs labeled cleanly; `VER-04` browser check open | Passed | Approved |
+| MP-026 | Company Module Verification | Phase 06 — Company and Account Management | Approved | MP-023, MP-024, MP-025 | [AUDIT.md#mp-026](AUDIT.md#mp-026--company-module-verification), [MP-026-G01](AUDIT.md#mp-026-g01--phase-06-approval-and-authorized-git-checkpoint) | `12/12` Company Vitest + `16/16` Postman + lint/builds passed; developer manually verified runtime; `VER-04` open | Passed | Approved |
 
 ### Phase 07 — Contact and Lead Management
 

@@ -19,6 +19,10 @@ export const CAMPAIGN_STATUSES = Object.freeze(['Draft', 'Active', 'Completed'])
 
 export const TASK_STATUSES = Object.freeze(['Pending', 'In Progress', 'Completed', 'Overdue']);
 
+export const COMPANY_SIZES = Object.freeze(['Small', 'Medium', 'Large']);
+
+export const COMPANY_STATUSES = Object.freeze(['Prospect', 'Customer', 'Inactive']);
+
 export const INTENT_LEVELS = Object.freeze([
   { label: 'Low Intent', min: 0, max: 39 },
   { label: 'Medium Intent', min: 40, max: 69 },

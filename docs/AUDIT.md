@@ -1685,9 +1685,145 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
 
 ---
 
+### MP-023 — Company Management Backend
+
+- **Task ID and Task Name**: MP-023 — Company Management Backend (Batch 06-A, Task 1 of 4)
+- **Phase**: Phase 06 — Company and Account Management
+- **Date and Time**: 2026-12-08 20:01:00 +05:30
+- **Objective**: Implement `/api/companies` REST endpoints with Zod validation, ObjectId checks, server-side search/filter/sort/pagination (max 50), `Decimal128` INR revenue precision, 4-role RBAC scopes, Marketing-safe projections, `AUTH-01` transactional assignment/reassignment, and Admin-only soft archival.
+- **Authorized Scope**: Implement `backend/validators/company.validator.js`, `backend/services/company.service.js`, `backend/controllers/company.controller.js`, `backend/routes/company.routes.js`, wire into `backend/routes/index.js`, and verify independently before `MP-024`.
+- **Starting Branch and Commit**: `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8` (Phase 05 checkpoint).
+- **Files Inspected**: `backend/models/Company.js`, `backend/services/scope.service.js`, `backend/utils/{decimal,pagination,response,sanitize}.js`, `docs/architecture/{api-design,role-permission-matrix,database-design}.md`.
+- **Previous Audit Context**: Phase 05 (`MP-017`–`MP-022`) Approved (`DEC-040`); `AUTH-01` targeted for `MP-023`/`MP-026`.
+- **Approved Decisions**: `DEC-015`, `DEC-021`, `DEC-027`, `DEC-030`, `DEC-040`.
+- **Requirements Addressed**: `REQ-M2-001`–`011`, `REQ-ROLE-001`–`003`, `REQ-RBAC-001`–`003`, `REQ-API-001`–`005`, `REQ-SEC-002`–`003`.
+- **Acceptance Criteria**: All 7 endpoints (`GET/POST /api/companies`, `GET/PUT/DELETE /api/companies/:id`, `GET /api/companies/:id/intent`, `PATCH /api/companies/:id/assign`), `.strict()` Zod allowlisting, `Decimal128` precision, 4-role scope enforcement, Marketing-safe projection, `AUTH-01` TX assignment, and Admin-only soft archival (`isArchived: true`, `status: 'Inactive'`) implemented and verified.
+- **Implementation Summary**: Created `company.validator.js`, `company.service.js`, `company.controller.js`, `company.routes.js`; mounted `/api/companies` in `routes/index.js`.
+- **Security Checks**: Verified `.strict()` mass-assignment rejection (`intentScore`, `isArchived`, `isDemoCompany`, `demoPublicKey`), `$`/`.` operator rejection, Marketing Manager detail/private-field exclusion, dual-scope reassignment checks, and `AUTH-01` MongoDB TX serialization.
+- **Commands / Tests Passed**: `12/12` Company Vitest tests + `16/16` live Postman requests (`postman/MarketPulse-Phase06-Companies.postman_collection.json`) against `marketpulse_test`.
+- **Missing Requirements / Known Issues / Blockers**: None.
+- **Git Status**: Branch `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`; Phase 06 changes uncommitted (`DEC-013`).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-024 — Companies Frontend
+
+- **Task ID and Task Name**: MP-024 — Companies Frontend (Batch 06-A, Task 2 of 4)
+- **Phase**: Phase 06 — Company and Account Management
+- **Date and Time**: 2026-12-08 20:01:00 +05:30
+- **Objective**: Replace the Companies placeholder with a full backend-integrated Companies page featuring debounced search, industry/location/size/status filters, sorting, server-side pagination, create/edit modals, representative assignment, Admin archive confirmation, and role-aware actions.
+- **Authorized Scope**: Implement `frontend/src/services/companyService.js`, `frontend/src/features/companies/{CompanyBadges,CompanyFormModal,AssignRepDialog}.jsx`, `frontend/src/pages/CompaniesPage.jsx`, and `COMPANY_SIZES`/`COMPANY_STATUSES` in `frontend/src/utils/constants.js`.
+- **Starting Branch and Commit**: `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`.
+- **Files Inspected**: `docs/design/application-wireframes.md` §4, `frontend/src/components/{common/*,data/*}`, `frontend/src/utils/{formatters,apiError}.js`, `frontend/src/services/userService.js`.
+- **Previous Audit Context**: `MP-023` Postman-verified (`16/16`).
+- **Approved Decisions**: `DEC-021`, `DEC-027`, `DEC-030`, `DEC-037`.
+- **Requirements Addressed**: `REQ-M2-001`–`002`, `REQ-M2-007`–`009`, `REQ-M5-004`–`005`, `REQ-UI-004`, `REQ-FE-001`–`006`, `REQ-USA-001`–`005`.
+- **Acceptance Criteria**: Real Axios API integration with `AbortController` + request-sequence guard preventing stale search responses; synchronized `page=1` reset on filter/sort changes; INR `formatINR` + IST `formatISTDate` rendering; role-filtered columns/actions; loading skeletons, empty, error, and toast states.
+- **Implementation Summary**: Built `companyService.js`, `CompanyBadges.jsx`, `CompanyFormModal.jsx`, `AssignRepDialog.jsx`, and `CompaniesPage.jsx`.
+- **Commands / Tests Passed**: `frontend` ESLint (`0` errors, `0` warnings) and Vite production build (`580.64 kB` JS / `27.89 kB` CSS in `602ms`).
+- **Tests Not Executed**: Live browser UI interaction (`VER-04` unavailable — `DevToolsActivePort exists: False`).
+- **Missing Requirements / Known Issues**: `VER-04` remains open; `PERF-01` bundle chunk > 500 kB tracked for `MP-057`.
+- **Git Status**: Branch `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`; uncommitted.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-025 — Company Details and Assignment
+
+- **Task ID and Task Name**: MP-025 — Company Details and Assignment (Batch 06-A, Task 3 of 4)
+- **Phase**: Phase 06 — Company and Account Management
+- **Date and Time**: 2026-12-08 20:01:00 +05:30
+- **Objective**: Implement the Company Details page (`/companies/:id`) with account summary, INR revenue formatting, rule-based intent score breakdown, representative assignment, edit/archive controls, and clearly labeled deferred sections for Phase 07 Contacts/Leads and Phase 08 Activity Timeline.
+- **Authorized Scope**: Implement `frontend/src/pages/CompanyDetailsPage.jsx` reusing `CompanyFormModal`, `AssignRepDialog`, `ConfirmDialog`, `CompanyBadges`, and `companyService.js`.
+- **Starting Branch and Commit**: `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`.
+- **Files Inspected**: `docs/design/application-wireframes.md` §5, `frontend/src/routes/AppRoutes.jsx`, `frontend/src/utils/formatters.js`.
+- **Previous Audit Context**: `MP-023` & `MP-024` in `Batch 06-A`.
+- **Approved Decisions**: `DEC-021`, `DEC-027`, `DEC-030`, `DEC-037`.
+- **Requirements Addressed**: `REQ-M2-003`–`005`, `REQ-M2-010`, `REQ-M5-004`, `REQ-UI-005`, `REQ-USA-001`–`005`.
+- **Acceptance Criteria**: Displays account summary, INR revenue, IST timestamps, 6-rule intent breakdown with backend refresh (`GET /api/companies/:id/intent`), role-restricted Edit/Assign Rep/Archive actions, and honest empty/deferred tabs for Contacts (`MP-027`–`028`), Leads (`MP-029`–`030`), and Activity Timeline (`MP-034`–`036`) without fabricating data.
+- **Implementation Summary**: Built `CompanyDetailsPage.jsx` with loading skeletons, `403`/`404` error handling, modal workflows, and deferred module tabs.
+- **Commands / Tests Passed**: `frontend` ESLint (`0` errors) and Vite production build (`602ms`).
+- **Tests Not Executed**: Live browser UI interaction (`VER-04` unavailable).
+- **Git Status**: Branch `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`; uncommitted.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-026 — Company Module Verification
+
+- **Task ID and Task Name**: MP-026 — Company Module Verification (Batch 06-A, Task 4 of 4)
+- **Phase**: Phase 06 — Company and Account Management
+- **Date and Time**: 2026-12-08 20:01:00 +05:30
+- **Objective**: Independently verify all Phase 06 backend APIs (Vitest unit/integration + live Postman suite against `marketpulse_test`), run Phase 04/05 regression tests, verify `frontend/` and `demo-website/` ESLint and Vite builds, and check `VER-04` browser availability.
+- **Authorized Scope**: Author `backend/tests/unit/companyValidatorAndRbac.test.js`, `backend/tests/integration/companies.test.js`, `postman/MarketPulse-Phase06-Companies.postman_collection.json`, execute all automated suites, and record verified results honestly.
+- **Starting Branch and Commit**: `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`.
+- **Files Inspected**: All Phase 06 backend, frontend, Postman, and governance files.
+- **Previous Audit Context**: `MP-023`–`MP-025` implemented in `Batch 06-A`.
+- **Approved Decisions**: `DEC-013`, `DEC-015`, `DEC-021`, `DEC-027`, `DEC-030`, `DEC-037`, `DEC-040`.
+- **Requirements Addressed**: `REQ-TEST-001`–`005`, `REQ-DEL-005`, `REQ-EVAL-003`–`005`, `REQ-EVAL-007`, plus verification of `REQ-M2-001`–`011`, `REQ-UI-004`–`005`.
+- **Acceptance Criteria**:
+  - Backend Company unit (`6/6`) + integration (`6/6`) tests covering create/update/archive, ObjectIds, search/filter/sort/pagination, query injection, Decimal128 precision, mass-assignment rejection, 4-role scopes, Marketing-safe projections, dual-scope reassignment, immediate access loss, and `AUTH-01` concurrency — **PASS**.
+  - Regression suites (`authAndUsers.test.js` `4/4`, `authAndRbac.test.js` `5/5`, `atlasAndTransactions.test.js` `3/3`, `healthAndSecurity.test.js` `3/3`, `appFoundation.test.js` `8/8`) — **PASS** (`35/35` total across all 7 test files).
+  - Independent Postman Phase 06 collection (`16/16`) executed live against `marketpulse_test` with test-owned cleanup — **PASS**.
+  - `frontend` & `demo-website` ESLint (`0` errors) and Vite production builds (`602ms`, `424ms`) — **PASS**.
+  - Live Chrome browser click-through (`VER-04`) — **NOT EXECUTED** (`DevToolsActivePort exists: False`).
+- **Relevant Sanitized Evidence**: `6/6` `companyValidatorAndRbac.test.js`; `6/6` `companies.test.js`; `4/4` `authAndUsers.test.js`; `POSTMAN_PHASE06_PASSED=16/16`; `frontend` & `demo-website` builds green; `DevToolsActivePort exists: False`.
+- **Missing Requirements / Blockers**: None for backend verification; `VER-04` browser UI check remains open.
+- **Git Status**: Branch `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`; Phase 06 changes uncommitted (`DEC-013`).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+### MP-023-F01 — Development Demo Accounts and Quick Login
+
+- **Task ID and Task Name**: MP-023-F01 — Development Demo Accounts and Quick Login (Linked Phase 06 Enhancement for Manual Runtime Testing)
+- **Phase**: Phase 06 — Company and Account Management (Corrective/Enhancement; does not increase 65 mandatory task count)
+- **Date and Time**: 2026-12-08 20:20:00 +05:30
+- **Objective**: Provide idempotent development-only demo user seeding (`Admin`, `Sales Manager`, `Sales Representative`, `Marketing Manager`) and a monochrome quick-login section on `LoginPage.jsx` using real `POST /api/auth/login` JWT authentication so the developer can perform manual Phase 06 runtime verification.
+- **Authorized Scope**: Implement `backend/jobs/seedDemoUsers.js` (`npm run seed:demo`), update `backend/package.json`, `backend/.env.example`, `frontend/.env.example`, configure ignored local `backend/.env` and `frontend/.env`, and add the development-only "Explore demo accounts" 2×2 grid to `frontend/src/pages/LoginPage.jsx`.
+- **Starting Branch and Commit**: `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8` (with uncommitted `Batch 06-A` changes).
+- **Files Inspected**: `AGENT.md`, `backend/jobs/seed.js`, `backend/models/User.js`, `backend/config/constants.js`, `backend/config/env.js`, `backend/utils/password.js`, `backend/controllers/auth.controller.js`, `backend/services/auth.service.js`, `frontend/src/pages/LoginPage.jsx`, `frontend/src/context/AuthContext.jsx`, `frontend/src/services/authService.js`, `frontend/src/layouts/AuthLayout.jsx`, `frontend/src/index.css`, `.gitignore`.
+- **Previous Audit Context**: `Batch 06-A` (`MP-023`–`MP-026`) `Review Pending`; developer found no user accounts in `marketpulse_dev` for manual runtime testing.
+- **Approved Decisions**: `DEC-013`, `DEC-014`, `DEC-015`, `DEC-016`, `DEC-034`, `DEC-037`, `DEC-040`, `SAFE-05`.
+- **Requirements Addressed**: `REQ-M1-001`–`004`, `REQ-UI-001`, `REQ-SEC-001`–`003`, `SAFE-05` (development testing enablement without altering RBAC or production security).
+- **Acceptance Criteria**:
+  - `npm run seed:demo` idempotently creates 4 active `recordType: 'user'` accounts (`admin@marketpulse.example`, `manager@marketpulse.example`, `sales@marketpulse.example`, `marketing@marketpulse.example`) with bcrypt-hashed passwords, `Demo Sales Representative.managerId` linked to `Demo Sales Manager._id`, and singleton `system_settings` (`settingsCount: 1`) — **PASS**.
+  - Second `npm run seed:demo` execution preserves existing users/settings (`skipped_existing` for all 4 accounts and `system_settings`) without duplicates — **PASS**.
+  - Production-mode seeder refusal (`NODE_ENV=production`) exits with code 1 and refuses execution; production Vite build excludes demo quick-login UI (`PROD_BUNDLE_CONTAINS_DEMO_UI=False`) — **PASS**.
+  - Real `POST /api/auth/login` + `GET /api/auth/me` + `GET /api/users` RBAC check + `POST /api/auth/logout` verified for all 4 roles (`Admin` -> `200`, non-Admin roles -> `403` on `/api/users`) — **PASS**.
+  - Regression suites (`35/35` across all 7 backend test files, with `authAndUsers.test.js` passing `4/4` on clean re-run after an initial transient Atlas TLS handshake timeout), `frontend` ESLint (`0` errors), and Vite production build (`695ms`) — **PASS**.
+  - Browser verification (`VER-04`) — **NOT EXECUTED** (`DevToolsActivePort` unavailable; retained open for developer manual testing).
+- **Files Created / Modified**:
+  - Created: `backend/jobs/seedDemoUsers.js`
+  - Modified: `backend/package.json`, `backend/.env.example`, `frontend/.env.example`, `frontend/src/pages/LoginPage.jsx`, `docs/AUDIT.md`, `docs/progress.md`
+  - Local ignored env configured: `backend/.env`, `frontend/.env` (verified gitignored via `git check-ignore`)
+- **Security Checks**: Confirmed `backend/.env` and `frontend/.env` ignored by Git; no secrets, passwords, JWTs, or MongoDB URIs exposed in code, `.env.example`, or audit logs; no fake JWTs or RBAC bypasses.
+- **Git Status**: Branch `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`; uncommitted (not staged/committed/pushed).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending (awaiting manual runtime testing and Phase 06 approval).
+- **Fresh-Chat Handoff**: See Section 8 below.
+
+---
+
+### MP-026-G01 — Phase 06 Approval and Authorized Git Checkpoint
+
+- **Task ID and Task Name**: MP-026-G01 — Phase 06 Approval Recording and Authorized Git Checkpoint
+- **Phase**: Phase 06 — Company and Account Management
+- **Date and Time**: 2026-12-08 20:30:00 +05:30
+- **Objective**: Record explicit developer approval of Phase 06 (`MP-023`–`MP-026` and `MP-023-F01`), verify security/demo-account/AUTH-01 safeguards, stage, commit, and push the Phase 06 checkpoint to `origin/main`.
+- **Starting Branch and Commit**: `main` @ `0f599694c2d960b51a17b1470ebde7ddb9be52c8`.
+- **Verification Summary**:
+  - Verified all four demo accounts in `backend/jobs/seedDemoUsers.js` use real `User` records (`recordType: 'user'`), bcrypt-hashed passwords, and real `POST /api/auth/login` JWT authentication.
+  - Verified demo seeding (`NODE_ENV === 'development'`, `marketpulse_dev`, `ENABLE_DEMO_ACCOUNTS === 'true'`) and `LoginPage.jsx` quick-login (`import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true'`) are strictly development-only and excluded from production builds.
+  - Verified `AUTH-01` MongoDB transaction safeguards in `company.service.js` (`assignCompany`) and `user.service.js`.
+  - Developer manually checked the running application and confirmed it is working (without claiming every manual checklist item or automated browser test `VER-04` was executed).
+  - Preserved `VER-04`, `AUTH-01`–`AUTH-03`, `SAFE-01`–`04`, `SAFE-06`–`07`, and `PERF-01` obligations.
+- **Progress Recorded**: `26/65` mandatory tasks approved (`40.00%`).
+- **Commit Message**: `feat(companies): complete account management and development demo access`.
+
+---
+
 ## 8. Future Task Handoff
 
-- **Last Approved Phase & Tasks**: **Phase 01–05 Completed and Approved** (`MP-001`–`MP-022` Approved; `22/65` mandatory tasks approved = `33.85%`).
+- **Last Approved Phase & Tasks**: **Phase 01–06 Completed and Approved** (`MP-001`–`MP-026` + `MP-023-F01` Approved; `26/65` mandatory tasks approved = `40.00%`).
 - **Closed Verification Gates**: `VER-01`, `VER-02`, and `SAFE-05` (`DEC-040`; future module regression obligations retained for `MP-055`).
 - **Open Safeguards & Issues**: `SAFE-01`–`SAFE-04`, `SAFE-06`–`SAFE-07`, `AUTH-01`–`AUTH-03`, `PERF-01`, `VER-04`, `HYG-05`, `SEC-01`, `VER-03`, `UD-12`, `UD-14`.
-- **Next Gate**: Execute **Phase 06 (`Batch 06-A`: `MP-023`–`MP-026` — Company and Account Management)** and stop for combined independent review before staging/committing Phase 06 changes.
+- **Next Gate**: **Phase 07 (`Batch 07-A`: `MP-027`–`MP-031`: Contact and Lead Management)**.
