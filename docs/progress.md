@@ -36,16 +36,17 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 07 — Contact and Lead Management | Completed and Approved (`Batch 07-A`: `MP-027`–`MP-031` @ `565f46af568728518a102d7c8eba763f425bfadf`) |
 | Phase 08 — ERP Demonstration Website and Activity Tracking | Completed and Approved (`Batch 08-A`: `MP-032`–`MP-036` + `MP-036-F01` @ `5b683770210766772b12218fc5ab8d5b112e04ae`) |
 | Phase 09 — Intent Scoring Engine | Completed and Approved (`Batch 09-A`: `MP-037`–`MP-039` + `MP-039-F02` local `rs0` verification) |
+| Phase 10 — Campaign Management | Completed and Approved (`Batch 10-A`: `MP-040`–`MP-043`, verified on local `rs0`) |
 | Total Mandatory Tasks | 65 |
-| Approved | 39 |
+| Approved | 43 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 26 |
-| Mandatory Task Completion | 60.00% (39/65) |
-| Next Planned Batch | Phase 10 (`Batch 10-A`: `MP-040`–`MP-043`) — Campaign Management |
+| Pending (Remaining Mandatory) | 22 |
+| Mandatory Task Completion | 66.15% (43/65) |
+| Next Planned Batch | Phase 11 (`Batch 11-A`: `MP-044`–`MP-048`) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -167,10 +168,10 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-040 | Campaign Management Backend | Phase 10 — Campaign Management | Pending | MP-009, MP-026, MP-039 | Pending | UD-08; requires independent Postman API test before MP-041 | Pending | Pending |
-| MP-041 | Campaign Management Frontend | Phase 10 — Campaign Management | Pending | MP-016, MP-040 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-042 | Campaign Performance Analytics | Phase 10 — Campaign Management | Pending | MP-031, MP-036, MP-040, MP-041 | Pending | UD-08 | Pending | Pending |
-| MP-043 | Campaign Module Verification | Phase 10 — Campaign Management | Pending | MP-040, MP-041, MP-042 | Pending | None | Pending | Pending |
+| MP-040 | Campaign Management Backend | Phase 10 — Campaign Management | Approved | MP-009, MP-026, MP-039 | [AUDIT.md#mp-040](AUDIT.md#phase-10-batch-10-a--mp-040-mp-041-mp-042-mp-043-approved) | `campaign.validator.js`, `campaign.service.js`, `campaign.controller.js`, `campaign.routes.js`, TX snapshot creation, TX lifecycle/snapshot locking (`CAMP-03`), paginated target query (`CAMP-05`) | Passed | Approved |
+| MP-041 | Campaign Management Frontend | Phase 10 — Campaign Management | Approved | MP-016, MP-040 (Postman-tested) | [AUDIT.md#mp-041](AUDIT.md#phase-10-batch-10-a--mp-040-mp-041-mp-042-mp-043-approved) | `campaignService.js`, `CampaignFormModal.jsx`, `CampaignsPage.jsx`, `CampaignDetailsPage.jsx`; `frontend` lint & build passed; `VER-04` open | Passed | Approved |
+| MP-042 | Campaign Performance Analytics | Phase 10 — Campaign Management | Approved | MP-031, MP-036, MP-040, MP-041 | [AUDIT.md#mp-042](AUDIT.md#phase-10-batch-10-a--mp-040-mp-041-mp-042-mp-043-approved) | `DEC-033` metrics (`campaignConversionRate`, `accountConversionRate`, zero-denominator `0`), Recharts funnel chart, `CAMPAIGN_TARGET_REACHED` deduped notification (`CAMP-02`) | Passed | Approved |
+| MP-043 | Campaign Module Verification | Phase 10 — Campaign Management | Approved | MP-040, MP-041, MP-042 | [AUDIT.md#mp-043](AUDIT.md#phase-10-batch-10-a--mp-040-mp-041-mp-042-mp-043-approved) | `campaignValidator.test.js` (`3/3`), `campaigns.test.js` (`3/3` incl. `CAMP-01`–`CAMP-05`), `15/15` Vitest (`63/63`), `6/6` Phase 10 API requests, `frontend` lint & build passed on local `rs0`; `ENV-01` documented | Passed | Approved |
 
 ### Phase 11 — Dashboard and Analytics
 

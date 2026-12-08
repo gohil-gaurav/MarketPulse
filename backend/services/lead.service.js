@@ -11,6 +11,7 @@ import {
   USER_RECORD_FILTER,
 } from '../models/index.js';
 import AppError from '../utils/AppError.js';
+import { evaluateCampaignTarget } from './campaign.service.js';
 import { decimal128ToFixedString, toDecimal128 } from '../utils/decimal.js';
 import {
   assertCanReassignResource,
@@ -598,6 +599,10 @@ export async function updateLead({ actor, leadId, payload }) {
         'CONCURRENT_STATUS_CONFLICT',
       );
     }
+  }
+
+  if (updatedLeadDoc.status === 'Converted' && updatedLeadDoc.campaignId) {
+    await evaluateCampaignTarget({ campaignId: updatedLeadDoc.campaignId });
   }
 
   const populated = await populateLeadQuery(Lead.findById(updatedLeadDoc._id)).lean();

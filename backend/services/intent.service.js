@@ -13,6 +13,7 @@ import {
 } from '../models/index.js';
 import AppError from '../utils/AppError.js';
 import { logger } from '../utils/logger.js';
+import { evaluateCampaignTarget } from './campaign.service.js';
 
 const BREAKDOWN_KEY_BY_EVENT = Object.freeze({
   'Homepage Visit': 'homepageVisits',
@@ -293,6 +294,10 @@ export async function scoreActivityInTransaction(
         },
         { returnDocument: 'after', session },
       ).lean();
+
+      if (act.eventType === 'Contact Form Submission' && act.campaignId) {
+        await evaluateCampaignTarget({ campaignId: act.campaignId, session });
+      }
 
       if (process.env.NODE_ENV === 'test' && typeof beforeCommitHook === 'function') {
         await beforeCommitHook({ session, activity: updatedActivity, intentScore });

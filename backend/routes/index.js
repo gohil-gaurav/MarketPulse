@@ -6,6 +6,7 @@ import { createCompanyRouter } from './company.routes.js';
 import { createContactRouter } from './contact.routes.js';
 import { createLeadRouter } from './lead.routes.js';
 import { createActivityRouter } from './activity.routes.js';
+import { createCampaignRouter } from './campaign.routes.js';
 import { createApiRateLimiter } from '../middleware/rateLimit.middleware.js';
 
 export function createRootRouter({
@@ -26,6 +27,7 @@ export function createRootRouter({
   router.use('/api/contacts', createContactRouter({ env }));
   router.use('/api/leads', createLeadRouter({ env }));
   router.use('/api/activities', createActivityRouter({ env, publicTrackingLimiterOptions }));
+  router.use('/api/campaigns', createCampaignRouter({ env }));
 
   return router;
 }

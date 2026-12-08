@@ -1,0 +1,154 @@
+{
+  "info": {
+    "name": "MarketPulse Phase 10 — Campaign Management & Analytics",
+    "description": "Independent API verification for MP-040 / MP-042 / MP-043: target company matching, campaign CRUD, Draft/Active/Completed lifecycle, snapshot locking, and DEC-033 attribution analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "marketingEmail", "value": "marketing@marketpulse.example" },
+    { "key": "marketingPassword", "value": "" },
+    { "key": "marketingToken", "value": "" },
+    { "key": "campaignId", "value": "" },
+    { "key": "targetCompanyId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Marketing Manager Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 login', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('marketingToken', pm.response.json().data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{marketingEmail}}\",\n  \"password\": \"{{marketingPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "2. Find Target Companies",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 target companies', () => pm.response.to.have.status(200));",
+              "const list = pm.response.json().data.companies;",
+              "if (list.length > 0) pm.collectionVariables.set('targetCompanyId', list[0].id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{marketingToken}}" }],
+        "url": "{{baseUrl}}/api/campaigns/target-companies?minIntentScore=0"
+      }
+    },
+    {
+      "name": "3. Create Draft Campaign",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('campaignId', pm.response.json().data.campaign.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{marketingToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jewellery ERP Outreach\",\n  \"description\": \"Targeting jewellery retailers and manufacturers.\",\n  \"targetIndustry\": \"All\",\n  \"targetLocation\": \"All\",\n  \"targetCompanySizes\": [\"Medium\", \"Large\"],\n  \"minIntentScore\": 0,\n  \"startDate\": \"2026-12-01T00:00:00.000Z\",\n  \"endDate\": \"2026-12-31T23:59:59.000Z\",\n  \"status\": \"Draft\",\n  \"targetMetric\": \"converted_leads\",\n  \"targetGoal\": 2,\n  \"companyIds\": [\"{{targetCompanyId}}\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/campaigns"
+      }
+    },
+    {
+      "name": "4. Get Campaign Details & Attribution Metrics",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 campaign details', () => pm.response.to.have.status(200));",
+              "const m = pm.response.json().data.metrics;",
+              "pm.expect(m.campaignConversionRate).to.be.a('number');",
+              "pm.expect(m.accountConversionRate).to.be.a('number');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{marketingToken}}" }],
+        "url": "{{baseUrl}}/api/campaigns/{{campaignId}}"
+      }
+    },
+    {
+      "name": "5. Activate Campaign",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 activated', () => pm.response.to.have.status(200));",
+              "pm.expect(pm.response.json().data.campaign.status).to.eql('Active');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{marketingToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"Active\"\n}" },
+        "url": "{{baseUrl}}/api/campaigns/{{campaignId}}"
+      }
+    },
+    {
+      "name": "6. Verify Snapshot Removal Locked in Active (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 snapshot locked', () => pm.response.to.have.status(409));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{marketingToken}}" }],
+        "url": "{{baseUrl}}/api/campaigns/{{campaignId}}/accounts/{{targetCompanyId}}"
+      }
+    }
+  ]
+}

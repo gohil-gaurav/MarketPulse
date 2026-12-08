@@ -2119,3 +2119,30 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
   - Previous Atlas M0 TLS handshake failure evidence (`ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` / SSL alert 80 across all 3 shards from egress `104.28.255.170`) is preserved; the Atlas connectivity issue is **not** claimed resolved.
 - **Phase 09 Checkpoint (`MP-039-G01`)**:
   - Authorized after local replica-set verification; Phase 09 (`MP-037`–`MP-039`) marked **Approved** (`39/65` = `60.00%`).
+
+---
+
+## Phase 10 Batch 10-A — MP-040, MP-041, MP-042, MP-043 (`Approved`)
+
+- **Date and Time**: 2026-12-08 23:22:00 +05:30 (Corrective Verification & Checkpoint: 2026-12-08 23:42:00 +05:30)
+- **Starting Commit**: `02cf03a770dd57813be03c94d3f4bdc24f6e659b` (Phase 09 Checkpoint).
+- **Scope**:
+  - `MP-040` — Campaign Management Backend: `campaign.validator.js`, `campaign.service.js`, `campaign.controller.js`, `campaign.routes.js`, mounted at `/api/campaigns` in `routes/index.js`. Enforces `Admin` & `Marketing Manager` RBAC (`403` for Sales roles), paginated target company query (`GET /api/campaigns/target-companies`), TX snapshot creation, Draft/Active/Completed lifecycle transitions, `Active` `startDate` lock (`409 CAMPAIGN_START_DATE_LOCKED`), `Active`/`Completed` snapshot removal lock (`409 CAMPAIGN_SNAPSHOT_LOCKED`), and `Completed` read-only protection (`409 CAMPAIGN_COMPLETED`).
+  - `MP-041` — Campaign Management Frontend: `campaignService.js`, `CampaignFormModal.jsx`, `CampaignsPage.jsx`, `CampaignDetailsPage.jsx` with search, status filter, paginated target-company matching (Load More / multi-page fetch), snapshot add/remove controls, and loading/empty/error states.
+  - `MP-042` — Campaign Performance Analytics: `computeCampaignMetrics` (`DEC-033`: `totalTargetedCompanies`, `totalContactsTargeted`, `enquiries`, `totalAttributedLeads`, `convertedLeads`, `campaignConversionRate`, `accountConversionRate` with `0` on zero denominators), Recharts conversion funnel chart, and `evaluateCampaignTarget` (`CAMPAIGN_TARGET_REACHED` deduplicated notification) wired into campaign updates, lead conversion (`lead.service.js`), and enquiry scoring (`intent.service.js`).
+  - `MP-043` & Corrective Verification (`CAMP-01`–`CAMP-05`, `ENV-01`) on Local `rs0`:
+    - `CAMP-01`: Verified direct activity ingestion (`POST /api/activities`) and retroactive anonymous linking (`POST /api/activities/link-visitor`) enforce `Active` status, `[startDate, endDate]`, `CampaignAccounts` membership, and immutable event fingerprints.
+    - `CAMP-02`: Verified concurrent `evaluateCampaignTarget` calls atomically persist `targetReachedAt` once and emit at most one `CAMPAIGN_TARGET_REACHED` notification per authorized recipient (`dedupeKey`).
+    - `CAMP-03`: Wrapped `updateCampaign`, `addCampaignAccounts`, and `removeCampaignAccount` in MongoDB transactions with atomic `Campaign` status preconditions (`$inc: { __v: 1 }`) so concurrent lifecycle transitions and membership edits cannot violate `Active`/`Completed` locks.
+    - `CAMP-04`: Verified Marketing Manager endpoints (`GET /api/campaigns/target-companies`, `GET /api/campaigns/:id`) expose only approved targeting fields and safe aggregates, with zero contact PII or sales notes.
+    - `CAMP-05`: Added `page` + `limit` + `meta` pagination to `GET /api/campaigns/target-companies` (`targetCompaniesQuerySchema`, `findTargetCompanies`, `targetCompaniesController`, `CampaignFormModal.jsx`, `CampaignDetailsPage.jsx`) to eliminate silent truncation.
+    - `ENV-01` (Local `rs0` Start/Stop After Windows Restart — Preserving Original `MongoDB` Windows Service on `27017`):
+      - Start isolated `rs0` on `127.0.0.1:27018`:
+        `Start-Process -FilePath "C:\Program Files\MongoDB\Server\8.2\bin\mongod.exe" -ArgumentList "--config `"$env:LOCALAPPDATA\MarketPulse\mongodb-rs0\mongod-rs0.cfg`"" -WindowStyle Hidden`
+      - Verify primary: `node -e "import('mongoose').then(async ({default:m})=>{await m.connect('mongodb://127.0.0.1:27018/admin?replicaSet=rs0&directConnection=true');console.log(await m.connection.db.admin().command({hello:1}));await m.disconnect();})"` (run from `backend/`).
+      - Stop isolated `rs0` cleanly (without touching the `MongoDB` Windows service on `27017`):
+        `Get-CimInstance Win32_Process -Filter "Name='mongod.exe'" | Where-Object { $_.CommandLine -like '*mongod-rs0.cfg*' } | ForEach-Object { Stop-Process -Id $_.ProcessId }`
+    - `backend` Vitest suite: `15/15` files, `63/63` tests passed (including `campaignValidator.test.js` `3/3` and `campaigns.test.js` `3/3`).
+    - Live Phase 10 API verification (`MarketPulse-Phase10-Campaigns.postman_collection.json`, `6/6` requests) passed against local Express + `rs0`.
+    - `frontend` (`eslint .` + `vite build`) passed with `0` errors.
+- **Phase 10 Checkpoint**: Authorized; Phase 10 (`MP-040`–`MP-043`) marked **Approved** (`43/65` = `66.15%`).
