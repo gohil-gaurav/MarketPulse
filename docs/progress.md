@@ -32,17 +32,18 @@ This file is the permanent development roadmap and task completion tracker for *
 | Phase 03 — UI/UX Planning | Completed and Approved (`DEC-037`, `DEC-038`; `VER-04` deferred) |
 | Phase 04 — Application Initialization | Completed and Approved (`DEC-039` @ `c58dbbc14b35461b3f39fc6c2ed447a8fd83c2b4`; `VER-04` open) |
 | Phase 05 — Authentication and User Management | Completed and Approved (`DEC-040` @ `0f599694c2d960b51a17b147a8fd83c2b4`; `VER-04` open) |
-| Phase 06 — Company and Account Management | Completed and Approved (`Batch 06-A`: `MP-023`–`MP-026` + `MP-023-F01`) |
+| Phase 06 — Company and Account Management | Completed and Approved (`Batch 06-A`: `MP-023`–`MP-026` + `MP-023-F01` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`) |
+| Phase 07 — Contact and Lead Management | Completed and Approved (`Batch 07-A`: `MP-027`–`MP-031`; `REL-01`, `REL-02`, `UI-01`, `API-01` verified) |
 | Total Mandatory Tasks | 65 |
-| Approved | 26 |
+| Approved | 31 |
 | Verified | 0 |
 | Review Pending | 0 |
 | In Progress | 0 |
 | Correction Required | 0 |
 | Blocked | 0 |
-| Pending (Remaining Mandatory) | 39 |
-| Mandatory Task Completion | 40.00% (26/65) |
-| Next Planned Batch | Phase 07 (`Batch 07-A`: `MP-027`–`MP-031`) |
+| Pending (Remaining Mandatory) | 34 |
+| Mandatory Task Completion | 47.69% (31/65) |
+| Next Planned Batch | Phase 08 (`Batch 08-A`: `MP-032`–`MP-036`) |
 | Optional AI Backlog Tasks (Deferred) | 6 |
 
 ### Mandatory Implementation Safeguards (`SAFE-01`–`SAFE-07` — Open for Implementation & Verification)
@@ -58,7 +59,7 @@ This file is the permanent development roadmap and task completion tracker for *
 | `SAFE-04` | Expired or revoked socket sessions cannot receive notifications through shared user rooms. | `MP-052`, `MP-053` | Open (Not Implemented / Not Tested) |
 | `SAFE-05` | Explicit `recordType: 'user'` filtering excludes settings documents; generic Mongoose middleware alone is insufficient. | `MP-014`, `MP-017`, `MP-020` | Verified & Approved (`DEC-040` — `MP-014`, `MP-017`, `MP-020`, `MP-022`; future module regression obligation retained for `MP-055`) |
 | `SAFE-06` | Reminder catch-up handles due dates passed during backend inactivity or explicitly defines missed-reminder behavior. | `MP-051`, `MP-053` | Open (Not Implemented / Not Tested) |
-| `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Open (Not Implemented / Not Tested) |
+| `SAFE-07` | Preserve `Decimal128` monetary precision through aggregation and API serialization. | `MP-029`, `MP-045` | Implemented & Backend-Verified for Lead serialization (`MP-029`, `MP-031` `Review Pending`); `MP-045` analytics aggregation pending |
 
 ---
 
@@ -136,11 +137,11 @@ When an independent review or verification check identifies a defect, gap, or mi
 
 | Task ID | Task Name | Phase | Status | Prerequisites / Dependencies | Audit Reference | Outstanding Issues | Independent Review | Developer Approval |
 |---|---|---|---|---|---|---|---|---|
-| MP-027 | Contact Management Backend | Phase 07 — Contact and Lead Management | Pending | MP-023, MP-026 | Pending | Requires independent Postman API test before MP-028 | Pending | Pending |
-| MP-028 | Contact Management Frontend | Phase 07 — Contact and Lead Management | Pending | MP-024, MP-027 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-029 | Lead Management Backend | Phase 07 — Contact and Lead Management | Pending | MP-009, MP-026, MP-027 | Pending | `UD-07` (`DEC-024`, `DEC-035`); **`SAFE-07`** (`Decimal128` precision); requires independent Postman API test before MP-030 | Pending | Pending |
-| MP-030 | Lead Management Frontend | Phase 07 — Contact and Lead Management | Pending | MP-028, MP-029 (Postman-tested) | Pending | None | Pending | Pending |
-| MP-031 | Sales Workflow and Access Verification | Phase 07 — Contact and Lead Management | Pending | MP-027, MP-028, MP-029, MP-030 | Pending | None | Pending | Pending |
+| MP-027 | Contact Management Backend | Phase 07 — Contact and Lead Management | Approved | MP-023, MP-026 | [AUDIT.md#mp-027](AUDIT.md#mp-027--contact-management-backend) | Contacts CRUD, search/filter/pagination, unique `(companyId, email)`, TX `REL-01` referenced-contact deletion/move guard, 4-role RBAC + Marketing PII denial verified (`MP-031`) | Passed | Approved |
+| MP-028 | Contact Management Frontend | Phase 07 — Contact and Lead Management | Approved | MP-024, MP-027 (Postman-tested) | [AUDIT.md#mp-028](AUDIT.md#mp-028--contact-management-frontend) | `ContactsPage`, `ContactFormModal`, `CompanyDetailsPage` Contacts tab; `frontend` lint & Vite build passed; `VER-04` open | Passed | Approved |
+| MP-029 | Lead Management Backend | Phase 07 — Contact and Lead Management | Approved | MP-009, MP-026, MP-027 | [AUDIT.md#mp-029](AUDIT.md#mp-029--lead-management-backend) | Leads CRUD, 7-stage transition graph, `Lost` reopen, `REL-01`/`REL-02` TX & concurrency guards, `API-01` limit max 50, `AUTH-01` TX assign, `AUTH-03` notes guard, `SAFE-07` string decimal precision (`MP-031`) | Passed | Approved |
+| MP-030 | Lead Management Frontend | Phase 07 — Contact and Lead Management | Approved | MP-028, MP-029 (Postman-tested) | [AUDIT.md#mp-030](AUDIT.md#mp-030--lead-management-frontend) | `LeadsPage` (Kanban `limit=50` + `UI-01` Load-More + Table), `LeadFormModal`, `LeadDetailsModal`, `CompanyDetailsPage` Leads tab; `frontend` lint & Vite build passed; `VER-04` open | Passed | Approved |
+| MP-031 | Sales Workflow and Access Verification | Phase 07 — Contact and Lead Management | Approved | MP-027, MP-028, MP-029, MP-030 | [AUDIT.md#mp-031](AUDIT.md#mp-031--sales-workflow-and-access-verification), [MP-031-G01](AUDIT.md#mp-031-g01--phase-07-approval-and-authorized-git-checkpoint) | `contactAndLeadValidator` (`4/4`) + `contactsAndLeads` (`5/5` incl. `REL-01`/`REL-02`) + `13/13` Postman + lint/builds passed; `VER-04` open | Passed | Approved |
 
 ### Phase 08 — ERP Demonstration Website and Activity Tracking
 

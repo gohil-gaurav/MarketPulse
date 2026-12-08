@@ -7,7 +7,9 @@ import {
   Briefcase,
   ExternalLink,
   Pencil,
+  Plus,
   RefreshCw,
+  Trash2,
   UserCheck,
   Users,
 } from 'lucide-react';
@@ -20,11 +22,17 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { AssignRepDialog } from '@/features/companies/AssignRepDialog';
 import { CompanyStatusBadge, IntentScoreBadge } from '@/features/companies/CompanyBadges';
 import { CompanyFormModal } from '@/features/companies/CompanyFormModal';
+import { ContactFormModal } from '@/features/contacts/ContactFormModal';
+import { LeadDetailsModal } from '@/features/leads/LeadDetailsModal';
+import { LeadFormModal } from '@/features/leads/LeadFormModal';
+import { LeadStageBadge } from '@/features/leads/LeadStageBadge';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { archiveCompany, getCompanyById, getCompanyIntent } from '@/services/companyService';
+import { deleteContact, listContacts } from '@/services/contactService';
+import { listLeads } from '@/services/leadService';
 import { extractApiError } from '@/utils/apiError';
-import { formatINR, formatISTDateTime } from '@/utils/formatters';
+import { formatINR, formatISTDate, formatISTDateTime } from '@/utils/formatters';
 
 const INTENT_RULES = [
   { key: 'homepageVisits', label: 'Homepage Visit', weight: 5 },
@@ -60,16 +68,26 @@ export function CompanyDetailsPage() {
   const [assignOpen, setAssignOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [editingContact, setEditingContact] = useState(null);
+  const [deleteContactTarget, setDeleteContactTarget] = useState(null);
+  const [deletingContact, setDeletingContact] = useState(false);
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [detailLead, setDetailLead] = useState(null);
 
   const loadDetails = useCallback(async () => {
     setIsLoading(true);
     setError('');
     try {
-      const data = await getCompanyById(id);
+      const [data, contactsRes, leadsRes] = await Promise.all([
+        getCompanyById(id),
+        listContacts({ companyId: id, limit: 50 }).catch(() => ({ contacts: [] })),
+        listLeads({ companyId: id, limit: 50 }).catch(() => ({ leads: [] })),
+      ]);
       setCompany(data.company);
       setIntentBreakdown(data.intentBreakdown || data.company?.intentBreakdown || null);
-      setContacts(data.contacts || []);
-      setLeads(data.leads || []);
+      setContacts(contactsRes.contacts || []);
+      setLeads(leadsRes.leads || []);
       setActivities(data.activities || []);
     } catch (err) {
       setError(extractApiError(err, 'Unable to load company details.').message);
@@ -366,19 +384,128 @@ export function CompanyDetailsPage() {
         )}
 
         {activeTab === 'contacts' && (
-          <EmptyState
-            icon={Users}
-            title="Contacts module pending Phase 07"
-            description="Company contact management and directory linking will be connected in Phase 07 (MP-027–MP-028)."
-          />
+          <Card
+            title={`Company Contacts (${contacts.length})`}
+            description="Stakeholders and decision-makers associated with this account."
+            action={
+              !company.isArchived && (
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setEditingContact(null);
+                    setContactModalOpen(true);
+                  }}
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Contact</span>
+                </Button>
+              )
+            }
+          >
+            {contacts.length === 0 ? (
+              <EmptyState
+                icon={Users}
+                title="No contacts linked yet"
+                description="Add a decision-maker or stakeholder for this company."
+              />
+            ) : (
+              <div className="divide-y divide-[var(--mp-border)]">
+                {contacts.map((c) => (
+                  <div
+                    key={c.id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-[var(--mp-text-primary)]">{c.fullName}</p>
+                      <p className="text-xs text-[var(--mp-text-secondary)]">
+                        {c.designation} · {c.email} · <span className="tabular-nums">{c.phone}</span>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-[var(--mp-text-secondary)] tabular-nums">
+                        {formatISTDate(c.createdAt)}
+                      </span>
+                      {!company.isArchived && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setEditingContact(c);
+                            setContactModalOpen(true);
+                          }}
+                          aria-label={`Edit ${c.fullName}`}
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Button>
+                      )}
+                      {canEditOrAssign && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setDeleteContactTarget(c)}
+                          aria-label={`Delete ${c.fullName}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
         )}
 
         {activeTab === 'leads' && (
-          <EmptyState
-            icon={Briefcase}
-            title="Leads module pending Phase 07"
-            description="Sales pipeline opportunities and lead conversion tracking will be connected in Phase 07 (MP-029–MP-030)."
-          />
+          <Card
+            title={`Company Leads (${leads.length})`}
+            description="Sales opportunities and pipeline stages associated with this account."
+            action={
+              !company.isArchived && (
+                <Button size="sm" onClick={() => setLeadModalOpen(true)}>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Create Lead</span>
+                </Button>
+              )
+            }
+          >
+            {leads.length === 0 ? (
+              <EmptyState
+                icon={Briefcase}
+                title="No leads recorded yet"
+                description="Create a sales opportunity linked to a contact from this company."
+              />
+            ) : (
+              <div className="divide-y divide-[var(--mp-border)]">
+                {leads.map((lead) => (
+                  <div
+                    key={lead.id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setDetailLead(lead)}
+                        className="text-left text-sm font-medium text-[var(--mp-text-primary)] hover:underline"
+                      >
+                        {lead.title}
+                      </button>
+                      <p className="text-xs text-[var(--mp-text-secondary)]">
+                        {lead.contact?.fullName || 'Contact'} · Owner:{' '}
+                        {lead.assignedRep?.name || 'Unassigned'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-semibold text-[var(--mp-text-primary)] tabular-nums">
+                        {formatINR(lead.estimatedValue)}
+                      </span>
+                      <LeadStageBadge status={lead.status} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
         )}
       </div>
 
@@ -404,6 +531,70 @@ export function CompanyDetailsPage() {
         title="Archive Company"
         description={`Archive "${company.name}"? Its status will be set to Inactive while preserving historical relationships and analytics.`}
         confirmLabel="Archive Company"
+      />
+
+      <ContactFormModal
+        open={contactModalOpen}
+        onClose={() => {
+          setContactModalOpen(false);
+          setEditingContact(null);
+        }}
+        contact={editingContact}
+        lockedCompany={{ id: company._id || id, name: company.name }}
+        onSaved={loadDetails}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteContactTarget)}
+        onClose={() => setDeleteContactTarget(null)}
+        onConfirm={async () => {
+          if (!deleteContactTarget || deletingContact) return;
+          setDeletingContact(true);
+          try {
+            await deleteContact(deleteContactTarget.id);
+            addToast({
+              title: 'Contact deleted',
+              description: `${deleteContactTarget.fullName} has been removed.`,
+              tone: 'success',
+            });
+            setDeleteContactTarget(null);
+            loadDetails();
+          } catch (err) {
+            addToast({
+              title: 'Cannot delete contact',
+              description: extractApiError(err, 'Unable to delete contact.').message,
+              tone: 'error',
+            });
+          } finally {
+            setDeletingContact(false);
+          }
+        }}
+        isLoading={deletingContact}
+        title="Delete Contact"
+        description={
+          deleteContactTarget
+            ? `Delete "${deleteContactTarget.fullName}"? Contacts referenced by existing leads cannot be deleted.`
+            : ''
+        }
+        confirmLabel="Delete Contact"
+        tone="danger"
+      />
+
+      <LeadFormModal
+        open={leadModalOpen}
+        onClose={() => setLeadModalOpen(false)}
+        lockedCompany={{ id: company._id || id, name: company.name }}
+        onSaved={loadDetails}
+      />
+
+      <LeadDetailsModal
+        open={Boolean(detailLead)}
+        onClose={() => setDetailLead(null)}
+        lead={detailLead}
+        onUpdated={(updated) => {
+          setDetailLead(updated);
+          setLeads((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+        }}
       />
     </div>
   );

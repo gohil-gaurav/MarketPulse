@@ -28,8 +28,9 @@ export function isValidNonNegativeDecimal128(value) {
 
 export function decimal128ToFixedString(value) {
   if (value == null) return '0.00';
-  const raw = value instanceof mongoose.Types.Decimal128 ? value.toString() : String(value);
-  const num = Number(raw);
-  if (!Number.isFinite(num)) return '0.00';
-  return num.toFixed(2);
+  const raw = (value instanceof mongoose.Types.Decimal128 ? value.toString() : String(value)).trim();
+  if (!/^-?\d+(?:\.\d+)?$/.test(raw)) return '0.00';
+  const [intPart, fracPart = ''] = raw.split('.');
+  const paddedFrac = `${fracPart}00`.slice(0, 2);
+  return `${intPart}.${paddedFrac}`;
 }

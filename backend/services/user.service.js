@@ -376,7 +376,13 @@ export async function deleteUserByAdmin(targetUserId, { actorId, onSessionsRevok
           $or: [{ assignedTo: target._id }, { createdBy: target._id }, { archivedBy: target._id }],
         }).session(session),
         Contact.exists({ createdBy: target._id }).session(session),
-        Lead.exists({ $or: [{ assignedTo: target._id }, { createdBy: target._id }] }).session(session),
+        Lead.exists({
+          $or: [
+            { assignedTo: target._id },
+            { createdBy: target._id },
+            { 'notes.createdBy': target._id },
+          ],
+        }).session(session),
         Task.exists({ $or: [{ assignedTo: target._id }, { createdBy: target._id }] }).session(session),
         Campaign.exists({ createdBy: target._id }).session(session),
         CampaignAccount.exists({ addedBy: target._id }).session(session),

@@ -1,0 +1,148 @@
+{
+  "info": {
+    "name": "MarketPulse Phase 07 — Contact & Lead Management",
+    "_postman_id": "a5c9e112-07a0-4b88-9001-000000000007",
+    "description": "Independent Phase 07 (M3) Postman test collection covering Contacts CRUD, duplicate company/email rejection, referenced-contact deletion guard, Leads CRUD, 7-stage transition validation, Lost reopening, notes, assignment, and 4-role RBAC against isolated marketpulse_test.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Unauthenticated Contacts List (401)",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/contacts" }
+    },
+    {
+      "name": "2. Admin Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "3. Create Contact (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Mehta\",\n  \"email\": \"{{contactEmail}}\",\n  \"phone\": \"+91 98200 11223\",\n  \"designation\": \"Head of IT\",\n  \"companyId\": \"{{companyId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/contacts"
+      }
+    },
+    {
+      "name": "4. Duplicate Company/Email Contact Rejected (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Mehta\",\n  \"email\": \"{{contactEmail}}\",\n  \"phone\": \"+91 98200 11223\",\n  \"designation\": \"CTO\",\n  \"companyId\": \"{{companyId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/contacts"
+      }
+    },
+    {
+      "name": "5. List Contacts with Search & Company Filter (200)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/contacts?companyId={{companyId}}&search=Aarav&page=1&limit=10"
+      }
+    },
+    {
+      "name": "6. Marketing Manager Denied Contacts (403)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{marketingToken}}" }],
+        "url": "{{baseUrl}}/contacts"
+      }
+    },
+    {
+      "name": "7. Create Lead with Same-Company Contact (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"JewelERP Cloud Suite\",\n  \"companyId\": \"{{companyId}}\",\n  \"contactId\": \"{{contactId}}\",\n  \"assignedTo\": \"{{repId}}\",\n  \"estimatedValue\": \"450000.50\",\n  \"nextFollowUpAt\": \"2026-12-25\"\n}"
+        },
+        "url": "{{baseUrl}}/leads"
+      }
+    },
+    {
+      "name": "8. Delete Referenced Contact Blocked (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/contacts/{{contactId}}"
+      }
+    },
+    {
+      "name": "9. Reject Forbidden Lead Transition New -> Converted (400)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"Converted\"\n}" },
+        "url": "{{baseUrl}}/leads/{{leadId}}"
+      }
+    },
+    {
+      "name": "10. Valid Lead Transition New -> Contacted (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{repToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"Contacted\"\n}" },
+        "url": "{{baseUrl}}/leads/{{leadId}}"
+      }
+    },
+    {
+      "name": "11. Add Lead Note (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{repToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"Discovery call completed; demo scheduled.\"\n}" },
+        "url": "{{baseUrl}}/leads/{{leadId}}/notes"
+      }
+    },
+    {
+      "name": "12. Reassign Lead (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"assignedTo\": \"{{rep2Id}}\"\n}" },
+        "url": "{{baseUrl}}/leads/{{leadId}}/assign"
+      }
+    },
+    {
+      "name": "13. Marketing Manager Denied Leads (403)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{marketingToken}}" }],
+        "url": "{{baseUrl}}/leads"
+      }
+    }
+  ]
+}

@@ -1818,12 +1818,100 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
   - Preserved `VER-04`, `AUTH-01`–`AUTH-03`, `SAFE-01`–`04`, `SAFE-06`–`07`, and `PERF-01` obligations.
 - **Progress Recorded**: `26/65` mandatory tasks approved (`40.00%`).
 - **Commit Message**: `feat(companies): complete account management and development demo access`.
+- **Verified Checkpoint Hash**: `3ddd7ff797c802fd2733d07137768fe50fd529ce` (local `HEAD`, `origin/main`, and `git ls-remote origin main` matched; clean working tree).
+
+---
+
+### MP-027 — Contact Management Backend
+
+- **Task ID and Task Name**: MP-027 — Contact Management Backend
+- **Phase**: Phase 07 — Contact and Lead Management
+- **Date and Time**: 2026-12-08 20:50:00 +05:30
+- **Objective**: Implement all approved Contacts REST APIs (`GET/POST /api/contacts`, `GET/PUT/DELETE /api/contacts/:id`) with Zod/ObjectId validation, company existence and archive checks, server-side search/filter/sort/pagination, duplicate `(companyId, email)` enforcement, referenced-contact deletion protection, and 4-role resource scope + Marketing PII denial.
+- **Starting Branch and Commit**: `main` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`.
+- **Requirements Addressed**: `REQ-M3-001`, `REQ-M3-002`, `REQ-ROLE-001`–`004`, `UNC-RBAC-02`, `UNC-RBAC-03`, `REQ-PERF-002`.
+- **Files Created / Modified**: `backend/validators/contact.validator.js`, `backend/services/contact.service.js`, `backend/controllers/contact.controller.js`, `backend/routes/contact.routes.js`, `backend/routes/index.js`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-028 — Contact Management Frontend
+
+- **Task ID and Task Name**: MP-028 — Contact Management Frontend
+- **Phase**: Phase 07 — Contact and Lead Management
+- **Date and Time**: 2026-12-08 20:50:00 +05:30
+- **Objective**: Replace the Contacts placeholder with `ContactsPage.jsx`, `ContactFormModal.jsx`, and `contactService.js`, and integrate live authorized contacts CRUD into `CompanyDetailsPage.jsx` Contacts tab.
+- **Starting Branch and Commit**: `main` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`.
+- **Requirements Addressed**: `REQ-M3-001`, `REQ-UI-006`, `REQ-FE-005`, `REQ-USA-001`, `REQ-USA-003`.
+- **Files Created / Modified**: `frontend/src/services/contactService.js`, `frontend/src/features/contacts/ContactFormModal.jsx`, `frontend/src/pages/ContactsPage.jsx`, `frontend/src/pages/CompanyDetailsPage.jsx`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-029 — Lead Management Backend
+
+- **Task ID and Task Name**: MP-029 — Lead Management Backend
+- **Phase**: Phase 07 — Contact and Lead Management
+- **Date and Time**: 2026-12-08 20:50:00 +05:30
+- **Objective**: Implement Leads REST APIs (`GET/POST /api/leads`, `GET/PUT/DELETE /api/leads/:id`, `PATCH /api/leads/:id/assign`, `POST /api/leads/:id/notes`), 7-stage transition graph (`Converted` terminal, `Lost -> Qualified` Admin/Sales Manager reopen), optimistic concurrent status update protection, `AUTH-01` TX assignment, `AUTH-03` user deletion guard including `notes.createdBy`, and `SAFE-07` string-based `Decimal128` serialization.
+- **Starting Branch and Commit**: `main` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`.
+- **Requirements Addressed**: `REQ-M3-003`–`009`, `CL-03`, `UD-07`, `DEC-035`, `SAFE-07`, `AUTH-01`, `AUTH-03`.
+- **Files Created / Modified**: `backend/validators/lead.validator.js`, `backend/services/lead.service.js`, `backend/controllers/lead.controller.js`, `backend/routes/lead.routes.js`, `backend/routes/index.js`, `backend/utils/decimal.js`, `backend/services/user.service.js`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-030 — Lead Management Frontend
+
+- **Task ID and Task Name**: MP-030 — Lead Management Frontend
+- **Phase**: Phase 07 — Contact and Lead Management
+- **Date and Time**: 2026-12-08 20:50:00 +05:30
+- **Objective**: Replace the Leads placeholder with `LeadsPage.jsx` (7-column Kanban view with bounded multi-page loading + Table view), `LeadFormModal.jsx` (company-scoped contacts), `LeadDetailsModal.jsx` (stage moves, reassignment, follow-ups, notes), `LeadStageBadge.jsx`, `leadTransitions.js`, `leadService.js`, and live Leads tab integration in `CompanyDetailsPage.jsx`.
+- **Starting Branch and Commit**: `main` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`.
+- **Requirements Addressed**: `REQ-M3-003`, `REQ-M3-005`–`008`, `REQ-UI-007`, `REQ-FE-005`.
+- **Files Created / Modified**: `frontend/src/services/leadService.js`, `frontend/src/features/leads/LeadStageBadge.jsx`, `frontend/src/features/leads/leadTransitions.js`, `frontend/src/features/leads/LeadFormModal.jsx`, `frontend/src/features/leads/LeadDetailsModal.jsx`, `frontend/src/pages/LeadsPage.jsx`, `frontend/src/pages/CompanyDetailsPage.jsx`.
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
+
+### MP-031 — Sales Workflow and Access Verification
+
+- **Task ID and Task Name**: MP-031 — Contacts, Leads and Sales Workflow Verification
+- **Phase**: Phase 07 — Contact and Lead Management
+- **Date and Time**: 2026-12-08 20:50:00 +05:30
+- **Objective**: Verify Contacts & Leads unit, integration, Postman (`MarketPulse-Phase07-Contacts-Leads.postman_collection.json`), and regression suites against `marketpulse_test`, plus ESLint and Vite builds for `frontend/` and `demo-website/`.
+- **Starting Branch and Commit**: `main` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`.
+- **Commands & Evidence**:
+  - `backend` `contactAndLeadValidator.test.js`: `4/4` passed; `contactsAndLeads.test.js`: `4/4` passed; `companies.test.js`: `6/6` passed; all 9 Vitest files (`43/43` tests across individual & sequential runs after transient Atlas TLS handshake retries) passed.
+  - `POSTMAN_PHASE07_PASSED=13/13` live against `marketpulse_test` with test-owned cleanup.
+  - `frontend` ESLint (`0` errors, `0` warnings) & Vite build (`501ms`) passed; `demo-website` ESLint (`0` errors) & Vite build (`818ms`) passed.
+  - `DevToolsActivePort` exists: `False` (`VER-04` browser runtime inspection remains open).
+- **Files Created**: `backend/tests/unit/contactAndLeadValidator.test.js`, `backend/tests/integration/contactsAndLeads.test.js`, `postman/MarketPulse-Phase07-Contacts-Leads.postman_collection.json`.
+- **Git Status**: Branch `main` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`; Phase 07 changes uncommitted (`DEC-013`).
+- **Independent Review Status**: Pending.
+- **Developer Approval Status**: Pending.
 
 ---
 
 ## 8. Future Task Handoff
 
-- **Last Approved Phase & Tasks**: **Phase 01–06 Completed and Approved** (`MP-001`–`MP-026` + `MP-023-F01` Approved; `26/65` mandatory tasks approved = `40.00%`).
+- **Last Approved Phase & Tasks**: **Phase 01–06 Completed and Approved** (`MP-001`–`MP-026` + `MP-023-F01` Approved @ checkpoint `3ddd7ff797c802fd2733d07137768fe50fd529ce`; `26/65` mandatory tasks approved = `40.00%`).
+- **Phase 07 Status (`Batch 07-A`)**: **`MP-027`–`MP-031` — `Review Pending`** (`26` Approved, `5` Review Pending, `34` Pending, `6` Deferred Optional AI tasks).
 - **Closed Verification Gates**: `VER-01`, `VER-02`, and `SAFE-05` (`DEC-040`; future module regression obligations retained for `MP-055`).
-- **Open Safeguards & Issues**: `SAFE-01`–`SAFE-04`, `SAFE-06`–`SAFE-07`, `AUTH-01`–`AUTH-03`, `PERF-01`, `VER-04`, `HYG-05`, `SEC-01`, `VER-03`, `UD-12`, `UD-14`.
-- **Next Gate**: **Phase 07 (`Batch 07-A`: `MP-027`–`MP-031`: Contact and Lead Management)**.
+- **Open Safeguards & Issues**: `SAFE-01`–`SAFE-04`, `SAFE-06`, `SAFE-07` (`MP-045` analytics aggregation), `AUTH-01`–`AUTH-03`, `PERF-01`, `VER-04`, `HYG-05`, `SEC-01`, `VER-03`, `UD-12`, `UD-14`.
+- **Next Gate**: Independent review and explicit developer approval of `Batch 07-A` (`MP-027`–`MP-031`) + Phase 07 Git checkpoint before starting **Phase 08 (`MP-032`–`MP-036`: ERP Demonstration Website and Activity Tracking)**.
+
+
+### MP-031-G01 — Phase 07 Approval and Authorized Git Checkpoint
+
+- **Task ID and Task Name**: MP-031-G01 — Phase 07 Final Verification, Approval, and Git Checkpoint
+- **Phase**: Phase 07 — Contact and Lead Management
+- **Date and Time**: 2026-12-08 20:54:00 +05:30
+- **Objective**: Complete Phase 07 corrective verification (`REL-01`, `REL-02`, `UI-01`, `API-01`), record developer approval (`31/65`, `47.69%`), and prepare the authorized Git commit and push to `origin/main`.
+- **Starting Branch and Commit**: `main` @ `3ddd7ff797c802fd2733d07137768fe50fd529ce`.
+- **Corrective Fixes Applied**:
+  - `REL-01`: Wrapped `updateContact` and `deleteContact` in MongoDB transactions and added transactional contact write-locking (`Contact.findOneAndUpdate` with `$inc: { __v: 1 }`) inside `createLead` and `updateLead` (when `contactId` changes) so concurrent contact deletion/move and lead creation serialize without write-skew.
+  - `REL-02`: Added `assignedTo: existing.assignedTo` to the atomic precondition in `updateLead` so concurrent lead reassignment blocks unauthorized stale writes.
+  - `API-01`: Reconciled `listLeadsQuerySchema` `limit` maximum from `100` to `50` per `api-design.md` common pagination contract.
+  - `UI-01`: Updated `LeadsPage.jsx` Kanban mode to fetch `limit: 50` per page and expose an explicit `Load more leads` control with loaded/total counts.
+- **Verification Results**:
+  - `backend`: `npx vitest run tests/unit/contactAndLeadValidator.test.js tests/integration/contactsAndLeads.test.js` -> `2/2` files, `9/9` tests passed against `marketpulse_test` (including new `REL-01`, `REL-02`, `API-01` tests).
+  - `frontend`: `npm run lint` (`0` errors) and `npm run build` (`553ms`) passed.
+- **Independent Review Status**: Passed.
+- **Developer Approval Status**: Approved (`Batch 07-A`: `MP-027`–`MP-031` approved; `31/65` = `47.69%`).
