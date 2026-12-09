@@ -2347,3 +2347,29 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
   - `VER-02` / `MP-039-F02` & `VER-03`: Production MongoDB Atlas connectivity/TX compatibility and Render/Vercel live hosting verification (`MP-060`–`MP-062`).
   - `UD-12` / `UD-14` / `HYG-05`: Student schedule clarification, externally unconfirmed DB submission, and final README/submission deliverables (`MP-063`–`MP-065`).
 - **Approval**: Phase 13 (`MP-054`–`MP-059` + `MP-059-F01`–`F04`) **Approved** (`59/65` mandatory tasks — `90.77%`); Phase 14 deployment remains paused; combined Git checkpoint authorized for `origin/main`.
+
+
+---
+
+## Subtask `MP-063-A` — Professional GitHub README Documentation (`Review Pending`)
+
+- **Date and Time**: 2026-12-09 11:06:00 +05:30
+- **Parent Task**: `MP-063` (Phase 15 — Final Technical Documentation; early documentation subtask only — does **not** complete all Phase 15 deliverables; Phase 14 deployment remains paused)
+- **Starting Commit**: `2480b45` (`feat(marketpulse): complete QA demo data and frontend experience improvements`)
+- **Objective & Scope**:
+  - Replace/expand `README.md` into a comprehensive, recruiter-friendly, and developer-reproducible GitHub README covering all 44 required documentation topics, Mermaid architecture and ER diagrams, exact environment variables, local MongoDB `rs0` and Atlas setup, demo seeding/storage metrics, verified test/build results, and security/deployment status.
+  - Create `docs/screenshots/` with `docs/screenshots/README.md` documenting the 17 recommended application screenshots while preserving `VER-04` pending status due to Chrome DevTools MCP blocker.
+- **Verification Executed**:
+  - `npm --prefix backend test` (`marketpulse_test` on local `rs0`): `20/20` test files, `75/75` tests passed (`68.56s`).
+  - `npm --prefix frontend run lint` & `npm --prefix frontend run build`: `0` ESLint errors, Vite build passed (`index.js` `539.15 kB`, gzip `173.60 kB`).
+  - `npm --prefix demo-website run lint` & `npm --prefix demo-website run build`: `0` ESLint errors, Vite build passed (`index.js` `400.52 kB`, gzip `126.67 kB`).
+  - `npm --prefix backend run seed:demo-data:preview` (read-only on `marketpulse_dev` `rs0`): verified `14` users, `1` systemSettings, `50` companies, `145` contacts, `120` leads, `239` activities, `50` visitorBindings, `12` campaigns, `180` campaignaccounts, `100` tasks, `250` notifications; `dataSize: 496,745 B`, `indexSize: 1,716,224 B`, `totalLogicalBytes: 2,212,969 B` (~`2.110 MiB`).
+  - Browser screenshot capture attempted via browser subagent against running `http://localhost:5173` and `http://localhost:5174`: blocked by `DevToolsActivePort` `ENOENT`.
+- **Files Changed**:
+  - `README.md` (updated)
+  - `docs/screenshots/README.md` (created)
+  - `docs/AUDIT.md` (appended `MP-063-A`)
+- **Open Items Preserved**:
+  - `VER-04` / `UI-01`: Live browser screenshot capture and responsive/theme visual verification remain pending.
+  - Phase 14 (`MP-060`–`MP-062`) deployment and remaining Phase 15 (`MP-063`–`MP-065`) deliverables remain pending.
+- **Git Status**: Uncommitted (`Review Pending` — no files staged, committed, or pushed).
