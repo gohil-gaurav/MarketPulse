@@ -153,6 +153,7 @@ export function CompanyFormModal({
     <Dialog
       open={open}
       onClose={submitting ? undefined : onClose}
+      maxWidth="640px"
       title={isEdit ? 'Edit Company' : 'Add Company'}
       description={
         isEdit

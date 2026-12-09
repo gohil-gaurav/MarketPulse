@@ -37,7 +37,7 @@ export const PasswordInput = forwardRef(function PasswordInput(
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           className={cn(
-            'h-9 w-full rounded-[6px] border bg-[var(--mp-bg-surface)] pl-3 pr-10 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-secondary)] transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed',
+            'h-9 w-full rounded-[6px] border bg-[var(--mp-bg-input)] pl-3 pr-10 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-muted)] transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed',
             error
               ? 'border-[var(--mp-danger-fg)]'
               : 'border-[var(--mp-border-strong)] focus:border-[var(--mp-primary)]',

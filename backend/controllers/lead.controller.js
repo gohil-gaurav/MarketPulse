@@ -6,6 +6,7 @@ import {
   deleteLead,
   getLeadById,
   listLeads,
+  listLeadsKanban,
   updateLead,
 } from '../services/lead.service.js';
 import asyncHandler from '../utils/asyncHandler.js';
@@ -17,6 +18,14 @@ export const listLeadsController = asyncHandler(async (req, res) => {
     query: req.validatedQuery || req.query,
   });
   sendSuccess(res, { leads: result.leads }, 200, result.meta);
+});
+
+export const listLeadsKanbanController = asyncHandler(async (req, res) => {
+  const result = await listLeadsKanban({
+    actor: req.user,
+    query: req.validatedQuery || req.query,
+  });
+  sendSuccess(res, { stages: result.stages }, 200, result.meta);
 });
 
 export const getLeadByIdController = asyncHandler(async (req, res) => {

@@ -162,8 +162,8 @@ export function TaskFormModal({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose?.(); }}>
-      <DialogContent title={isEdit ? 'Edit Task' : 'Create Follow-Up Task'}>
-        <div className="mb-4">
+      <DialogContent title={isEdit ? 'Edit Task' : 'Create Follow-Up Task'} maxWidth="520px">
+        <div className="mb-4 shrink-0 pr-7">
           <DialogTitle className="text-base font-semibold text-[var(--mp-text-primary)]">
             {isEdit ? 'Edit Task' : 'Create Follow-Up Task'}
           </DialogTitle>
@@ -171,7 +171,7 @@ export function TaskFormModal({
             Schedule a follow-up linked to an authorized company or lead.
           </DialogDescription>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-0.5">
         {error ? <ErrorAlert message={error} /> : null}
 
         <Input
@@ -184,7 +184,7 @@ export function TaskFormModal({
         />
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+          <label className="mb-1 block text-xs font-medium text-[var(--mp-text-primary)]">
             Description
           </label>
           <textarea
@@ -193,7 +193,7 @@ export function TaskFormModal({
             rows={3}
             maxLength={1000}
             placeholder="Optional notes or call agenda..."
-            className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:border-neutral-300"
+            className="w-full rounded-[6px] border border-[var(--mp-border-strong)] bg-[var(--mp-bg-input)] px-3 py-2 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-muted)] focus:border-[var(--mp-primary)] focus:outline-none"
           />
         </div>
 

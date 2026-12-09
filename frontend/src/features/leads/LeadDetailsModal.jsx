@@ -156,6 +156,7 @@ export function LeadDetailsModal({ open, onClose, lead, onUpdated }) {
     <Dialog
       open={open}
       onClose={onClose}
+      maxWidth="720px"
       title={lead.title}
       description="Lead overview, stage progression, follow-up scheduling, and interaction notes."
     >

@@ -227,7 +227,7 @@ function CampaignFormBody({ initialCampaign, onClose, onSubmit }) {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+        <label className="mb-1.5 block text-xs font-medium text-[var(--mp-text-primary)]">
           Target Company Sizes (optional)
         </label>
         <div className="flex flex-wrap gap-2">
@@ -240,8 +240,8 @@ function CampaignFormBody({ initialCampaign, onClose, onSubmit }) {
                 onClick={() => toggleSize(size)}
                 className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                   selected
-                    ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900'
-                    : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300'
+                    ? 'border-[var(--mp-primary)] bg-[var(--mp-primary)] text-[var(--mp-primary-fg)]'
+                    : 'border-[var(--mp-border-strong)] bg-[var(--mp-bg-input)] text-[var(--mp-text-primary)] hover:bg-[var(--mp-bg-hover)]'
                 }`}
               >
                 {selected ? <Check className="h-3.5 w-3.5" /> : null}
@@ -289,13 +289,13 @@ function CampaignFormBody({ initialCampaign, onClose, onSubmit }) {
       </div>
 
       {!isEditing ? (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900/50">
+        <div className="rounded-lg border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+              <p className="text-xs font-semibold text-[var(--mp-text-primary)]">
                 Snapshot Target Audience ({selectedCompanyIds.length} selected)
               </p>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-[var(--mp-text-secondary)]">
                 Query active companies matching your criteria to include in the initial campaign snapshot.
               </p>
             </div>
@@ -318,19 +318,19 @@ function CampaignFormBody({ initialCampaign, onClose, onSubmit }) {
                 return (
                   <label
                     key={company.id}
-                    className="flex cursor-pointer items-center justify-between rounded border border-neutral-200 bg-white px-2.5 py-1.5 text-xs dark:border-neutral-800 dark:bg-neutral-950"
+                    className="flex cursor-pointer items-center justify-between rounded border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] px-2.5 py-1.5 text-xs"
                   >
                     <span className="flex items-center gap-2">
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleCompany(company.id)}
-                        className="rounded border-neutral-300"
+                        className="rounded border-[var(--mp-border-strong)] accent-[var(--mp-primary)]"
                       />
-                      <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                      <span className="font-medium text-[var(--mp-text-primary)]">
                         {company.name}
                       </span>
-                      <span className="text-neutral-500">
+                      <span className="text-[var(--mp-text-muted)]">
                         {company.industry} · {company.location} · {company.size}
                       </span>
                     </span>
@@ -382,6 +382,7 @@ export function CampaignFormModal({
     <Dialog
       open={open}
       onClose={onClose}
+      maxWidth="720px"
       title={isEditing ? 'Edit Campaign' : 'Create Marketing Campaign'}
       description={
         isEditing

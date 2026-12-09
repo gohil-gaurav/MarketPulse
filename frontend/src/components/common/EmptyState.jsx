@@ -7,10 +7,12 @@ export function EmptyState({
   description,
   actionLabel,
   onAction,
+  action,
+  className = '',
 }) {
   const IconComponent = icon;
   return (
-    <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[var(--mp-border)] bg-[var(--mp-bg-surface)] px-6 py-10 text-center">
+    <div className={`flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[var(--mp-border)] bg-[var(--mp-bg-surface)] px-6 py-8 text-center ${className}`}>
       <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] text-[var(--mp-text-secondary)]">
         <IconComponent className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
       </div>
@@ -18,11 +20,13 @@ export function EmptyState({
       {description && (
         <p className="mt-1 max-w-md text-xs text-[var(--mp-text-secondary)]">{description}</p>
       )}
-      {actionLabel && onAction && (
+      {action ? (
+        <div className="mt-4">{action}</div>
+      ) : actionLabel && onAction ? (
         <Button variant="secondary" size="sm" className="mt-4" onClick={onAction}>
           {actionLabel}
         </Button>
-      )}
+      ) : null}
     </div>
   );
 }

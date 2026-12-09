@@ -8,6 +8,14 @@ export async function listLeads(params = {}, config = {}) {
   };
 }
 
+export async function listLeadsKanban(params = {}, config = {}) {
+  const response = await apiClient.get('/leads/kanban', { params, ...config });
+  return {
+    stages: response.data.data.stages,
+    meta: response.data.meta,
+  };
+}
+
 export async function getLeadById(id, config = {}) {
   const response = await apiClient.get(`/leads/${id}`, config);
   return response.data.data.lead;

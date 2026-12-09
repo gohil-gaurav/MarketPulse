@@ -241,6 +241,7 @@ export function LeadFormModal({
     <Dialog
       open={open}
       onClose={onClose}
+      maxWidth="560px"
       title={isEdit ? 'Edit Lead' : 'Create Lead'}
       description={
         isEdit
@@ -260,52 +261,54 @@ export function LeadFormModal({
           disabled={submitting}
         />
 
-        {isEdit || lockedCompany ? (
-          <Input
-            label="Company"
-            value={isEdit ? lead.company?.name || 'Company' : lockedCompany.name}
-            disabled
-          />
-        ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {isEdit || lockedCompany ? (
+            <Input
+              label="Company"
+              value={isEdit ? lead.company?.name || 'Company' : lockedCompany.name}
+              disabled
+            />
+          ) : (
+            <Select
+              label="Company"
+              value={form.companyId}
+              onChange={handleChange('companyId')}
+              required
+              disabled={submitting}
+            >
+              <option value="">Select a company</option>
+              {companies.map((c) => (
+                <option key={c._id || c.id} value={c._id || c.id}>
+                  {c.name} ({c.industry})
+                </option>
+              ))}
+            </Select>
+          )}
+
           <Select
-            label="Company"
-            value={form.companyId}
-            onChange={handleChange('companyId')}
+            label="Contact (same company only)"
+            value={form.contactId}
+            onChange={handleChange('contactId')}
             required
-            disabled={submitting}
+            disabled={submitting || !activeCompanyId || loadingContacts}
+            hint={
+              !activeCompanyId
+                ? 'Select a company first.'
+                : loadingContacts
+                  ? 'Loading contacts...'
+                  : contacts.length === 0
+                    ? 'No contacts for this company.'
+                    : undefined
+            }
           >
-            <option value="">Select a company</option>
-            {companies.map((c) => (
-              <option key={c._id || c.id} value={c._id || c.id}>
-                {c.name} ({c.industry})
+            <option value="">Select a contact</option>
+            {contacts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.fullName} — {c.designation}
               </option>
             ))}
           </Select>
-        )}
-
-        <Select
-          label="Contact (same company only)"
-          value={form.contactId}
-          onChange={handleChange('contactId')}
-          required
-          disabled={submitting || !activeCompanyId || loadingContacts}
-          hint={
-            !activeCompanyId
-              ? 'Select a company first to load its contacts.'
-              : loadingContacts
-                ? 'Loading company contacts...'
-                : contacts.length === 0
-                  ? 'No contacts found for this company. Add a contact first.'
-                  : undefined
-          }
-        >
-          <option value="">Select a contact</option>
-          {contacts.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.fullName} — {c.designation}
-            </option>
-          ))}
-        </Select>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Input

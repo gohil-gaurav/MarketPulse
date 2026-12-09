@@ -232,7 +232,7 @@ export function CampaignDetailsPage() {
             Back to Campaigns
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--mp-text-primary)]">
               {campaign.name}
             </h1>
             <Badge variant={getStatusVariant(campaign.status)}>{campaign.status}</Badge>
@@ -240,10 +240,10 @@ export function CampaignDetailsPage() {
               <Badge variant="success">Target Reached</Badge>
             ) : null}
           </div>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-[var(--mp-text-secondary)]">
             {campaign.description}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-neutral-500">
+          <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-[var(--mp-text-muted)]">
             <span className="inline-flex items-center gap-1">
               <Target className="h-3.5 w-3.5" />
               {campaign.targetIndustry} · {campaign.targetLocation} · Intent ≥ {campaign.minIntentScore}
@@ -266,8 +266,8 @@ export function CampaignDetailsPage() {
         ) : null}
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/50 dark:text-neutral-400">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" />
+      <div className="flex items-start gap-2.5 rounded-lg border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] px-4 py-3 text-xs text-[var(--mp-text-secondary)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mp-text-muted)]" />
         <span>
           Attribution reflects persisted snapshot accounts (CampaignAccounts), JewelERP demo website enquiries, and attributed leads within the campaign date window. External email/ad delivery is simulated and not required.
         </span>
@@ -276,45 +276,45 @@ export function CampaignDetailsPage() {
       {/* KPI Summary */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Card className="p-4">
-          <p className="text-xs font-medium text-neutral-500">Targeted Companies</p>
-          <p className="mt-1 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <p className="text-xs font-medium text-[var(--mp-text-secondary)]">Targeted Companies</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {metrics?.totalTargetedCompanies ?? 0}
           </p>
-          <p className="mt-1 text-xs text-neutral-500">Snapshot membership</p>
+          <p className="mt-1 text-xs text-[var(--mp-text-muted)]">Snapshot membership</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-neutral-500">Contacts Targeted</p>
-          <p className="mt-1 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <p className="text-xs font-medium text-[var(--mp-text-secondary)]">Contacts Targeted</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {metrics?.totalContactsTargeted ?? 0}
           </p>
-          <p className="mt-1 text-xs text-neutral-500">Across targeted accounts</p>
+          <p className="mt-1 text-xs text-[var(--mp-text-muted)]">Across targeted accounts</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-neutral-500">Website Enquiries</p>
-          <p className="mt-1 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <p className="text-xs font-medium text-[var(--mp-text-secondary)]">Website Enquiries</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {metrics?.enquiries ?? 0}
           </p>
-          <p className="mt-1 text-xs text-neutral-500">Contact form submissions</p>
+          <p className="mt-1 text-xs text-[var(--mp-text-muted)]">Contact form submissions</p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-neutral-500">Converted Leads</p>
-          <p className="mt-1 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <p className="text-xs font-medium text-[var(--mp-text-secondary)]">Converted Leads</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {metrics?.convertedLeads ?? 0}
-            <span className="ml-1 text-sm font-normal text-neutral-500">
+            <span className="ml-1 text-sm font-normal text-[var(--mp-text-muted)]">
               / {metrics?.totalAttributedLeads ?? 0} leads
             </span>
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-[var(--mp-text-muted)]">
             Goal: {currentTargetProgress}/{campaign.targetGoal}{' '}
             {campaign.targetMetric === 'enquiries' ? 'enquiries' : 'converted'}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-xs font-medium text-neutral-500">Conversion Rate</p>
-          <p className="mt-1 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          <p className="text-xs font-medium text-[var(--mp-text-secondary)]">Conversion Rate</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {metrics?.campaignConversionRate ?? 0}%
           </p>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-xs text-[var(--mp-text-muted)]">
             Account rate: {metrics?.accountConversionRate ?? 0}%
           </p>
         </Card>
@@ -324,10 +324,10 @@ export function CampaignDetailsPage() {
       <Card className="p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+            <h2 className="text-base font-semibold text-[var(--mp-text-primary)]">
               Campaign Conversion Funnel
             </h2>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-[var(--mp-text-secondary)]">
               Real-time MongoDB attribution from snapshot accounts to converted leads.
             </p>
           </div>
@@ -335,11 +335,19 @@ export function CampaignDetailsPage() {
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={funnelData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e5e5" />
-              <XAxis dataKey="stage" tick={{ fontSize: 12, fill: '#737373' }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#737373' }} />
-              <Tooltip />
-              <Bar dataKey="count" fill="#525252" radius={[4, 4, 0, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--mp-chart-grid)" />
+              <XAxis dataKey="stage" tick={{ fontSize: 12, fill: 'var(--mp-chart-axis)' }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--mp-chart-axis)' }} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'var(--mp-chart-tooltip-bg)',
+                  borderColor: 'var(--mp-chart-tooltip-border)',
+                  color: 'var(--mp-chart-tooltip-text)',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                }}
+              />
+              <Bar dataKey="count" fill="#8B5CF6" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -349,10 +357,10 @@ export function CampaignDetailsPage() {
       <Card className="p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
+            <h2 className="text-base font-semibold text-[var(--mp-text-primary)]">
               Snapshot Targeted Accounts ({accounts.length})
             </h2>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-[var(--mp-text-secondary)]">
               {isDraft
                 ? 'Add or remove accounts while the campaign is in Draft.'
                 : 'Removal is locked once Active to preserve attribution denominators.'}
@@ -384,7 +392,7 @@ export function CampaignDetailsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-xs uppercase text-neutral-500 dark:border-neutral-800">
+                <tr className="border-b border-[var(--mp-border)] text-xs uppercase text-[var(--mp-text-secondary)]">
                   <th className="py-2.5 pr-4 font-medium">Company</th>
                   <th className="py-2.5 pr-4 font-medium">Industry & Location</th>
                   <th className="py-2.5 pr-4 font-medium">Size</th>
@@ -393,16 +401,16 @@ export function CampaignDetailsPage() {
                   <th className="py-2.5 text-right font-medium">Snapshot</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+              <tbody className="divide-y divide-[var(--mp-border)]">
                 {accounts.map((acc) => (
                   <tr key={acc.companyId}>
-                    <td className="py-3 pr-4 font-medium text-neutral-900 dark:text-neutral-100">
+                    <td className="py-3 pr-4 font-medium text-[var(--mp-text-primary)]">
                       {acc.name}
                     </td>
-                    <td className="py-3 pr-4 text-neutral-600 dark:text-neutral-400">
+                    <td className="py-3 pr-4 text-[var(--mp-text-secondary)]">
                       {acc.industry} · {acc.location}
                     </td>
-                    <td className="py-3 pr-4 text-neutral-600 dark:text-neutral-400">
+                    <td className="py-3 pr-4 text-[var(--mp-text-secondary)]">
                       {acc.size}
                     </td>
                     <td className="py-3 pr-4">
@@ -410,7 +418,7 @@ export function CampaignDetailsPage() {
                         {acc.intentScoreAtSelection} → {acc.currentIntentScore}/100
                       </Badge>
                     </td>
-                    <td className="py-3 pr-4 text-xs text-neutral-500">
+                    <td className="py-3 pr-4 text-xs text-[var(--mp-text-muted)]">
                       {formatDate(acc.matchedAt)}
                     </td>
                     <td className="py-3 text-right">
@@ -421,11 +429,11 @@ export function CampaignDetailsPage() {
                           onClick={() => handleRemoveAccount(acc.companyId)}
                           aria-label={`Remove ${acc.name}`}
                         >
-                          <Trash2 className="h-4 w-4 text-neutral-500" />
+                          <Trash2 className="h-4 w-4 text-[var(--mp-text-muted)]" />
                         </Button>
                       ) : (
                         <span
-                          className="inline-flex items-center gap-1 text-xs text-neutral-400"
+                          className="inline-flex items-center gap-1 text-xs text-[var(--mp-text-muted)]"
                           title="Snapshot removal is locked in Active/Completed campaigns"
                         >
                           <Lock className="h-3.5 w-3.5" />
@@ -451,9 +459,9 @@ export function CampaignDetailsPage() {
       <Dialog
         open={addAccountsOpen}
         onClose={() => setAddAccountsOpen(false)}
+        maxWidth="640px"
         title="Add Matching Companies"
         description="Select additional active companies matching campaign criteria to add to the snapshot."
-        size="md"
       >
         {loadingCandidates ? (
           <div className="space-y-2 py-4">

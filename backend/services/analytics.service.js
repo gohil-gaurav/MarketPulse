@@ -174,6 +174,18 @@ async function buildAnalyticsRoleContext(actor) {
   throw new AppError('Access denied for your current role.', 403, 'FORBIDDEN_ROLE');
 }
 
+function prefixCompanyFilter(filter) {
+  const out = {};
+  for (const [key, val] of Object.entries(filter || {})) {
+    if ((key === '$or' || key === '$and') && Array.isArray(val)) {
+      out[key] = val.map((branch) => prefixCompanyFilter(branch));
+    } else {
+      out[`company.${key}`] = val;
+    }
+  }
+  return out;
+}
+
 async function countScopedContacts(companyFilter) {
   const rows = await Contact.aggregate([
     {
@@ -186,9 +198,7 @@ async function countScopedContacts(companyFilter) {
     },
     { $unwind: '$company' },
     {
-      $match: Object.fromEntries(
-        Object.entries(companyFilter).map(([key, val]) => [`company.${key}`, val]),
-      ),
+      $match: prefixCompanyFilter(companyFilter),
     },
     { $count: 'total' },
   ]);

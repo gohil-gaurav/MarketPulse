@@ -183,13 +183,13 @@ export function TasksPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--mp-text-muted-canvas)]">
             Workspace / Tasks & Follow-ups
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--mp-text-primary)]">
             Tasks
           </h1>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-[var(--mp-text-secondary)]">
             Track follow-ups, due dates (IST), and overdue actions across your authorized scope.
           </p>
         </div>
@@ -210,42 +210,42 @@ export function TasksPage() {
       {/* Full-dataset Summary Counts */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--mp-text-secondary)]">
             Total Tasks
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {summary.total}
           </p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--mp-text-secondary)]">
             Pending
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {summary.pending}
           </p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--mp-text-secondary)]">
             In Progress
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {summary.inProgress}
           </p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--mp-text-secondary)]">
             Completed
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums text-[var(--mp-text-primary)]">
             {summary.completed}
           </p>
         </Card>
         <Card className="p-3.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-red-600 dark:text-red-400">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--mp-danger-fg)]">
             Overdue
           </p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums text-red-600 dark:text-red-400">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums text-[var(--mp-danger-fg)]">
             {summary.overdue}
           </p>
         </Card>
@@ -255,17 +255,17 @@ export function TasksPage() {
       <Card className="p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <label className="mb-1 block text-xs font-medium text-[var(--mp-text-primary)]">
               Search
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" />
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[var(--mp-text-muted)]" />
               <input
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search title or description..."
-                className="h-9 w-full rounded-md border border-neutral-300 bg-white pl-8 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                className="h-9 w-full rounded-[6px] border border-[var(--mp-border-strong)] bg-[var(--mp-bg-input)] pl-8 pr-3 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-muted)] focus:border-[var(--mp-primary)] focus:outline-none"
               />
             </div>
           </div>
@@ -302,7 +302,7 @@ export function TasksPage() {
           ) : null}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+            <label className="mb-1 block text-xs font-medium text-[var(--mp-text-primary)]">
               Due From
             </label>
             <input
@@ -312,7 +312,7 @@ export function TasksPage() {
                 setPage(1);
                 setDueFrom(e.target.value);
               }}
-              className="h-9 w-full rounded-md border border-neutral-300 bg-white px-2.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+              className="h-9 w-full rounded-[6px] border border-[var(--mp-border-strong)] bg-[var(--mp-bg-input)] px-2.5 text-sm text-[var(--mp-text-primary)] focus:border-[var(--mp-primary)] focus:outline-none"
             />
           </div>
 
@@ -332,8 +332,8 @@ export function TasksPage() {
           />
         </div>
         {dueFrom || dueTo || statusFilter || assigneeFilter || search ? (
-          <div className="mt-3 flex items-center justify-between border-t border-neutral-200 pt-2.5 text-xs dark:border-neutral-800">
-            <span className="text-neutral-500 dark:text-neutral-400">
+          <div className="mt-3 flex items-center justify-between border-t border-[var(--mp-border)] pt-2.5 text-xs">
+            <span className="text-[var(--mp-text-muted)]">
               Showing {total} matching task{total === 1 ? '' : 's'}
             </span>
             <button
@@ -347,7 +347,7 @@ export function TasksPage() {
                 setDueTo('');
                 setPage(1);
               }}
-              className="font-medium text-neutral-700 hover:underline dark:text-neutral-300"
+              className="font-medium text-[var(--mp-text-secondary)] hover:underline"
             >
               Clear Filters
             </button>
@@ -357,7 +357,7 @@ export function TasksPage() {
 
       {error ? <ErrorAlert message={error} onRetry={fetchTasks} /> : null}
 
-      <Card className="divide-y divide-neutral-200 dark:divide-neutral-800">
+      <Card className="divide-y divide-[var(--mp-border)]">
         {loading && tasks.length === 0 ? (
           <div className="space-y-3 p-4">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -379,14 +379,14 @@ export function TasksPage() {
             >
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                  <p className="text-sm font-semibold text-[var(--mp-text-primary)]">
                     {task.title}
                   </p>
                   <Badge variant={getStatusBadgeVariant(task.effectiveStatus)}>
                     {task.effectiveStatus}
                   </Badge>
                   {task.isOverdue ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--mp-danger-fg)]">
                       <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                       Overdue
                     </span>
@@ -394,12 +394,12 @@ export function TasksPage() {
                 </div>
 
                 {task.description ? (
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                  <p className="text-xs text-[var(--mp-text-secondary)]">
                     {task.description}
                   </p>
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-[var(--mp-text-muted)]">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     Due: {formatISTDateTime(task.dueDate)}
@@ -412,7 +412,7 @@ export function TasksPage() {
                       Company:{' '}
                       <Link
                         to={`/companies/${task.companyId.id}`}
-                        className="font-medium text-neutral-800 hover:underline dark:text-neutral-200"
+                        className="font-medium text-[var(--mp-text-primary)] hover:underline"
                       >
                         {task.companyId.name}
                       </Link>

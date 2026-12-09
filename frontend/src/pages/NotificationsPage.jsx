@@ -102,26 +102,26 @@ export function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--mp-text-muted-canvas)]">
             Workspace / Notifications
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--mp-text-primary)]">
             Notifications
           </h1>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-[var(--mp-text-secondary)]">
             Real-time alerts and persistent notification history ({unreadCount} unread).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className="inline-flex items-center gap-1.5 rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--mp-text-secondary)]"
             title="Real-time Socket.IO connection status"
           >
             {connectionState === 'connected' ? (
-              <Wifi className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Wifi className="h-3.5 w-3.5 text-[var(--mp-success-fg)]" />
             ) : (
-              <WifiOff className="h-3.5 w-3.5 text-neutral-500" />
+              <WifiOff className="h-3.5 w-3.5 text-[var(--mp-text-muted)]" />
             )}
             <span className="capitalize">{connectionState}</span>
           </span>
@@ -153,7 +153,7 @@ export function NotificationsPage() {
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg border border-neutral-200 p-0.5 dark:border-neutral-800">
+        <div className="inline-flex rounded-lg border border-[var(--mp-border)] p-0.5">
           <button
             type="button"
             onClick={() => {
@@ -162,8 +162,8 @@ export function NotificationsPage() {
             }}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               !unreadOnly
-                ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
-                : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
+                ? 'bg-[var(--mp-primary)] text-[var(--mp-primary-fg)]'
+                : 'text-[var(--mp-text-secondary)] hover:text-[var(--mp-text-primary)]'
             }`}
           >
             All ({total})
@@ -176,8 +176,8 @@ export function NotificationsPage() {
             }}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               unreadOnly
-                ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
-                : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
+                ? 'bg-[var(--mp-primary)] text-[var(--mp-primary-fg)]'
+                : 'text-[var(--mp-text-secondary)] hover:text-[var(--mp-text-primary)]'
             }`}
           >
             Unread ({unreadCount})
@@ -194,7 +194,7 @@ export function NotificationsPage() {
         />
       ) : null}
 
-      <Card className="divide-y divide-neutral-200 dark:divide-neutral-800">
+      <Card className="divide-y divide-[var(--mp-border)]">
         {loading && items.length === 0 ? (
           <div className="space-y-3 p-4">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -222,30 +222,30 @@ export function NotificationsPage() {
               <div
                 key={notif.id}
                 className={`flex flex-wrap items-start justify-between gap-4 p-4 transition-colors ${
-                  notif.isRead ? 'bg-transparent' : 'bg-neutral-50/80 dark:bg-neutral-900/40'
+                  notif.isRead ? 'bg-transparent' : 'bg-[var(--mp-bg-elevated)]'
                 }`}
               >
                 <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] text-[var(--mp-text-secondary)]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       {!notif.isRead ? (
                         <span
-                          className="h-2 w-2 rounded-full bg-neutral-900 dark:bg-neutral-100"
+                          className="h-2 w-2 rounded-full bg-[var(--mp-primary)]"
                           aria-label="Unread"
                         />
                       ) : null}
-                      <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                      <p className="text-sm font-semibold text-[var(--mp-text-primary)]">
                         {notif.title}
                       </p>
                       <Badge variant={meta.variant}>{meta.label}</Badge>
                     </div>
-                    <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                    <p className="mt-1 text-sm text-[var(--mp-text-secondary)]">
                       {notif.message}
                     </p>
-                    <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-1.5 text-xs text-[var(--mp-text-muted)]">
                       {formatISTDateTime(notif.createdAt)}
                     </p>
                   </div>
@@ -291,7 +291,7 @@ export function NotificationsPage() {
       </Card>
 
       {totalPages > 1 ? (
-        <div className="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
+        <div className="flex items-center justify-between text-xs text-[var(--mp-text-secondary)]">
           <span>
             Page {page} of {totalPages}
           </span>

@@ -940,5 +940,57 @@ describe('MP-053 Tasks, Notifications, Reminders (SAFE-06) & Socket.IO (SAFE-04)
     } else {
       expect(createTaskRes.status).not.toBe(201);
     }
+
+    // 5. MP-055 Socket.IO CORS origin allowlist verification (browser Origin header simulation)
+    const allowedOriginSocket = await new Promise((resolve, reject) => {
+      const client = createSocketClient(baseUrl, {
+        auth: { token: repA1Token },
+        transports: ['websocket'],
+        extraHeaders: { origin: env.corsOrigins[0] },
+        reconnection: false,
+        forceNew: true,
+      });
+      const timer = setTimeout(() => {
+        client.disconnect();
+        reject(new Error('Allowed origin socket timeout'));
+      }, 5000);
+      client.once('connect', () => {
+        clearTimeout(timer);
+        resolve(client);
+      });
+      client.once('connect_error', (err) => {
+        clearTimeout(timer);
+        client.disconnect();
+        reject(err);
+      });
+    });
+    expect(allowedOriginSocket.connected).toBe(true);
+    allowedOriginSocket.disconnect();
+
+    await expect(
+      new Promise((resolve, reject) => {
+        const client = createSocketClient(baseUrl, {
+          auth: { token: repA1Token },
+          transports: ['websocket'],
+          extraHeaders: { origin: 'https://evil.example.com' },
+          reconnection: false,
+          forceNew: true,
+        });
+        const timer = setTimeout(() => {
+          client.disconnect();
+          reject(new Error('Disallowed origin timeout'));
+        }, 5000);
+        client.once('connect', () => {
+          clearTimeout(timer);
+          client.disconnect();
+          resolve('connected');
+        });
+        client.once('connect_error', (err) => {
+          clearTimeout(timer);
+          client.disconnect();
+          reject(err);
+        });
+      }),
+    ).rejects.toThrow();
   });
 });

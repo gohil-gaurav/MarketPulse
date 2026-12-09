@@ -2220,3 +2220,130 @@ Every future task (`MP-003` through `MP-065`, plus corrective tasks `MP-XXX-F01`
   - **`UI-01`**: `SocketContext.jsx` REST reconciliation & listener cleanup verified in code; browser click-through verification carried to `MP-057`.
 - **Verification**: `backend` Vitest `19/19` files, `73/73` tests passed; `frontend` lint & build passed (`0` errors); `demo-website` lint & build passed (`0` errors).
 - **Approval**: Phase 12 (`MP-049`–`MP-053`) **Approved** (`53/65` = `81.54%`); authorized for Git checkpoint commit and push to `origin/main`.
+
+---
+
+## Phase 13 Batch 13-A — MP-054, MP-055, MP-056, MP-057, MP-058, MP-059 (`Review Pending`)
+
+- **Date and Time**: 2026-12-09 00:50:00 +05:30
+- **Starting Commit**: `9254315c90d9dc45d0675f2473942439aa919ef1` (Phase 12 Checkpoint, verified matching local, tracking, and `origin/main`).
+- **Approved Progress**: 53/65 (81.54%); 59/65 (90.77%) upon Phase 13 approval.
+- **Reference Report**: [qa-phase13-report.md](qa-phase13-report.md)
+- **Individual Task Entries**:
+  - **`MP-054` — End-to-End Integration (`Review Pending`)**:
+    - Added `backend/tests/integration/endToEndIntegration.test.js` (`2/2` tests passed on local `rs0`).
+    - Verified full Auth/Session/Profile/Password/4-role RBAC lifecycle, complete 17-step Sales Intelligence workflow (Company/Contact -> Draft/Active Campaign -> JewelERP session/link -> 6 tracked events -> automatic High Intent `90` + Socket.IO `HIGH_INTENT_COMPANY` -> enquiry conversion -> team reassignment -> notes/follow-up -> task/reminder/complete -> `Converted` -> Campaign metrics `100%` & `targetReachedAt` -> Dashboard KPIs), anonymous-first linking, idempotency, and negative flows.
+  - **`MP-055` — Security Hardening (`Review Pending`)**:
+    - Fixed `backend/sockets/index.js` CORS origin check (`env?.corsOrigins` instead of undefined `env.allowedOrigins`) with live `socket.io-client` Origin test.
+    - Added `app.set('trust proxy', 1)` in `backend/app.js` for `isProduction`.
+    - Verified `.gitignore`, `dist/` bundle hygiene (no demo passwords), `backend --omit=dev` (`0` vulns), `demo-website` (`0` vulns), and recorded `frontend` `3` high transitive `ws` vulnerabilities in `socket.io-client`.
+  - **`MP-056` — Database and API Performance (`Review Pending`)**:
+    - Executed `explain('executionStats')` across all 9 collections on local `rs0`; verified `IXSCAN` plans (zero `COLLSCAN` on primary queries), `SAFE-05`, `SAFE-07`, pagination (`<=50`), and cursor-bounded sweeps.
+  - **`MP-057` — Frontend Quality and Responsiveness (`Review Pending`)**:
+    - Implemented `PERF-01` route-based lazy loading in `frontend/src/routes/AppRoutes.jsx` and lazy `DashboardCharts` in `frontend/src/pages/DashboardPage.jsx`, cutting initial `index.js` gzip by 50.3% (`348.91 kB` -> `173.48 kB`).
+    - Browser automation via Chrome DevTools MCP failed with explicit blocker (`DevToolsActivePort` ENOENT); `VER-04` and `UI-01` runtime browser verification retained open with manual checklist.
+  - **`MP-058` — Automated Testing and Postman (`Review Pending`)**:
+    - Ran complete backend Vitest suite (`20/20` files, `75/75` tests passed), `frontend` lint & build (`0` errors), and `demo-website` lint & build (`0` errors).
+    - Consolidated all 8 phase Postman collections into `postman/MarketPulse-Master.postman_collection.json` (`86` requests) with placeholder environment variables.
+  - **`MP-059` — Mandatory Requirement Gap Audit (`Review Pending`)**:
+    - Audited all 182 requirement IDs in `docs/requirements-traceability.md` and `docs/qa-phase13-report.md`; preserved `VER-02`/`VER-03`/`VER-04`, `HYG-05`, `UD-12`, `UD-14`, `MP-060`–`MP-065` deployment/submission obligations, and deferred optional AI (`MP-AI-001`–`006`).
+- **Git Status**: Uncommitted (`Review Pending` — awaiting independent review and developer approval before any Git checkpoint; Phase 14 not started).
+
+---
+
+## Follow-Up `MP-059-F01` — Realistic Demo Dataset and Application Readiness (`Review Pending`)
+
+- **Date and Time**: 2026-12-09 09:55:00 +05:30
+- **Parent Task**: `MP-059` (Phase 13 — Integration, Security and Quality Assurance; Phase 14 deployment paused)
+- **Starting Commit**: `9254315c90d9dc45d0675f2473942439aa919ef1` (Phase 12 Checkpoint; all uncommitted Phase 13 changes preserved)
+- **Objective & Scope**: Populate local `marketpulse_dev` (`rs0`) with realistic, interconnected, deterministic demo data for all 4 roles and authorized pages while enforcing Atlas M0 storage budgets, DB isolation, idempotency, and seed-owned rollback.
+- **Files Created / Modified**:
+  - `backend/jobs/seedDemoData.js`: Deterministic, idempotent seeder with `--preview` dry-run, `--rollback` manifest cleanup (`backend/jobs/.seed-demo-manifest.json`), strict DB isolation (`marketpulse_dev` only; refuses `marketpulse_test`, `marketpulse_prod`, and Atlas during local-only batch), batch storage tracking (`dataSize` + `indexSize`), and reuse of `intent.service.js`, `campaign.service.js`, `notification.service.js`, `reminder.job.js`, and `decimal.js`.
+  - `backend/package.json`: Added `seed:demo-data:preview` and `seed:demo-data` scripts.
+  - `.gitignore`: Ignored `backend/jobs/.seed-demo-manifest.json`.
+- **Dataset & Storage Verification (`marketpulse_dev` on `rs0`)**:
+  - **Before**: `users: 4` (+ `1` `system_settings`), `companies: 3`, `contacts: 3`, `leads: 0`, `activities: 6` (+ `3` `visitor_binding`), `campaigns: 1`, `campaignaccounts: 1`, `tasks: 0`, `notifications: 2`; `dataSize: 11,804 B`, `indexSize: 1,273,856 B`.
+  - **After (Run 1)**: `users: 14` (1 Admin, 2 Sales Managers, 8 Sales Reps across 2 teams of 4, 3 Marketing Managers + 1 `system_settings`), `companies: 50` (15 High, 20 Medium, 15 Low Intent; 5 public demo companies, 45 private), `contacts: 145`, `leads: 120` (New 24, Contacted 20, Qualified 22, Proposal 18, Negotiation 12, Converted 18, Lost 6 across 6 IST months), `activities: 1,553` (+ `50` `visitor_binding`), `campaigns: 12` (Draft 3, Active 4 + 1 archived, Completed 4), `campaignaccounts: 180`, `tasks: 100` (Pending 30, In Progress 25, Completed 35, computed Overdue 10), `notifications: 250` (all 5 types; 48 read / 202 unread).
+  - **After (Run 2 — Idempotency)**: `0` created across all 9 collections; `0` byte delta.
+  - **Storage**: `dataSize: 1,413,414 B` (`1.348 MB`), `indexSize: 1,908,736 B` (`1.820 MB`), total logical `3.168 MB` (`+1.942 MB` additional vs `25 MB` max additional budget and `100 MB` conservative Atlas ceiling). Cluster-wide Atlas usage was **not** measured during this local-only batch.
+- **Application, Role Dashboard & Regression Verification**:
+  - Running local servers verified: Backend (`http://localhost:5000`, `/health` 200), MarketPulse Frontend (`http://localhost:5173`), JewelERP Demo Website (`http://localhost:5174`, `5` demo companies).
+  - All 4 demo accounts authenticated (`200`) and returned scoped `GET /api/analytics/dashboard` (`200`) + module endpoints (`200`).
+  - **Pre-existing Finding Observed**: `Sales Manager` `GET /api/analytics/dashboard` returned `kpis.totalContacts: 0` (while `totalCompanies: 33`) because `countScopedContacts` in `backend/services/analytics.service.js` prefixes `$or` as `company.$or` in `$match`. Recorded honestly for follow-up.
+  - **Tests & Builds**: Backend Vitest (`marketpulse_test`): `20/20` files, `75/75` passed; Frontend `eslint` + `vite build`: passed (`0` errors); Demo-website `eslint` + `vite build`: passed (`0` errors).
+- **Git Status**: Uncommitted (`Review Pending` — Phase 14 not started; awaiting independent review and developer approval).
+
+---
+
+## Follow-Up `MP-059-F03` — Global Theme Correction, Colorful Dashboard Charts and Intent Data Improvements (`Review Pending`)
+
+- **Date and Time**: 2026-12-09 10:15:00 +05:30
+- **Parent Task**: `MP-059` (Phase 13 — Integration, Security and Quality Assurance; Phase 14 remains paused)
+- **Starting Commit**: `9254315c90d9dc45d0675f2473942439aa919ef1` (Phase 12 Checkpoint; all uncommitted Phase 13 and `MP-059-F01` changes preserved)
+- **Root Cause & Theme Fixes**:
+  - `frontend/src/index.css` lacked `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));`, causing Tailwind v4 `dark:*` classes (`dark:text-neutral-100`, `dark:bg-neutral-900`, etc.) to activate from OS `prefers-color-scheme: dark` even when `data-theme="light"` was active, while `color-scheme` was unset for native inputs.
+  - Added `@custom-variant dark` bound to `[data-theme="dark"]`, added `color-scheme: light` / `color-scheme: dark`, aligned `--mp-*` tokens (`#F5F5F5`, `#FFFFFF`, `#171717`, `#525252`, `#737373`, `#E5E5E5`, `#141414` light; `#101010`, `#191919`, `#242424`, `#F5F5F5`, `#D4D4D4`, `#A3A3A3`, `#303030` dark), updated shared inputs (`Input`, `Textarea`, `PasswordInput`, `SearchInput`, `Select` + `onChange` fallback), and replaced hardcoded `neutral-*` / `dark:*` classes in `DashboardPage`, `CampaignsPage`, `CampaignDetailsPage`, `TasksPage`, `NotificationsPage`, `CampaignFormModal`, `TaskFormModal`, and `AppRoutes`.
+- **Dashboard KPI, Charts & Layout**:
+  - Updated `DashboardKpiGrid.jsx` with bold `tabular-nums` figures, consistent card heights (`min-h-[118px]`), responsive INR overflow handling, and theme-aware labels.
+  - Updated `DashboardCharts.jsx` with Recharts semantic/categorical colors (`Lead Status Distribution` stage `<Cell>` colors, `Companies by Industry` 5-color categorical mapping, `Monthly Lead Generation` `#3B82F6` area chart, `Campaign Performance` purple/cyan/green series, `Sales Representative Performance` blue/green grouped bars, `High-Intent Companies` green/teal progress bars + explicit `High Intent` badge) and reorganized desktop layout (`Lead Status` + `Industry`, `Campaign Performance` full-width, `Sales Rep Performance` + `Monthly Lead Generation`, `High-Intent Companies` full-width, with role-aware reflow).
+  - Updated `docs/design/design-system.md` with the approved token values and chart/layout specification.
+- **Backend & High-Intent Data Reconciliation**:
+  - Fixed `Sales Manager` zero-contact defect in `backend/services/analytics.service.js` (`prefixCompanyFilter` for `$or` in `countScopedContacts`) and added regression assertion in `backend/tests/integration/analytics.test.js` (`totalContacts: 94` verified on live `marketpulse_dev` vs `0` before).
+  - Reconciled simulated seed-owned activities for the 14 seed high-intent companies in local `marketpulse_dev` (`rs0`) inside a MongoDB transaction (149 deleted, 75 inserted, 0 lead references affected) and updated `backend/jobs/seedDemoData.js`; resulting 15 high-intent scores: `[100, 100, 95, 95, 90, 90, 85, 85, 80, 80, 75, 75, 70, 70, 70]` alongside 20 Medium Intent and 15 Low Intent companies.
+  - Storage (`marketpulse_dev`): before `dataSize 1,413,138 B` / `indexSize 2,224,128 B` (`3.469 MB`); after `dataSize 496,670 B` / `indexSize 2,220,032 B` (`2.591 MB`).
+- **Verification**:
+  - `backend` Vitest (`marketpulse_test`): `20/20` files, `75/75` passed.
+  - `frontend` `eslint .` + `vite build`: passed (`0` errors).
+  - `demo-website` `eslint .` + `vite build`: passed (`0` errors).
+  - Live 4-role API verification (`http://localhost:5000`): all 4 roles `200` with expected RBAC scoping and varied high-intent scores.
+  - Automated Chrome DevTools browser inspection was blocked (`ENOENT ... DevToolsActivePort`); manual browser verification steps provided.
+- **Git Status**: Uncommitted (`Review Pending` — Phase 14 paused; awaiting developer review).
+
+
+---
+
+## Follow-Up `MP-059-F04` — Responsive Kanban, Shared Forms, Leads Table and Company Details Improvements (`Review Pending`)
+
+- **Date and Time**: 2026-12-09 10:25:00 +05:30
+- **Parent Task**: `MP-059` (Phase 13 — Integration, Security and Quality Assurance; Phase 14 remains paused)
+- **Starting Commit**: `9254315c90d9dc45d0675f2473942439aa919ef1` (Phase 12 Checkpoint; all uncommitted Phase 13 and `MP-059-F01`–`F03` changes preserved)
+- **Root Causes Identified & Corrected**:
+  - **UI-02 (Kanban Layout & Pagination)**: `LeadsPage.jsx` used a single `flex overflow-x-auto` row of fixed `270px` columns (`flex-1` inner column), causing horizontal scrolling, stretched empty columns, and excessive vertical whitespace. Replaced with a container-query CSS Grid (`@container`, `items-start`, `grid-cols-1 @[520px]:grid-cols-2 @[840px]:grid-cols-3 @[1140px]:grid-cols-4`) adapting to available content width (expanded/collapsed sidebar), natural stage heights, semantic stage top accents, compact cards with `min-w-0`/truncation, and independent per-stage `Load more` pagination (`5` initial per stage) backed by a minimal, backward-compatible `GET /api/leads/kanban` endpoint returning exact full-dataset stage counts and `Decimal128` monetary totals (`lead.validator.js`, `lead.service.js`, `lead.controller.js`, `lead.routes.js`, `leadService.js`).
+  - **UI-03 (Missing Table Records)**: `LeadsPage.jsx` (and `ContactsPage.jsx`) passed `rows`, `getRowId`, `emptyState`, and `columns` with `header`/`align` to `DataTable.jsx`, while `DataTable.jsx` only read `data`, `rowKey`, `emptyTitle`/`emptyDescription`, and `col.label`. Consequently, `DataTable` defaulted `data` to `[]` and rendered `"No records found"` + `"Records matching your criteria will appear here once module integration is active."` while `Pagination` showed `Showing 1–10 of 75`. Updated `DataTable.jsx` to support both conventions, removed the obsolete placeholder wording, and updated `LeadsPage.jsx` to pass `data={leads}`, `rowKey="id"`, `sortable` columns, and separate `ErrorAlert` rendering when requests fail.
+  - **UI-04 (Inline / Oversized Dialogs & Empty Select Dropdowns)**: `Dialog.jsx` exported `Dialog = DialogPrimitive.Root` directly, while 7 modals (`LeadFormModal`, `LeadDetailsModal`, `CompanyFormModal`, `ContactFormModal`, `AssignRepDialog`, `ConvertEnquiryModal`, `CampaignFormModal`, plus `CampaignDetailsPage` account picker) passed `open`, `onClose`, `title`, `description`, `footer` directly to `<Dialog>` without `<DialogContent>`, causing forms to render inline below page content even when closed. Updated `Dialog.jsx` to support both compound and convenience wrapper patterns with `@radix-ui/react-dialog` Portal, Overlay, focus trap, Escape-to-close, scroll lock, `w-[calc(100vw-32px)]`, `max-h-[calc(100vh-32px)]`, internal scroll, and per-form `maxWidth` (`400px`–`720px`). Updated `ConfirmDialog.jsx` (`onClose`/`tone`/`loading` support, `400px`) and `Select.jsx` (native `<select>` rendering when `<option>` `children` are passed).
+  - **UI-05 (Company Details Redesign)**: `CompanyDetailsPage.jsx` passed `title`/`description` props to `Card.jsx` (which did not accept them), stripping headers and `p-5` padding, and used partially loaded array lengths in tabs. Enhanced `Card.jsx` to support `title`/`description`/`action` headers, and redesigned `CompanyDetailsPage.jsx` with a structured Account Header, role-scoped Summary Cards (`annualRevenue`, `employeeCount`, `contactsMeta.total`, `leadsMeta.total`), compact Company Information panel (domain host link), Buying Intent Breakdown with inline SVG ring gauge (`0–39` slate, `40–69` amber, `70–100` green + icon/label) and 6 scoring rules, and clear selected-tab indicators.
+  - **UI-06 (Global Spacing & Overflow)**: Added `min-w-0` on `<main>` (`DashboardLayout.jsx`), `Input.jsx`, `Select.jsx`, and `DataTable.jsx` wrapper, and added `variant` + `info` tone support in `Badge.jsx` and `loading` alias in `Button.jsx`.
+- **Verification**:
+  - `backend` Vitest (`marketpulse_test`): `20/20` files, `75/75` passed (full suite prior to adding the `/api/leads/kanban` test); `contactsAndLeads.test.js`: `5/5` passed after adding `GET /api/leads/kanban` 4-role RBAC & precision assertions.
+  - `frontend`: `eslint .` (`0` errors) and `vite build` passed.
+  - `demo-website`: `eslint .` (`0` errors) and `vite build` passed.
+  - Chrome DevTools MCP browser verification blocked (`ENOENT ... DevToolsActivePort`); `VER-04` remains open.
+- **Git Status**: Uncommitted (`Review Pending` — Phase 14 paused; awaiting developer review).
+
+
+---
+
+## Phase 13 Approval & Combined Git Checkpoint (`MP-059-G01` — `Approved`)
+
+- **Date and Time**: 2026-12-09 10:40:00 +05:30
+- **Previous Committed HEAD**: `9254315c90d9dc45d0675f2473942439aa919ef1` (Phase 12 Checkpoint, verified matching local, tracking, and `origin/main`).
+- **Scope Approved & Checkpointed**:
+  - `MP-054` — End-to-End Integration (`endToEndIntegration.test.js` `2/2` passed).
+  - `MP-055` — Security Hardening (Socket.IO `corsOrigins` fix, `trust proxy`, `.gitignore` & bundle hygiene, `backend --omit=dev` & `demo-website` `0` vulns; `frontend` `3` high transitive `ws` in `socket.io-client` retained honestly).
+  - `MP-056` — Database & API Performance (`explain('executionStats')` `IXSCAN` across all 9 collections on local `rs0`, `SAFE-05`/`07`, pagination, cursor-bounded sweeps).
+  - `MP-057` — Frontend Quality (`PERF-01` lazy-loading `-50.3%` initial JS gzip).
+  - `MP-058` — Automated Testing & Master Postman Collection (`86` requests in `postman/MarketPulse-Master.postman_collection.json`).
+  - `MP-059` — Mandatory Requirement Gap Audit (182 requirement IDs audited in `docs/requirements-traceability.md` & `docs/qa-phase13-report.md`).
+  - `MP-059-F01` & `MP-059-F02` — Realistic Demo Dataset & Corrections (`backend/jobs/seedDemoData.js` idempotent seeding on local `marketpulse_dev`: `50` companies, `145` contacts, `120` leads with `0` lead-contact company mismatches, `239` activities, `12` campaigns, `180` campaign accounts, `100` tasks, `250` notifications, `14` users, `~2.11 MB` logical size).
+  - `MP-059-F03` — Theme, Chart Colors, Dashboard Layout & Intent Score Diversity (`7` distinct high-intent scores `70, 75, 80, 85, 90, 95, 100` across `15` high-intent companies, `Sales Manager` `totalContacts` analytics, exact string-based `formatINR`).
+  - `MP-059-F04` — Responsive Kanban + `GET /api/leads/kanban`, `DataTable` prop compatibility, Radix `Dialog`/`ConfirmDialog`/`Select` fixes, `CompanyDetailsPage` & `Card` redesign, `min-w-0` overflow guards.
+- **Final Checkpoint Verification (`2026-12-09`)**:
+  - `backend` Vitest (`marketpulse_test`): `20/20` files, `75/75` tests passed.
+  - `frontend`: `eslint .` (`0` errors) and `vite build` passed.
+  - `demo-website`: `eslint .` (`0` errors) and `vite build` passed.
+  - `seed:demo` & `seed:demo-data` idempotency verified (`0` records created on repeat run, `4` active demo login accounts preserved).
+- **Preserved Open Obligations**:
+  - `VER-04` / `UI-01`: Live browser visual/responsive click-through across viewports and themes (Chrome DevTools MCP blocked by `DevToolsActivePort` ENOENT).
+  - `VER-02` / `MP-039-F02` & `VER-03`: Production MongoDB Atlas connectivity/TX compatibility and Render/Vercel live hosting verification (`MP-060`–`MP-062`).
+  - `UD-12` / `UD-14` / `HYG-05`: Student schedule clarification, externally unconfirmed DB submission, and final README/submission deliverables (`MP-063`–`MP-065`).
+- **Approval**: Phase 13 (`MP-054`–`MP-059` + `MP-059-F01`–`F04`) **Approved** (`59/65` mandatory tasks — `90.77%`); Phase 14 deployment remains paused; combined Git checkpoint authorized for `origin/main`.

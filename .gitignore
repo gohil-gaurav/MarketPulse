@@ -39,6 +39,7 @@ tmp/
 temp/
 *.tmp
 *.swp
+backend/jobs/.seed-demo-manifest.json
 
 # Operating system files
 .DS_Store

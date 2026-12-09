@@ -1,27 +1,42 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AuthLayout from '@/layouts/AuthLayout';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import ProtectedRoute from '@/routes/ProtectedRoute';
 import PublicOnlyRoute from '@/routes/PublicOnlyRoute';
 import RoleRoute from '@/routes/RoleRoute';
-import LoginPage from '@/pages/LoginPage';
-import RegisterPage from '@/pages/RegisterPage';
-import DashboardPage from '@/pages/DashboardPage';
-import CompaniesPage from '@/pages/CompaniesPage';
-import CompanyDetailsPage from '@/pages/CompanyDetailsPage';
-import ContactsPage from '@/pages/ContactsPage';
-import LeadsPage from '@/pages/LeadsPage';
-import CampaignsPage from '@/pages/CampaignsPage';
-import CampaignDetailsPage from '@/pages/CampaignDetailsPage';
-import TasksPage from '@/pages/TasksPage';
-import NotificationsPage from '@/pages/NotificationsPage';
-import UserManagementPage from '@/pages/UserManagementPage';
-import ProfilePage from '@/pages/ProfilePage';
-import NotFoundPage from '@/pages/NotFoundPage';
+
+const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'));
+const CompaniesPage = lazy(() => import('@/pages/CompaniesPage'));
+const CompanyDetailsPage = lazy(() => import('@/pages/CompanyDetailsPage'));
+const ContactsPage = lazy(() => import('@/pages/ContactsPage'));
+const LeadsPage = lazy(() => import('@/pages/LeadsPage'));
+const CampaignsPage = lazy(() => import('@/pages/CampaignsPage'));
+const CampaignDetailsPage = lazy(() => import('@/pages/CampaignDetailsPage'));
+const TasksPage = lazy(() => import('@/pages/TasksPage'));
+const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
+const UserManagementPage = lazy(() => import('@/pages/UserManagementPage'));
+const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      className="flex min-h-[240px] items-center justify-center p-6 text-sm text-[var(--mp-text-secondary)]"
+      role="status"
+      aria-live="polite"
+    >
+      Loading view...
+    </div>
+  );
+}
 
 export function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
 
       {/* Public Auth Layout Routes (redirect authenticated staff to /dashboard) */}
@@ -63,6 +78,7 @@ export function AppRoutes() {
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </Suspense>
   );
 }
 

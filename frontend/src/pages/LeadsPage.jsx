@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Briefcase,
@@ -27,13 +27,55 @@ import { getAllowedStageTransitions } from '@/features/leads/leadTransitions';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { listCompanies } from '@/services/companyService';
-import { deleteLead, listLeads, updateLead } from '@/services/leadService';
+import {
+  deleteLead,
+  listLeads,
+  listLeadsKanban,
+  updateLead,
+} from '@/services/leadService';
 import { listTeamReps } from '@/services/userService';
 import { extractApiError } from '@/utils/apiError';
 import { LEAD_STAGES } from '@/utils/constants';
 import { formatINR, formatISTDate } from '@/utils/formatters';
 
-const KANBAN_PAGE_SIZE = 50;
+const KANBAN_STAGE_LIMIT = 5;
+
+const STAGE_ACCENT_BORDERS = {
+  New: 'border-t-2 border-t-slate-400 dark:border-t-slate-500',
+  Contacted: 'border-t-2 border-t-sky-500 dark:border-t-sky-400',
+  Qualified: 'border-t-2 border-t-blue-500 dark:border-t-blue-400',
+  Proposal: 'border-t-2 border-t-violet-500 dark:border-t-violet-400',
+  Negotiation: 'border-t-2 border-t-amber-500 dark:border-t-amber-400',
+  Converted: 'border-t-2 border-t-emerald-500 dark:border-t-emerald-400',
+  Lost: 'border-t-2 border-t-rose-500 dark:border-t-rose-400',
+};
+
+function createEmptyKanbanStages() {
+  const stages = {};
+  for (const stage of LEAD_STAGES) {
+    stages[stage] = {
+      items: [],
+      total: 0,
+      totalValue: '0.00',
+      page: 1,
+      limit: KANBAN_STAGE_LIMIT,
+      hasMore: false,
+    };
+  }
+  return stages;
+}
+
+function addDecimalStrings(a, b) {
+  const paiseA = Math.round(Number(a || 0) * 100);
+  const paiseB = Math.round(Number(b || 0) * 100);
+  return ((paiseA + paiseB) / 100).toFixed(2);
+}
+
+function subtractDecimalStrings(a, b) {
+  const paiseA = Math.round(Number(a || 0) * 100);
+  const paiseB = Math.round(Number(b || 0) * 100);
+  return (Math.max(0, paiseA - paiseB) / 100).toFixed(2);
+}
 
 export function LeadsPage() {
   const { user } = useAuth();
@@ -55,8 +97,9 @@ export function LeadsPage() {
   const [reps, setReps] = useState([]);
   const [leads, setLeads] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
-  const [kanbanPage, setKanbanPage] = useState(1);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [kanbanStages, setKanbanStages] = useState(createEmptyKanbanStages);
+  const [kanbanTotal, setKanbanTotal] = useState(0);
+  const [loadingStage, setLoadingStage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [movingLeadId, setMovingLeadId] = useState('');
@@ -94,6 +137,18 @@ export function LeadsPage() {
     };
   }, [canFilterByRep]);
 
+  const buildFilterParams = useCallback(() => {
+    const params = {
+      sortBy,
+      sortOrder,
+    };
+    if (search.trim()) params.search = search.trim();
+    if (statusFilter) params.status = statusFilter;
+    if (companyId) params.companyId = companyId;
+    if (canFilterByRep && assignedTo) params.assignedTo = assignedTo;
+    return params;
+  }, [sortBy, sortOrder, search, statusFilter, companyId, canFilterByRep, assignedTo]);
+
   const fetchLeads = useCallback(async () => {
     const reqId = ++requestSeqRef.current;
     if (abortControllerRef.current) {
@@ -104,16 +159,8 @@ export function LeadsPage() {
 
     setIsLoading(true);
     setError('');
-    setKanbanPage(1);
 
-    const baseParams = {
-      sortBy,
-      sortOrder,
-    };
-    if (search.trim()) baseParams.search = search.trim();
-    if (statusFilter) baseParams.status = statusFilter;
-    if (companyId) baseParams.companyId = companyId;
-    if (canFilterByRep && assignedTo) baseParams.assignedTo = assignedTo;
+    const baseParams = buildFilterParams();
 
     try {
       if (viewMode === 'table') {
@@ -125,23 +172,13 @@ export function LeadsPage() {
         setLeads(data.leads || []);
         setMeta(data.meta || { page: 1, limit: 10, total: 0, totalPages: 1 });
       } else {
-        const firstPage = await listLeads(
-          { ...baseParams, page: 1, limit: KANBAN_PAGE_SIZE },
+        const data = await listLeadsKanban(
+          { ...baseParams, perStageLimit: KANBAN_STAGE_LIMIT },
           { signal: controller.signal },
         );
         if (reqId !== requestSeqRef.current) return;
-        const initialLeads = firstPage.leads || [];
-        setLeads(initialLeads);
-        setKanbanPage(1);
-        setMeta(
-          firstPage.meta || {
-            page: 1,
-            limit: KANBAN_PAGE_SIZE,
-            total: initialLeads.length,
-            totalPages: 1,
-            hasNextPage: false,
-          },
-        );
+        setKanbanStages(data.stages || createEmptyKanbanStages());
+        setKanbanTotal(data.meta?.total ?? 0);
       }
     } catch (err) {
       if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') return;
@@ -152,40 +189,51 @@ export function LeadsPage() {
         setIsLoading(false);
       }
     }
-  }, [viewMode, page, sortBy, sortOrder, search, statusFilter, companyId, canFilterByRep, assignedTo]);
+  }, [viewMode, page, buildFilterParams]);
 
-  const handleLoadMoreKanban = async () => {
-    if (isLoadingMore || kanbanPage >= (meta.totalPages || 1)) return;
-    const nextPage = kanbanPage + 1;
-    setIsLoadingMore(true);
+  const handleLoadMoreStage = async (stage) => {
+    const bucket = kanbanStages[stage];
+    if (!bucket || !bucket.hasMore || loadingStage) return;
 
-    const baseParams = { sortBy, sortOrder };
-    if (search.trim()) baseParams.search = search.trim();
-    if (statusFilter) baseParams.status = statusFilter;
-    if (companyId) baseParams.companyId = companyId;
-    if (canFilterByRep && assignedTo) baseParams.assignedTo = assignedTo;
+    const nextPage = (bucket.page || 1) + 1;
+    setLoadingStage(stage);
 
     try {
-      const data = await listLeads({ ...baseParams, page: nextPage, limit: KANBAN_PAGE_SIZE });
-      const nextLeads = data.leads || [];
-      setLeads((prev) => {
-        const seen = new Set(prev.map((item) => item.id));
-        const merged = [...prev];
-        for (const item of nextLeads) {
+      const baseParams = buildFilterParams();
+      const data = await listLeads({
+        ...baseParams,
+        status: stage,
+        page: nextPage,
+        limit: KANBAN_STAGE_LIMIT,
+      });
+      const nextItems = data.leads || [];
+      setKanbanStages((prev) => {
+        const current = prev[stage] || { items: [], total: 0, totalValue: '0.00', page: 1 };
+        const seen = new Set(current.items.map((item) => item.id));
+        const merged = [...current.items];
+        for (const item of nextItems) {
           if (!seen.has(item.id)) merged.push(item);
         }
-        return merged;
+        const total = data.meta?.total ?? current.total;
+        return {
+          ...prev,
+          [stage]: {
+            ...current,
+            items: merged,
+            total,
+            page: nextPage,
+            hasMore: merged.length < total,
+          },
+        };
       });
-      setKanbanPage(nextPage);
-      if (data.meta) setMeta(data.meta);
     } catch (err) {
       addToast({
-        title: 'Unable to load more leads',
-        description: extractApiError(err, 'Failed to fetch additional leads.').message,
+        title: `Unable to load more ${stage} leads`,
+        description: extractApiError(err, 'Failed to fetch additional stage leads.').message,
         tone: 'error',
       });
     } finally {
-      setIsLoadingMore(false);
+      setLoadingStage('');
     }
   };
 
@@ -217,12 +265,66 @@ export function LeadsPage() {
     setPage(1);
   };
 
+  const handleSort = (field) => {
+    if (sortBy === field) {
+      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(field);
+      setSortOrder(field === 'title' ? 'asc' : 'desc');
+    }
+    setPage(1);
+  };
+
+  const applyLeadUpdateToKanban = useCallback((updated, previousStatus) => {
+    setKanbanStages((prev) => {
+      const next = { ...prev };
+      if (previousStatus && previousStatus !== updated.status && next[previousStatus]) {
+        const oldBucket = next[previousStatus];
+        const filteredItems = oldBucket.items.filter((item) => item.id !== updated.id);
+        const newOldTotal = Math.max(0, (oldBucket.total || 0) - 1);
+        next[previousStatus] = {
+          ...oldBucket,
+          items: filteredItems,
+          total: newOldTotal,
+          totalValue: subtractDecimalStrings(oldBucket.totalValue, updated.estimatedValue),
+          hasMore: filteredItems.length < newOldTotal,
+        };
+
+        const targetBucket = next[updated.status] || {
+          items: [],
+          total: 0,
+          totalValue: '0.00',
+          page: 1,
+          limit: KANBAN_STAGE_LIMIT,
+          hasMore: false,
+        };
+        const targetItems = [updated, ...targetBucket.items.filter((item) => item.id !== updated.id)];
+        const newTargetTotal = (targetBucket.total || 0) + 1;
+        next[updated.status] = {
+          ...targetBucket,
+          items: targetItems,
+          total: newTargetTotal,
+          totalValue: addDecimalStrings(targetBucket.totalValue, updated.estimatedValue),
+          hasMore: targetItems.length < newTargetTotal,
+        };
+      } else if (next[updated.status]) {
+        const bucket = next[updated.status];
+        next[updated.status] = {
+          ...bucket,
+          items: bucket.items.map((item) => (item.id === updated.id ? updated : item)),
+        };
+      }
+      return next;
+    });
+  }, []);
+
   const handleKanbanStageChange = async (lead, nextStatus) => {
     if (!nextStatus || nextStatus === lead.status || movingLeadId) return;
+    const previousStatus = lead.status;
     setMovingLeadId(lead.id);
     try {
       const updated = await updateLead(lead.id, { status: nextStatus });
-      setLeads((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      applyLeadUpdateToKanban(updated, previousStatus);
       addToast({
         title: 'Stage updated',
         description: `${lead.title} moved to ${updated.status}.`,
@@ -262,23 +364,11 @@ export function LeadsPage() {
     }
   };
 
-  const groupedByStage = useMemo(() => {
-    const map = {};
-    for (const stage of LEAD_STAGES) {
-      map[stage] = { items: [], totalValue: 0 };
-    }
-    for (const lead of leads) {
-      const bucket = map[lead.status] || map.New;
-      bucket.items.push(lead);
-      bucket.totalValue += Number(lead.estimatedValue || 0);
-    }
-    return map;
-  }, [leads]);
-
   const columns = [
     {
       key: 'title',
-      header: 'Lead',
+      label: 'Lead',
+      sortable: true,
       render: (row) => (
         <div className="min-w-[180px]">
           <button
@@ -296,7 +386,7 @@ export function LeadsPage() {
     },
     {
       key: 'company',
-      header: 'Company',
+      label: 'Company',
       render: (row) =>
         row.company ? (
           <Link
@@ -311,40 +401,46 @@ export function LeadsPage() {
     },
     {
       key: 'status',
-      header: 'Stage',
+      label: 'Stage',
       render: (row) => <LeadStageBadge status={row.status} />,
     },
     {
       key: 'estimatedValue',
-      header: 'Est. Value',
+      label: 'Est. Value',
+      sortable: true,
       align: 'right',
       render: (row) => (
-        <span className="font-medium text-[var(--mp-text-primary)] tabular-nums">
+        <span className="font-medium whitespace-nowrap text-[var(--mp-text-primary)] tabular-nums">
           {formatINR(row.estimatedValue)}
         </span>
       ),
     },
-    {
-      key: 'assignedRep',
-      header: 'Owner',
-      render: (row) => (
-        <span className="text-xs text-[var(--mp-text-secondary)]">
-          {row.assignedRep?.name || '—'}
-        </span>
-      ),
-    },
+    ...(canFilterByRep
+      ? [
+          {
+            key: 'assignedRep',
+            label: 'Assigned Rep',
+            render: (row) => (
+              <span className="text-xs text-[var(--mp-text-secondary)]">
+                {row.assignedRep?.name || '—'}
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
       key: 'nextFollowUpAt',
-      header: 'Follow-Up',
+      label: 'Follow-Up',
+      sortable: true,
       render: (row) => (
-        <span className="text-xs text-[var(--mp-text-secondary)] tabular-nums">
+        <span className="text-xs whitespace-nowrap text-[var(--mp-text-secondary)] tabular-nums">
           {row.nextFollowUpAt ? formatISTDate(row.nextFollowUpAt) : '—'}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      label: 'Actions',
       align: 'right',
       render: (row) => (
         <div className="flex items-center justify-end gap-1">
@@ -382,10 +478,13 @@ export function LeadsPage() {
     },
   ];
 
+  const hasActiveFilters = Boolean(search.trim() || statusFilter || companyId || assignedTo);
+  const visibleStages = statusFilter ? LEAD_STAGES.filter((s) => s === statusFilter) : LEAD_STAGES;
+
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--mp-text-secondary)]">
             Workspace / Leads
           </p>
@@ -507,7 +606,7 @@ export function LeadsPage() {
 
         <div className="flex items-end gap-2">
           {canFilterByRep && (
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <Select
                 label="Sort by"
                 value={`${sortBy}:${sortOrder}`}
@@ -531,40 +630,44 @@ export function LeadsPage() {
         </div>
       </div>
 
-      {error && <ErrorAlert title="Unable to load leads" message={error} />}
-
-      {viewMode === 'kanban' && !isLoading && (meta.total > leads.length || kanbanPage < (meta.totalPages || 1)) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] px-4 py-2.5 text-xs">
-          <span className="text-[var(--mp-text-secondary)]">
-            Showing <strong className="text-[var(--mp-text-primary)]">{leads.length}</strong> of{' '}
-            <strong className="text-[var(--mp-text-primary)]">{meta.total}</strong> leads in Kanban.
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleLoadMoreKanban}
-            isLoading={isLoadingMore}
-          >
-            Load more leads
-          </Button>
-        </div>
-      )}
-
-      {viewMode === 'table' ? (
+      {error ? (
+        <ErrorAlert title="Unable to load leads" message={error} onRetry={fetchLeads} />
+      ) : viewMode === 'table' ? (
         <>
           <DataTable
             columns={columns}
-            rows={leads}
-            getRowId={(row) => row.id}
+            data={leads}
+            rowKey="id"
             isLoading={isLoading}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
+            onSort={handleSort}
             emptyState={
               <EmptyState
                 icon={Briefcase}
                 title="No leads found"
                 description={
-                  search || statusFilter || companyId || assignedTo
-                    ? 'Adjust your filters to view matching leads.'
+                  hasActiveFilters
+                    ? 'Adjust your search or filter criteria to view matching leads.'
                     : 'Create your first lead to start tracking your sales pipeline.'
+                }
+                action={
+                  hasActiveFilters ? (
+                    <Button variant="secondary" size="sm" onClick={handleResetFilters}>
+                      Reset filters
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setEditingLead(null);
+                        setFormOpen(true);
+                      }}
+                    >
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <span>Create Lead</span>
+                    </Button>
+                  )
                 }
               />
             }
@@ -577,130 +680,163 @@ export function LeadsPage() {
             onPageChange={setPage}
           />
         </>
-      ) : isLoading ? (
-        <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-          {LEAD_STAGES.map((stage) => (
-            <div
-              key={stage}
-              className="space-y-3 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] p-3"
-            >
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-          ))}
-        </div>
-      ) : leads.length === 0 ? (
-        <EmptyState
-          icon={Briefcase}
-          title="No leads in pipeline"
-          description="Create a lead or adjust your filters to populate the Kanban board."
-          action={
-            <Button
-              size="sm"
-              onClick={() => {
-                setEditingLead(null);
-                setFormOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Create Lead</span>
-            </Button>
-          }
-        />
       ) : (
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {LEAD_STAGES.map((stage) => {
-            const bucket = groupedByStage[stage];
-            return (
-              <div
-                key={stage}
-                className="flex w-[270px] shrink-0 flex-col rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)]"
-              >
-                <div className="border-b border-[var(--mp-border)] px-3 py-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <LeadStageBadge status={stage} />
-                    <span className="text-xs font-semibold text-[var(--mp-text-secondary)] tabular-nums">
-                      {bucket.items.length}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[11px] font-medium text-[var(--mp-text-secondary)] tabular-nums">
-                    {formatINR(bucket.totalValue)}
-                  </p>
+        <div className="@container min-w-0">
+          {isLoading ? (
+            <div className="grid grid-cols-1 items-start gap-4 @[520px]:grid-cols-2 @[840px]:grid-cols-3 @[1140px]:grid-cols-4">
+              {visibleStages.map((stage) => (
+                <div
+                  key={stage}
+                  className="space-y-2.5 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] p-3"
+                >
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-20 w-full" />
                 </div>
+              ))}
+            </div>
+          ) : kanbanTotal === 0 ? (
+            <EmptyState
+              icon={Briefcase}
+              title={hasActiveFilters ? 'No matching leads found' : 'No leads in pipeline'}
+              description={
+                hasActiveFilters
+                  ? 'Adjust your search or filter criteria to view matching leads.'
+                  : 'Create a lead to populate the sales pipeline.'
+              }
+              action={
+                hasActiveFilters ? (
+                  <Button variant="secondary" size="sm" onClick={handleResetFilters}>
+                    Reset filters
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setEditingLead(null);
+                      setFormOpen(true);
+                    }}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Create Lead</span>
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 items-start gap-4 @[520px]:grid-cols-2 @[840px]:grid-cols-3 @[1140px]:grid-cols-4">
+              {visibleStages.map((stage) => {
+                const bucket = kanbanStages[stage] || {
+                  items: [],
+                  total: 0,
+                  totalValue: '0.00',
+                  hasMore: false,
+                };
+                const remaining = Math.max(0, bucket.total - bucket.items.length);
 
-                <div className="flex-1 space-y-2.5 p-2.5">
-                  {bucket.items.length === 0 ? (
-                    <p className="py-6 text-center text-xs text-[var(--mp-text-secondary)]">
-                      No leads
-                    </p>
-                  ) : (
-                    bucket.items.map((lead) => {
-                      const nextStages = getAllowedStageTransitions(lead.status, user?.role);
-                      return (
-                        <div
-                          key={lead.id}
-                          className="space-y-2 rounded-[6px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] p-2.5 transition-colors hover:border-[var(--mp-border-strong)]"
+                return (
+                  <section
+                    key={stage}
+                    aria-label={`${stage} stage`}
+                    className={`min-w-0 rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] ${STAGE_ACCENT_BORDERS[stage] || ''}`}
+                  >
+                    <header className="border-b border-[var(--mp-border)] px-3 py-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <LeadStageBadge status={stage} />
+                        <span className="text-xs font-semibold text-[var(--mp-text-primary)] tabular-nums">
+                          {bucket.total}
+                        </span>
+                      </div>
+                      <p className="mt-1 truncate text-xs font-medium text-[var(--mp-text-secondary)] tabular-nums">
+                        {formatINR(bucket.totalValue)}
+                      </p>
+                    </header>
+
+                    <div className="space-y-2 p-2.5">
+                      {bucket.items.length === 0 ? (
+                        <p className="py-3 text-center text-xs text-[var(--mp-text-muted)]">
+                          No leads in {stage}
+                        </p>
+                      ) : (
+                        bucket.items.map((lead) => {
+                          const nextStages = getAllowedStageTransitions(lead.status, user?.role);
+                          return (
+                            <article
+                              key={lead.id}
+                              className="min-w-0 space-y-1.5 rounded-[6px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] p-2.5 transition-colors hover:border-[var(--mp-border-strong)]"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setDetailLead(lead)}
+                                className="line-clamp-2 w-full break-words text-left text-xs font-semibold leading-snug text-[var(--mp-text-primary)] hover:underline"
+                              >
+                                {lead.title}
+                              </button>
+
+                              <div className="min-w-0 space-y-0.5 text-[11px] text-[var(--mp-text-secondary)]">
+                                <p className="truncate font-medium text-[var(--mp-text-primary)]">
+                                  {lead.company?.name || 'Company'}
+                                </p>
+                                <p className="truncate">{lead.contact?.fullName || 'No contact'}</p>
+                              </div>
+
+                              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px]">
+                                <span className="font-semibold text-[var(--mp-text-primary)] tabular-nums">
+                                  {formatINR(lead.estimatedValue)}
+                                </span>
+                                {lead.nextFollowUpAt && (
+                                  <span className="inline-flex items-center gap-1 whitespace-nowrap text-[var(--mp-text-secondary)] tabular-nums">
+                                    <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                    {formatISTDate(lead.nextFollowUpAt)}
+                                  </span>
+                                )}
+                              </div>
+
+                              {lead.assignedRep?.name && (
+                                <p className="truncate text-[11px] text-[var(--mp-text-secondary)]">
+                                  Owner: {lead.assignedRep.name}
+                                </p>
+                              )}
+
+                              {nextStages.length > 0 && (
+                                <select
+                                  aria-label={`Change stage for ${lead.title}`}
+                                  value={lead.status}
+                                  disabled={movingLeadId === lead.id}
+                                  onChange={(e) => handleKanbanStageChange(lead, e.target.value)}
+                                  className="h-7 w-full min-w-0 rounded-[4px] border border-[var(--mp-border-strong)] bg-[var(--mp-bg-input)] px-2 text-[11px] text-[var(--mp-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--mp-focus-ring)] disabled:opacity-60"
+                                >
+                                  <option value={lead.status}>Stage: {lead.status}</option>
+                                  {nextStages.map((s) => (
+                                    <option key={s} value={s}>
+                                      Move → {s}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                            </article>
+                          );
+                        })
+                      )}
+
+                      {bucket.hasMore && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="w-full"
+                          isLoading={loadingStage === stage}
+                          loadingText="Loading..."
+                          onClick={() => handleLoadMoreStage(stage)}
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setDetailLead(lead)}
-                              className="text-left text-xs font-semibold leading-snug text-[var(--mp-text-primary)] hover:underline"
-                            >
-                              {lead.title}
-                            </button>
-                          </div>
-
-                          <div className="space-y-0.5 text-[11px] text-[var(--mp-text-secondary)]">
-                            <p className="truncate font-medium text-[var(--mp-text-primary)]">
-                              {lead.company?.name || 'Company'}
-                            </p>
-                            <p className="truncate">{lead.contact?.fullName || 'Contact'}</p>
-                          </div>
-
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-semibold text-[var(--mp-text-primary)] tabular-nums">
-                              {formatINR(lead.estimatedValue)}
-                            </span>
-                            {lead.nextFollowUpAt && (
-                              <span className="inline-flex items-center gap-1 text-[var(--mp-text-secondary)] tabular-nums">
-                                <Calendar className="h-3 w-3" aria-hidden="true" />
-                                {formatISTDate(lead.nextFollowUpAt)}
-                              </span>
-                            )}
-                          </div>
-
-                          {lead.assignedRep?.name && (
-                            <p className="truncate text-[11px] text-[var(--mp-text-secondary)]">
-                              Owner: {lead.assignedRep.name}
-                            </p>
-                          )}
-
-                          {nextStages.length > 0 && (
-                            <select
-                              aria-label={`Change stage for ${lead.title}`}
-                              value={lead.status}
-                              disabled={movingLeadId === lead.id}
-                              onChange={(e) => handleKanbanStageChange(lead, e.target.value)}
-                              className="w-full rounded-[4px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] px-2 py-1 text-[11px] text-[var(--mp-text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--mp-focus-ring)] disabled:opacity-60"
-                            >
-                              <option value={lead.status}>Stage: {lead.status}</option>
-                              {nextStages.map((s) => (
-                                <option key={s} value={s}>
-                                  Move → {s}
-                                </option>
-                              ))}
-                            </select>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                          Load more ({remaining} left)
+                        </Button>
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -719,8 +855,10 @@ export function LeadsPage() {
         onClose={() => setDetailLead(null)}
         lead={detailLead}
         onUpdated={(updated) => {
+          const prevStatus = detailLead?.status;
           setDetailLead(updated);
           setLeads((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+          applyLeadUpdateToKanban(updated, prevStatus);
         }}
       />
 

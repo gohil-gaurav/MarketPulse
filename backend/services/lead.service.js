@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { LEAD_STAGES } from '../config/constants.js';
 import {
   Activity,
   ACTIVITY_RECORD_FILTER,
@@ -313,13 +314,8 @@ function parseFollowUpDate(value) {
   return parsed;
 }
 
-export async function listLeads({ actor, query }) {
+async function buildLeadListFilter({ actor, query }) {
   const { leadScopeFilter } = await resolveLeadActorScope(actor);
-
-  const page = query.page || 1;
-  const limit = query.limit || 10;
-  const skip = (page - 1) * limit;
-
   const filter = { ...leadScopeFilter };
   if (query.status) filter.status = query.status;
   if (query.companyId) filter.companyId = query.companyId;
@@ -327,10 +323,7 @@ export async function listLeads({ actor, query }) {
 
   if (query.assignedTo) {
     if (isSalesRep(actor) && query.assignedTo !== actor._id.toString()) {
-      return {
-        leads: [],
-        meta: { page, limit, total: 0, totalPages: 1, hasNextPage: false, hasPrevPage: false },
-      };
+      return { empty: true, filter };
     }
     filter.$and = [...(filter.$and || []), { assignedTo: query.assignedTo }];
   }
@@ -338,6 +331,22 @@ export async function listLeads({ actor, query }) {
   if (query.search) {
     const regex = new RegExp(escapeRegex(query.search), 'i');
     filter.title = regex;
+  }
+
+  return { empty: false, filter };
+}
+
+export async function listLeads({ actor, query }) {
+  const page = query.page || 1;
+  const limit = query.limit || 10;
+  const skip = (page - 1) * limit;
+
+  const { empty, filter } = await buildLeadListFilter({ actor, query });
+  if (empty) {
+    return {
+      leads: [],
+      meta: { page, limit, total: 0, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+    };
   }
 
   const sortDirection = query.sortOrder === 'asc' ? 1 : -1;
@@ -361,6 +370,77 @@ export async function listLeads({ actor, query }) {
       hasNextPage: page < totalPages,
       hasPrevPage: page > 1,
     },
+  };
+}
+
+export async function listLeadsKanban({ actor, query }) {
+  const perStageLimit = query.perStageLimit || 5;
+  const { empty, filter } = await buildLeadListFilter({ actor, query });
+
+  const emptyStages = {};
+  for (const stage of LEAD_STAGES) {
+    emptyStages[stage] = {
+      items: [],
+      total: 0,
+      totalValue: '0.00',
+      page: 1,
+      limit: perStageLimit,
+      hasMore: false,
+    };
+  }
+
+  if (empty) {
+    return { stages: emptyStages, meta: { total: 0, perStageLimit } };
+  }
+
+  const sortDirection = query.sortOrder === 'asc' ? 1 : -1;
+  const sortField = query.sortBy || 'createdAt';
+  const sort = { [sortField]: sortDirection, _id: 1 };
+
+  const [summaryRows, ...stageDocs] = await Promise.all([
+    Lead.aggregate([
+      { $match: filter },
+      {
+        $group: {
+          _id: '$status',
+          count: { $sum: 1 },
+          totalValue: { $sum: '$estimatedValue' },
+        },
+      },
+    ]),
+    ...LEAD_STAGES.map((stage) => {
+      if (query.status && query.status !== stage) {
+        return Promise.resolve([]);
+      }
+      return populateLeadQuery(
+        Lead.find({ ...filter, status: stage }).sort(sort).limit(perStageLimit),
+      ).lean();
+    }),
+  ]);
+
+  const summaryByStage = new Map(summaryRows.map((row) => [row._id, row]));
+  const stages = {};
+  let grandTotal = 0;
+
+  LEAD_STAGES.forEach((stage, idx) => {
+    const summary = summaryByStage.get(stage);
+    const total = summary ? Number(summary.count || 0) : 0;
+    const totalValue = summary ? decimal128ToFixedString(summary.totalValue) : '0.00';
+    const docs = stageDocs[idx] || [];
+    grandTotal += total;
+    stages[stage] = {
+      items: docs.map(sanitizeLead),
+      total,
+      totalValue,
+      page: 1,
+      limit: perStageLimit,
+      hasMore: docs.length < total,
+    };
+  });
+
+  return {
+    stages,
+    meta: { total: grandTotal, perStageLimit },
   };
 }
 

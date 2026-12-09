@@ -24,10 +24,12 @@ export function initSocketServer(httpServer, { env = getEnv() } = {}) {
     return ioInstance;
   }
 
+  const allowedOrigins = env?.corsOrigins || ['http://localhost:5173', 'http://localhost:5174'];
+
   const io = new Server(httpServer, {
     cors: {
       origin(origin, callback) {
-        if (!origin || env.allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
         return callback(new Error('CORS_ORIGIN_FORBIDDEN'));

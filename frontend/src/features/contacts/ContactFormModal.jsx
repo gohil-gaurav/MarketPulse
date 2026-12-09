@@ -160,6 +160,7 @@ export function ContactFormModal({
     <Dialog
       open={open}
       onClose={onClose}
+      maxWidth="520px"
       title={isEdit ? 'Edit Contact' : 'Create Contact'}
       description={
         isEdit

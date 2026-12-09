@@ -398,6 +398,7 @@ describe('MP-048 Dashboard Analytics & Role-Based Scope Integration Tests', () =
     expect(mgrRes.status).toBe(200);
     expect(mgrRes.body.meta.scope).toBe('team');
     expect(mgrRes.body.data.kpis.totalCompanies).toBe(3); // compA1, compA2, compUnassigned
+    expect(mgrRes.body.data.kpis.totalContacts).toBe(1); // contactA1 only (excludes Team B & archived)
     expect(mgrRes.body.data.kpis.highIntentAccounts).toBe(2); // compA1 (70), compUnassigned (85); compA2 (69) excluded
     expect(mgrRes.body.data.kpis.totalLeads).toBe(5);
     expect(mgrRes.body.data.kpis.revenuePipeline).toBe('1000000.01');

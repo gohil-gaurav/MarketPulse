@@ -114,8 +114,8 @@ export function UserFormModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={isEdit ? 'Edit staff user' : 'Create staff user'}>
-        <DialogHeader>
+      <DialogContent title={isEdit ? 'Edit staff user' : 'Create staff user'} maxWidth="520px">
+        <DialogHeader className="shrink-0">
           <DialogTitle>{isEdit ? 'Edit staff user' : 'Create staff user'}</DialogTitle>
           <DialogDescription>
             {isEdit
@@ -124,7 +124,7 @@ export function UserFormModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
+        <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto pr-0.5">
           {submitError && <ErrorAlert title="Unable to save user" message={submitError} />}
 
           <Input

@@ -11,32 +11,45 @@ import { Button } from '@/components/common/Button';
 export function ConfirmDialog({
   open,
   onOpenChange,
+  onClose,
   title,
   description,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
-  variant = 'danger',
+  variant,
+  tone,
   isLoading = false,
+  loading = false,
   onConfirm,
 }) {
+  const busy = isLoading || loading;
+  const resolvedVariant = variant || tone || 'danger';
+
+  const handleOpenChange = (nextOpen) => {
+    onOpenChange?.(nextOpen);
+    if (!nextOpen) {
+      onClose?.();
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={title}>
+    <Dialog open={Boolean(open)} onOpenChange={handleOpenChange}>
+      <DialogContent title={title} maxWidth="400px">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
-        <DialogFooter>
+        <DialogFooter className="mt-2 border-t-0 pt-2">
           <Button
             variant="secondary"
-            disabled={isLoading}
-            onClick={() => onOpenChange(false)}
+            disabled={busy}
+            onClick={() => handleOpenChange(false)}
           >
             {cancelLabel}
           </Button>
           <Button
-            variant={variant}
-            isLoading={isLoading}
+            variant={resolvedVariant}
+            isLoading={busy}
             onClick={onConfirm}
           >
             {confirmLabel}

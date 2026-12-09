@@ -40,7 +40,7 @@ export function SearchInput({
         onChange={(e) => setLocalValue(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="h-9 w-full rounded-[6px] border border-[var(--mp-border-strong)] bg-[var(--mp-bg-surface)] pl-9 pr-8 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-secondary)] focus:border-[var(--mp-primary)]"
+        className="h-9 w-full rounded-[6px] border border-[var(--mp-border-strong)] bg-[var(--mp-bg-input)] pl-9 pr-8 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-muted)] focus:border-[var(--mp-primary)]"
       />
       {localValue && (
         <button

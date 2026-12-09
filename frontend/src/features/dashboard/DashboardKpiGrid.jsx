@@ -76,7 +76,7 @@ export function DashboardKpiGrid({ kpis, loading }) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, idx) => (
-          <Skeleton key={idx} className="h-28 w-full rounded-xl" />
+          <Skeleton key={idx} className="h-[118px] w-full rounded-[8px]" />
         ))}
       </div>
     );
@@ -93,22 +93,30 @@ export function DashboardKpiGrid({ kpis, loading }) {
       {authorizedKpis.map((def) => {
         const Icon = def.icon;
         const value = kpis[def.key];
+        const formatted = def.format(value);
+        const isLongValue = String(formatted).length > 12;
+
         return (
-          <Card key={def.key} className="p-4">
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <Card key={def.key} className="flex h-full min-h-[118px] flex-col justify-between p-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--mp-text-secondary)]">
                 {def.label}
               </p>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-[var(--mp-border)] bg-[var(--mp-bg-elevated)] text-[var(--mp-text-secondary)]">
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-2.5 text-2xl font-semibold tabular-nums tracking-tight text-neutral-900 dark:text-neutral-100">
-              {def.format(value)}
-            </p>
-            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-              {def.subtitle}
-            </p>
+            <div className="mt-2 min-w-0">
+              <p
+                className={`font-bold tabular-nums leading-tight tracking-tight text-[var(--mp-text-primary)] ${
+                  isLongValue ? 'text-xl sm:text-[22px] break-words' : 'text-2xl sm:text-[26px]'
+                }`}
+                title={String(formatted)}
+              >
+                {formatted}
+              </p>
+              <p className="mt-1 text-xs text-[var(--mp-text-muted)]">{def.subtitle}</p>
+            </div>
           </Card>
         );
       })}

@@ -7,6 +7,7 @@ import {
   deleteLeadController,
   getLeadByIdController,
   listLeadsController,
+  listLeadsKanbanController,
   updateLeadController,
 } from '../controllers/lead.controller.js';
 import { createAuthMiddleware } from '../middleware/auth.middleware.js';
@@ -17,6 +18,7 @@ import {
   assignLeadBodySchema,
   convertEnquiryToLeadBodySchema,
   createLeadBodySchema,
+  listLeadsKanbanQuerySchema,
   listLeadsQuerySchema,
   updateLeadBodySchema,
 } from '../validators/lead.validator.js';
@@ -40,6 +42,13 @@ export function createLeadRouter({ env } = {}) {
     requireRoles('Admin', 'Sales Manager', 'Sales Representative'),
     validateRequest({ query: listLeadsQuerySchema }),
     listLeadsController,
+  );
+
+  router.get(
+    '/kanban',
+    requireRoles('Admin', 'Sales Manager', 'Sales Representative'),
+    validateRequest({ query: listLeadsKanbanQuerySchema }),
+    listLeadsKanbanController,
   );
 
   router.post(

@@ -1,9 +1,13 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  /* MarketPulse Light Mode Semantic Tokens (design-system.md & preview.html) */
+  color-scheme: light;
+
+  /* MarketPulse Light Mode Semantic Tokens */
   --mp-bg-canvas: #F5F5F5;
   --mp-bg-surface: #FFFFFF;
+  --mp-bg-input: #FFFFFF;
   --mp-bg-elevated: #FAFAFA;
   --mp-bg-hover: #F0F0F0;
   --mp-bg-selected: #E5E5E5;
@@ -13,8 +17,9 @@
   --mp-primary-fg: #FFFFFF;
   --mp-accent: #525252;
 
-  --mp-text-primary: #141414;
-  --mp-text-secondary: #737373;
+  --mp-text-primary: #171717;
+  --mp-text-secondary: #525252;
+  --mp-text-muted: #737373;
   --mp-text-muted-canvas: #666666;
   --mp-text-disabled: #A3A3A3;
 
@@ -22,6 +27,11 @@
   --mp-border-strong: #A3A3A3;
   --mp-focus-ring: #141414;
 
+  --mp-chart-grid: #E5E5E5;
+  --mp-chart-axis: #525252;
+  --mp-chart-tooltip-bg: #FFFFFF;
+  --mp-chart-tooltip-border: #E5E5E5;
+  --mp-chart-tooltip-text: #171717;
   --mp-chart-1: #141414;
   --mp-chart-2: #525252;
   --mp-chart-3: #737373;
@@ -52,8 +62,11 @@
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
+
   --mp-bg-canvas: #101010;
   --mp-bg-surface: #191919;
+  --mp-bg-input: #191919;
   --mp-bg-elevated: #242424;
   --mp-bg-hover: #262626;
   --mp-bg-selected: #333333;
@@ -64,7 +77,8 @@ html[data-theme="dark"] {
   --mp-accent: #A3A3A3;
 
   --mp-text-primary: #F5F5F5;
-  --mp-text-secondary: #A3A3A3;
+  --mp-text-secondary: #D4D4D4;
+  --mp-text-muted: #A3A3A3;
   --mp-text-muted-canvas: #A3A3A3;
   --mp-text-disabled: #525252;
 
@@ -72,6 +86,11 @@ html[data-theme="dark"] {
   --mp-border-strong: #525252;
   --mp-focus-ring: #E5E5E5;
 
+  --mp-chart-grid: #303030;
+  --mp-chart-axis: #A3A3A3;
+  --mp-chart-tooltip-bg: #242424;
+  --mp-chart-tooltip-border: #303030;
+  --mp-chart-tooltip-text: #F5F5F5;
   --mp-chart-1: #F5F5F5;
   --mp-chart-2: #B8B8B8;
   --mp-chart-3: #8A8A8A;

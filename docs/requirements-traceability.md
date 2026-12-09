@@ -23,25 +23,25 @@ This document establishes the initial source-grounded traceability baseline conn
 | Module 6: Campaign Management | `REQ-M6-*` | 7 | 0 | 0 | 0 | 0 | 0 | 7 | Implemented (`MP-040`–`MP-042` Approved) | Local `rs0` Vitest (`63/63`) + API (`6/6`) + Build Verified (`MP-043` Approved); `VER-04` Open |
 | Module 7: Dashboard & Analytics | `REQ-M7-*` | 5 | 1 | 0 | 0 | 0 | 0 | 6 | Implemented (`MP-044`–`MP-047` Approved) | Local `rs0` Vitest (`67/67`) + Live API (`7/7`) + Builds Verified (`MP-048` Approved); `VER-04` Open |
 | Module 8: Tasks & Notifications | `REQ-M8-*` | 5 | 3 | 0 | 0 | 0 | 0 | 8 | Implemented (`MP-049`–`MP-052` Approved) | Local `rs0` Vitest (`73/73`) + Live API (`8/8`) + Builds Verified (`MP-053` Approved); `VER-04` Open |
-| Internal User Roles & External Visitor | `REQ-ROLE-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Partial (`REQ-ROLE-001`–`004` in `MP-018`/`MP-020`; `005` in Phase 08) | `MP-022` Role Matrix Verified (`MP-018`, `MP-020`) |
-| Role-Based Authorization | `REQ-RBAC-*` | 2 | 2 | 0 | 0 | 0 | 0 | 4 | Implemented (`MP-018` + `scope.service` Foundations, Approved (`DEC-040`)) | Verified for Auth/Users (`MP-022`); Business Modules Pending |
-| Application Pages & Wireframes (2 Public Auth + 11 Protected + Demo + Wireframes) | `REQ-UI-*` | 15 | 0 | 0 | 0 | 0 | 0 | 15 | Phase 03 Wireframes Approved (`VER-04` deferred); Phase 04 Shell/Placeholders Initialized (`MP-016`) | Pending Functional Integration (`MP-019`–`MP-052`) |
-| Database Collections (9 Collections) & Schema Gate | `REQ-DB-*` | 11 | 1 | 0 | 0 | 0 | 0 | 12 | Models & Indexes Initialized (`MP-014`) | `VER-02` Atlas & TX Verified (`MP-014`); CRUD pending `MP-017`–`053` |
-| REST API Requirements | `REQ-API-*` | 4 | 1 | 0 | 0 | 0 | 0 | 5 | Foundation Envelope & Error Middleware (`MP-013`) | Health/Error Tests Passed; Module APIs pending `MP-017`+ |
-| Frontend Development Requirements | `REQ-FE-*` | 6 | 0 | 0 | 0 | 0 | 0 | 6 | Vite/React/Tailwind Apps & Shared Primitives (`MP-015`, `MP-016`) | `VER-01` & Production Builds Verified; Functional Integration Pending |
-| Backend Architecture Requirements | `REQ-BE-*` | 3 | 1 | 0 | 0 | 0 | 0 | 4 | Modular Skeleton & `app.js`/`server.js` Split (`MP-013`, `MP-014`) | Foundation Tests & Live `/health` Verified; Business Logic Pending |
-| Security Requirements | `REQ-SEC-*` | 5 | 2 | 0 | 0 | 0 | 0 | 7 | Partial (`.gitignore` `*.env`, `.env.example`, Helmet/CORS/Limits in `MP-013`–`015`) | Partial (Secret ignore & middleware tests passed; full audit in `MP-055`) |
-| Performance Requirements | `REQ-PERF-*` | 4 | 0 | 0 | 0 | 0 | 0 | 4 | Not Started | Not Verified |
-| Reliability Requirements | `REQ-REL-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Usability Requirements | `REQ-USA-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Testing Requirements | `REQ-TEST-*` | 3 | 2 | 0 | 0 | 0 | 0 | 5 | Not Started | Not Verified |
-| Deployment Requirements | `REQ-DEP-*` | 2 | 1 | 0 | 0 | 0 | 0 | 3 | Not Started | Not Verified |
-| GitHub Requirements | `REQ-GIT-*` | 4 | 0 | 0 | 1 | 0 | 0 | 5 | Not Started (repo initialized) | Not Verified |
-| Final Submission Deliverables (9 Deliverables) | `REQ-DEL-*` | 9 | 0 | 0 | 0 | 0 | 0 | 9 | Not Started | Not Verified |
-| Milestone 1 Planning & End-to-End Workflow | `REQ-PLAN-*`, `REQ-E2E-*` | 2 | 0 | 0 | 0 | 0 | 0 | 2 | Not Started | Not Verified |
-| Optional AI Features & Conditional AI Gate | `REQ-AI-*` | 0 | 0 | 1 | 0 | 5 | 0 | 6 | Not Started (Deferred) | Not Verified |
-| Official Evaluation Criteria | `REQ-EVAL-*` | 0 | 0 | 0 | 0 | 0 | 9 | 9 | Not Started | Not Verified |
-| **Total** | **All `REQ-*`** | **145** | **20** | **1** | **1** | **6** | **9** | **182** | **Validated Baseline** | **Not Verified** |
+| Internal User Roles & External Visitor | `REQ-ROLE-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Implemented (`MP-018`–`MP-054` Approved) | Verified (`MP-022`, `MP-054` Approved) |
+| Role-Based Authorization | `REQ-RBAC-*` | 2 | 2 | 0 | 0 | 0 | 0 | 4 | Implemented (`MP-018`–`MP-055` Approved) | Verified across all 8 modules (`MP-054`/`MP-055` Approved) |
+| Application Pages & Wireframes (2 Public Auth + 11 Protected + Demo + Wireframes) | `REQ-UI-*` | 15 | 0 | 0 | 0 | 0 | 0 | 15 | Implemented (`MP-016`–`MP-057`, `MP-059-F03`/`F04` Approved) | Builds & Lint Verified; `VER-04` Browser Runtime Verification Pending (Chrome MCP blocked) |
+| Database Collections (9 Collections) & Schema Gate | `REQ-DB-*` | 11 | 1 | 0 | 0 | 0 | 0 | 12 | Implemented (`MP-014`–`MP-056` Approved) | `IXSCAN` & TX Verified on local `rs0` (`MP-056` Approved); Atlas Prod Check Open (`MP-060`–`062`) |
+| REST API Requirements | `REQ-API-*` | 4 | 1 | 0 | 0 | 0 | 0 | 5 | Implemented (`MP-013`–`MP-053`, `MP-059-F04` Approved) | Verified (`20/20` Vitest `75/75`, `MarketPulse-Master.postman_collection.json`) |
+| Frontend Development Requirements | `REQ-FE-*` | 6 | 0 | 0 | 0 | 0 | 0 | 6 | Implemented (`MP-015`–`MP-057`, `PERF-01` lazy-loading, `MP-059-F03`/`F04` Approved) | Lint & Prod Builds Verified; `VER-04` Browser Runtime Verification Pending |
+| Backend Architecture Requirements | `REQ-BE-*` | 3 | 1 | 0 | 0 | 0 | 0 | 4 | Implemented (`MP-013`–`MP-055` Approved) | Verified (`MP-054`/`MP-055`/`MP-058` Approved) |
+| Security Requirements | `REQ-SEC-*` | 5 | 2 | 0 | 0 | 0 | 0 | 7 | Implemented (`MP-013`–`MP-055` Approved) | Verified (`MP-055` Approved; `frontend` 3 transitive `ws` in `socket.io-client` recorded) |
+| Performance Requirements | `REQ-PERF-*` | 4 | 0 | 0 | 0 | 0 | 0 | 4 | Implemented (`MP-056`, `MP-057` `PERF-01` Approved) | `explain('executionStats')` & `-50.3%` bundle gzip verified (`MP-056`/`MP-057` Approved) |
+| Reliability Requirements | `REQ-REL-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Implemented (`MP-013`–`MP-058` Approved) | Verified (`20/20` Vitest `75/75`, `SAFE-01`–`07`) |
+| Usability Requirements | `REQ-USA-*` | 5 | 0 | 0 | 0 | 0 | 0 | 5 | Implemented (`MP-016`–`MP-057`, `MP-059-F03`/`F04` Approved) | Implemented — runtime browser verification pending (`VER-04` blocked) |
+| Testing Requirements | `REQ-TEST-*` | 3 | 2 | 0 | 0 | 0 | 0 | 5 | Implemented (`MP-054`, `MP-058` Approved) | Verified (`75/75` Vitest + `86`-request Master Postman collection) |
+| Deployment Requirements | `REQ-DEP-*` | 2 | 1 | 0 | 0 | 0 | 0 | 3 | Deferred to Phase 14 (`MP-060`–`MP-062`) | Deferred (`VER-02`/`VER-03` open) |
+| GitHub Requirements | `REQ-GIT-*` | 4 | 0 | 0 | 1 | 0 | 0 | 5 | Active (`main`; `HYG-05` README in `MP-063`) | Partial (Phase 13 checkpointed; `MP-063` pending) |
+| Final Submission Deliverables (9 Deliverables) | `REQ-DEL-*` | 9 | 0 | 0 | 0 | 0 | 0 | 9 | Partial (Code, Docs, ERD, API, Postman, `.env.example` ready) | Deployed URL, Presentation, Demo Video deferred to `MP-060`–`MP-065` |
+| Milestone 1 Planning & End-to-End Workflow | `REQ-PLAN-*`, `REQ-E2E-*` | 2 | 0 | 0 | 0 | 0 | 0 | 2 | Implemented (`MP-054`) | Verified (`endToEndIntegration.test.js` `2/2` on local `rs0`) |
+| Optional AI Features & Conditional AI Gate | `REQ-AI-*` | 0 | 0 | 1 | 0 | 5 | 0 | 6 | Deferred (Optional) | Optional (not started; gated behind `MP-065`) |
+| Official Evaluation Criteria | `REQ-EVAL-*` | 0 | 0 | 0 | 0 | 0 | 9 | 9 | Tracked (`MP-065`) | Final audit in `MP-065` |
+| **Total** | **All `REQ-*`** | **145** | **20** | **1** | **1** | **6** | **9** | **182** | **Phase 13 Gap Audit Complete (`MP-059` Approved; `59/65` = `90.77%`)** | **See [qa-phase13-report.md](qa-phase13-report.md) & `MP-060`–`065` Deferrals** |
 
 ---
 

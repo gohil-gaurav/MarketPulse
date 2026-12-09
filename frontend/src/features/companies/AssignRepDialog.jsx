@@ -77,6 +77,7 @@ export function AssignRepDialog({ open, onClose, company, onAssigned }) {
     <Dialog
       open={open}
       onClose={submitting ? undefined : onClose}
+      maxWidth="440px"
       title="Assign Representative"
       description={
         company

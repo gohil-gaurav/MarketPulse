@@ -124,13 +124,13 @@ export function CampaignsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--mp-text-muted-canvas)]">
             Workspace / Campaigns
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--mp-text-primary)]">
             Marketing Campaigns
           </h1>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-[var(--mp-text-secondary)]">
             Define target audience criteria, snapshot campaign accounts, and track attributed conversion performance.
           </p>
         </div>
@@ -214,7 +214,7 @@ export function CampaignsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={`/campaigns/${campaign.id}`}
-                      className="text-base font-semibold text-neutral-900 hover:underline dark:text-neutral-100"
+                      className="text-base font-semibold text-[var(--mp-text-primary)] hover:underline"
                     >
                       {campaign.name}
                     </Link>
@@ -224,11 +224,11 @@ export function CampaignsPage() {
                     ) : null}
                   </div>
 
-                  <p className="line-clamp-2 text-sm text-neutral-600 dark:text-neutral-400">
+                  <p className="line-clamp-2 text-sm text-[var(--mp-text-secondary)]">
                     {campaign.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--mp-text-muted)]">
                     <span className="inline-flex items-center gap-1">
                       <Target className="h-3.5 w-3.5" />
                       {campaign.targetIndustry} · {campaign.targetLocation} · Intent ≥{' '}
@@ -241,7 +241,7 @@ export function CampaignsPage() {
                       <Calendar className="h-3.5 w-3.5" />
                       {formatDate(campaign.startDate)} – {formatDate(campaign.endDate)}
                     </span>
-                    <span className="font-medium text-neutral-700 dark:text-neutral-300">
+                    <span className="font-medium text-[var(--mp-text-secondary)]">
                       {campaign.targetedCompaniesCount ?? 0} targeted accounts
                     </span>
                     <span>
@@ -278,7 +278,7 @@ export function CampaignsPage() {
                       onClick={() => setArchiveTarget(campaign)}
                       aria-label={`Archive ${campaign.name}`}
                     >
-                      <Archive className="h-4 w-4 text-neutral-500" />
+                      <Archive className="h-4 w-4 text-[var(--mp-text-muted)]" />
                     </Button>
                   ) : null}
                 </div>

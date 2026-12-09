@@ -86,6 +86,7 @@ export function ConvertEnquiryModal({ open, onClose, activity, company, contacts
     <Dialog
       open={open}
       onClose={onClose}
+      maxWidth="520px"
       title="Convert Website Enquiry to Lead"
       description="Create a sales lead linked to this Contact Form Submission activity."
     >

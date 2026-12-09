@@ -664,6 +664,30 @@ describe('MP-031 Contacts, Leads & Sales Workflow Integration Tests', () => {
         expect(verifyLead.status).toBe(200);
         expect(verifyLead.body.data.lead.title).toBe(`${runPrefix} REL02 Reassign Race`);
       }
+
+      // MP-059-F04: GET /api/leads/kanban returns 7 stages with bounded items, full-dataset totals, and RBAC
+      const kanbanAdminRes = await request(app)
+        .get('/api/leads/kanban?perStageLimit=1')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(kanbanAdminRes.status).toBe(200);
+      expect(Object.keys(kanbanAdminRes.body.data.stages)).toEqual([
+        'New',
+        'Contacted',
+        'Qualified',
+        'Proposal',
+        'Negotiation',
+        'Converted',
+        'Lost',
+      ]);
+      expect(kanbanAdminRes.body.data.stages.New.limit).toBe(1);
+      expect(kanbanAdminRes.body.data.stages.New.items.length).toBeLessThanOrEqual(1);
+      expect(typeof kanbanAdminRes.body.data.stages.New.total).toBe('number');
+      expect(kanbanAdminRes.body.data.stages.New.totalValue).toMatch(/^\d+\.\d{2}$/);
+
+      const kanbanMarketingRes = await request(app)
+        .get('/api/leads/kanban')
+        .set('Authorization', `Bearer ${marketingToken}`);
+      expect(kanbanMarketingRes.status).toBe(403);
     });
   });
 });

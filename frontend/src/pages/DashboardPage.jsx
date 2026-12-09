@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { ErrorAlert } from '@/components/common/ErrorAlert';
 import { Select } from '@/components/common/Select';
-import { DashboardCharts } from '@/features/dashboard/DashboardCharts';
 import { DashboardKpiGrid } from '@/features/dashboard/DashboardKpiGrid';
 import { useAuth } from '@/hooks/useAuth';
 import { getDashboardAnalytics } from '@/services/analyticsService';
 import { formatISTDateTime } from '@/utils/formatters';
+
+const DashboardCharts = lazy(() =>
+  import('@/features/dashboard/DashboardCharts').then((m) => ({ default: m.DashboardCharts })),
+);
 
 const PERIOD_OPTIONS = [
   { value: '3', label: 'Last 3 Months' },
@@ -88,23 +91,23 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--mp-text-muted-canvas)]">
             Workspace / Overview
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--mp-text-primary)]">
             Dashboard
           </h1>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-[var(--mp-text-secondary)]">
             {getRoleSubtitle(user?.role)}
           </p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2.5">
-          <div className="w-44">
+          <div className="w-48">
             <Select
               label="Trend Period (Monthly Chart)"
               value={months}
-              onChange={(e) => setMonths(e.target.value)}
+              onValueChange={setMonths}
               options={PERIOD_OPTIONS}
             />
           </div>
@@ -112,7 +115,7 @@ export function DashboardPage() {
             type="button"
             variant="secondary"
             onClick={() => loadDashboard(months)}
-            loading={loading}
+            isLoading={loading}
           >
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             Refresh
@@ -121,7 +124,7 @@ export function DashboardPage() {
       </div>
 
       {meta?.generatedAt ? (
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+        <p className="text-xs text-[var(--mp-text-muted-canvas)]">
           Last updated: {formatISTDateTime(meta.generatedAt)} · Currency: {meta.currency} · Scope:{' '}
           <span className="capitalize">{meta.scope}</span>
         </p>
@@ -131,11 +134,19 @@ export function DashboardPage() {
 
       <DashboardKpiGrid kpis={analytics?.kpis} loading={loading} />
 
-      <DashboardCharts
-        charts={analytics?.charts}
-        permissions={analytics?.permissions}
-        loading={loading}
-      />
+      <Suspense
+        fallback={
+          <div className="rounded-[8px] border border-[var(--mp-border)] bg-[var(--mp-bg-surface)] p-6 text-sm text-[var(--mp-text-secondary)]">
+            Loading charts...
+          </div>
+        }
+      >
+        <DashboardCharts
+          charts={analytics?.charts}
+          permissions={analytics?.permissions}
+          loading={loading}
+        />
+      </Suspense>
     </div>
   );
 }

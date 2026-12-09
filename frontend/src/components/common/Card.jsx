@@ -1,6 +1,8 @@
 import { cn } from '@/utils/cn';
 
-export function Card({ className, children, ...props }) {
+export function Card({ className, title, description, action, children, ...props }) {
+  const hasHeaderProps = Boolean(title || description || action);
+
   return (
     <div
       className={cn(
@@ -9,7 +11,20 @@ export function Card({ className, children, ...props }) {
       )}
       {...props}
     >
-      {children}
+      {hasHeaderProps ? (
+        <>
+          <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              {title && <CardTitle>{title}</CardTitle>}
+              {description && <CardDescription>{description}</CardDescription>}
+            </div>
+            {action && <div className="shrink-0">{action}</div>}
+          </CardHeader>
+          <CardContent>{children}</CardContent>
+        </>
+      ) : (
+        children
+      )}
     </div>
   );
 }

@@ -99,18 +99,18 @@ export function CompanyActivityTimeline({
                           <Badge tone="warning">Simulated Demo Identity</Badge>
                         )}
                         <Badge
-                          variant={
+                          tone={
                             item.processingStatus === 'completed'
-                              ? 'primary'
+                              ? 'success'
                               : item.processingStatus === 'failed_retryable'
-                                ? 'neutral'
-                                : 'muted'
+                                ? 'warning'
+                                : 'neutral'
                           }
                         >
                           {PROCESSING_STATUS_LABELS[item.processingStatus] || item.processingStatus}
                         </Badge>
                         {item.processingStatus === 'completed' ? (
-                          <Badge variant="neutral" className="tabular-nums">
+                          <Badge tone="info" className="tabular-nums">
                             +{item.scoredPoints ?? 0} pts
                           </Badge>
                         ) : null}

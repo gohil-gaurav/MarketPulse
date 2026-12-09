@@ -11,6 +11,8 @@
     "seed:admin": "node jobs/seed.js",
     "seed:demo": "node jobs/seedDemoUsers.js",
     "seed:demo-companies": "node jobs/seedDemoCompanies.js",
+    "seed:demo-data": "node jobs/seedDemoData.js",
+    "seed:demo-data:preview": "node jobs/seedDemoData.js --preview",
     "test": "vitest run",
     "test:watch": "vitest"
   },

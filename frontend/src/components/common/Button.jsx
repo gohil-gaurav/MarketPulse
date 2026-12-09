@@ -39,6 +39,7 @@ export const Button = forwardRef(function Button(
     size,
     asChild = false,
     isLoading = false,
+    loading = false,
     loadingText,
     disabled = false,
     children,
@@ -47,6 +48,7 @@ export const Button = forwardRef(function Button(
   },
   ref,
 ) {
+  const busy = isLoading || loading;
   const Comp = asChild ? Slot : 'button';
 
   if (asChild) {
@@ -65,13 +67,13 @@ export const Button = forwardRef(function Button(
     <Comp
       ref={ref}
       type={type}
-      disabled={disabled || isLoading}
-      aria-busy={isLoading || undefined}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     >
-      {isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-      {isLoading && loadingText ? loadingText : children}
+      {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+      {busy && loadingText ? loadingText : children}
     </Comp>
   );
 });

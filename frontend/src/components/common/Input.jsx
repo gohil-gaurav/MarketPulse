@@ -15,7 +15,7 @@ export const Input = forwardRef(function Input(
     .join(' ') || undefined;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       {label && (
         <label
           htmlFor={inputId}
@@ -36,7 +36,7 @@ export const Input = forwardRef(function Input(
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
         className={cn(
-          'h-9 w-full rounded-[6px] border bg-[var(--mp-bg-surface)] px-3 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-secondary)] transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed',
+          'h-9 w-full rounded-[6px] border bg-[var(--mp-bg-input)] px-3 text-sm text-[var(--mp-text-primary)] placeholder:text-[var(--mp-text-muted)] transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed',
           error
             ? 'border-[var(--mp-danger-fg)]'
             : 'border-[var(--mp-border-strong)] focus:border-[var(--mp-primary)]',

@@ -17,6 +17,10 @@ export function createApp({
   const corsOrigins = env?.corsOrigins ?? ['http://localhost:5173', 'http://localhost:5174'];
   const isProduction = Boolean(env?.isProduction);
 
+  if (isProduction) {
+    app.set('trust proxy', 1);
+  }
+
   applySecurityMiddleware(app);
   app.use(createCorsMiddleware(corsOrigins));
 

@@ -46,6 +46,19 @@ export const listLeadsQuerySchema = z
   })
   .strict();
 
+export const listLeadsKanbanQuerySchema = z
+  .object({
+    perStageLimit: z.coerce.number().int().min(1).max(20).default(5),
+    status: z.enum(LEAD_STAGES).optional(),
+    companyId: objectIdSchema.optional(),
+    assignedTo: objectIdSchema.optional(),
+    campaignId: objectIdSchema.optional(),
+    search: z.string().trim().max(100).optional(),
+    sortBy: z.enum(LEAD_SORT_FIELDS).default('createdAt'),
+    sortOrder: z.enum(LEAD_SORT_ORDERS).default('desc'),
+  })
+  .strict();
+
 export const createLeadBodySchema = z
   .object({
     title: z
